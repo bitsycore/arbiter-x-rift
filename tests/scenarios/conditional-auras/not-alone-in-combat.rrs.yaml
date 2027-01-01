@@ -1,0 +1,24 @@
+id: conditional-auras/not-alone-in-combat
+title: '"While I''m attacking or defending alone": with another attacker, no bonus'
+rules: [aura, aura.condition]
+sources:
+  - { kind: card-text, ref: "While I'm attacking or defending alone, I have +2 Might." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [auras, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:loner, test:unit-1] }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-5] } }
+script:
+  # Together they deal 2 + 1 = 3 to the 5 Might defender (alone, Loner would add 2 more).
+  - P1: { move: { units: [test:loner, test:unit-1], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P2
+    players.P2.trash.count: 0

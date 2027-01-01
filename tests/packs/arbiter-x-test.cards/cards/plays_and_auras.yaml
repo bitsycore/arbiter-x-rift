@@ -1,0 +1,1048 @@
+# Test cards: plays started by an effect, moves, [Hidden], conditions on play, additional costs, auras and
+
+# Plays started by an effect (rules: play.by-effect).
+- id: test:revive
+  name: Revive
+  card_type: spell
+  energy_cost: 2
+  keywords:
+  - action
+  effect:
+    do: play
+    target: trash_unit
+    cost: ignore_energy
+  status: implemented
+
+- id: test:reroute
+  name: Reroute
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: then
+    steps:
+    - do: put
+      target: friendly_unit
+      to: banishment
+    - do: play
+      target: it
+      cost: ignore
+      to_base: true
+  status: implemented
+
+- id: test:scout
+  name: Scout
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: dig
+    count: 3
+    what: unit
+    may: true
+  status: implemented
+
+- id: test:sift
+  name: Sift
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: dig
+    count: 2
+  status: implemented
+
+- id: test:bonepick
+  name: Bonepick
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: dig
+    count: 3
+    may: true
+    rest: trash
+  status: implemented
+
+- id: test:augur
+  name: Augur
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: predict
+    count: 2
+  status: implemented
+
+- id: test:tutor
+  name: Tutor
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: dig
+    count: 3
+    what: unit
+    filter:
+      max_energy: 3
+    may: true
+  status: implemented
+
+- id: test:showcase
+  name: Showcase
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: dig
+    count: 2
+    may: true
+    take: play
+    reveal: true
+  status: implemented
+
+- id: test:pry
+  name: Pry
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: chosen_player
+    side: enemy
+    effect:
+      do: reveal_hand
+      filter:
+        not_type: unit
+      take: recycle
+  status: implemented
+
+- id: test:snoop
+  name: Snoop
+  card_type: unit
+  energy_cost: 2
+  might: 1
+  triggers:
+  - when: played
+    effect:
+      do: chosen_player
+      side: enemy
+      effect:
+        do: then
+        steps:
+        - do: reveal_hand
+          take: discard
+        - do: look_facedown
+  status: implemented
+
+- id: test:gravecaller
+  name: Gravecaller
+  card_type: unit
+  energy_cost: 3
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: may
+      effect:
+        do: play
+        target: trash_unit
+        cost: ignore_energy
+  status: implemented
+
+- id: test:unstoppable
+  name: Unstoppable
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: deal
+    amount: 2
+    target: any_unit
+  prohibitions:
+  - cant: be_countered
+  status: implemented
+
+# "Move an enemy unit.", "Move a friendly unit and ready it."
+- id: test:shove
+  name: Shove
+  card_type: spell
+  energy_cost: 2
+  keywords:
+  - reaction
+  effect:
+    do: move
+    target: enemy_unit
+  status: implemented
+
+- id: test:gale
+  name: Gale
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: move
+      target: friendly_unit
+    - do: ready
+      target: it
+  status: implemented
+
+# "When I move to a battlefield, you may move an enemy unit to that battlefield."
+- id: test:hook
+  name: Hookman
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: move_to_battlefield
+    effect:
+      do: move
+      target: enemy_unit
+      to: here
+    optional: true
+  status: implemented
+
+# "When you play this, you may move an enemy unit."
+- id: test:lure
+  name: Lurer
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: move
+      target: enemy_unit
+    optional: true
+  status: implemented
+
+# "{1}, exhaust: Move a friendly unit."
+- id: test:sled
+  name: Sled
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 1
+    exhaust: true
+    effect:
+      do: move
+      target: friendly_unit
+  status: implemented
+
+- id: test:windfall
+  name: Windfall
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - hidden
+  effect:
+    do: if
+    condition:
+      is: played_from_hand
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "Give a friendly unit +1 Might this turn, then an additional +1 Might this turn if it is
+# the only unit you control there."
+- id: test:lonely
+  name: Lone Stand
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: might
+      amount: 1
+      target: friendly_unit
+    - do: if
+      condition:
+        is: alone
+        who: it
+      effect:
+        do: might
+        amount: 1
+        target: it
+  status: implemented
+
+# "[Deathknell] — If I died alone, draw 1."
+- id: test:martyr
+  name: Martyr
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  triggers:
+  - when: dies
+    effect:
+      do: draw
+      count: 1
+    condition:
+      is: alone
+      who: me
+  status: implemented
+
+# "When you play me, if you control 2 or more other gear, draw 1."
+- id: test:tinker
+  name: Tinker
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  triggers:
+  - when: played
+    effect:
+      do: draw
+      count: 1
+    condition:
+      is: count
+      count: other_gear
+      min: 2
+  status: implemented
+
+# "You may pay {1} as an additional cost to play me." / "When you play me, if you paid
+# the additional cost, deal 2 to an enemy unit."
+- id: test:zealot
+  name: Zealot
+  card_type: unit
+  energy_cost: 1
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: deal
+      amount: 2
+      target: enemy_unit
+    condition:
+      is: paid_additional
+  additional:
+    energy: 1
+  status: implemented
+
+# "[Show Off] a card." / "When you play me, if you showed off a card, [Predict] equal to
+# its Power cost."
+- id: test:showman
+  name: Showman
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: predict
+      count:
+        shown: power
+    condition:
+      is: showed_off
+  show_off: {}
+  status: implemented
+
+# "[Show Off] a unit." / "If you showed off a unit, deal damage equal to that unit's
+# Might to a unit."
+- id: test:flaunt
+  name: Flaunt
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: if
+    condition:
+      is: showed_off
+    effect:
+      do: deal
+      amount:
+        shown: might
+      target: any_unit
+  show_off:
+    what: unit
+  status: implemented
+
+- id: test:foresight
+  name: Foresight
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: predict
+    - do: draw
+      count: 1
+  status: implemented
+
+# "As you play this, you may pay [Fury] as an additional cost." / "Deal 2 to a unit. If
+# you paid the additional cost, deal 4 to it instead."
+- id: test:surge
+  name: Surge
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  effect:
+    do: if
+    condition:
+      is: paid_additional
+    effect:
+      do: deal
+      amount: 4
+      target: it
+    otherwise:
+      do: deal
+      amount: 2
+      target: any_unit
+  additional:
+    power:
+    - fury
+  status: implemented
+
+# The same with [Hidden]: its additional cost is offered when it is played from facedown.
+- id: test:lurking-surge
+  name: Lurking Surge
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  keywords:
+  - hidden
+  effect:
+    do: if
+    condition:
+      is: paid_additional
+    effect:
+      do: deal
+      amount: 4
+      target: it
+    otherwise:
+      do: deal
+      amount: 2
+      target: any_unit
+  additional:
+    power:
+    - fury
+  status: implemented
+
+- id: test:breeze
+  name: Breeze
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 2
+  effect:
+    do: put
+    target: any_unit_at_battlefield
+    to: hand
+  status: implemented
+
+- id: test:herder
+  name: Herder
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: put
+      target: any_unit_at_battlefield
+      to: base
+    optional: true
+  status: implemented
+
+- id: test:cleaver
+  name: Cleaver
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: attack
+    effect:
+      do: each
+      group: enemy_unit_here
+      effect:
+        do: deal
+        amount: 1
+        target: any_unit
+  status: implemented
+
+- id: test:recruiter
+  name: Recruiter
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 1
+  triggers:
+  - when: played
+    effect:
+      do: token
+      token:
+        name: Recruit
+        card_type: unit
+        might: 1
+      count: 2
+      here: true
+  status: implemented
+
+- id: test:banker
+  name: Banker
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: token
+      token:
+        name: Gold
+        card_type: gear
+      count: 1
+      ready: false
+  status: implemented
+
+- id: test:rummage
+  name: Rummage
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: discard
+      count: 1
+    - do: draw
+      count: 2
+  status: implemented
+
+- id: test:scrapper
+  name: Scrapper
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 1
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: discard
+      count: 1
+  status: implemented
+
+# Auras: static grants to other units.
+- id: test:foreman
+  name: Foreman
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 3
+  might: 2
+  auras:
+  - to:
+      what: unit
+      whose: friendly
+      at: here
+      other: true
+    grant:
+      might: 1
+  status: implemented
+
+- id: test:chief
+  name: Mech Chief
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 2
+  tags:
+  - Mech
+  auras:
+  - to:
+      what: unit
+      whose: friendly
+      tags:
+      - Mech
+    grant:
+      might: 1
+      keywords:
+      - shield
+  status: implemented
+
+- id: test:drillmaster
+  name: Drillmaster
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 1
+  auras:
+  - to:
+      what: unit_or_gear
+      whose: friendly
+      where:
+        token: true
+    grant:
+      keywords:
+      - enters-ready
+  status: implemented
+
+- id: test:commander
+  name: Commander
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 3
+  might: 3
+  auras:
+  - to:
+      what: unit
+      whose: friendly
+      at: here
+      other: true
+    grant:
+      might: 1
+  status: implemented
+
+- id: test:prodigy
+  name: Prodigy
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 1
+  auras:
+  - to: me
+    grant:
+      might: 2
+      keywords:
+      - ganking
+    conditions:
+    - is: level
+      xp: 2
+  status: implemented
+
+- id: test:quartermaster
+  name: Quartermaster
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: give_buff
+      target: other_friendly_unit
+  status: implemented
+
+- id: test:prospector
+  name: Prospector
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 1
+  triggers:
+  - when: played
+    effect:
+      do: channel
+      count: 1
+      exhausted: true
+  status: implemented
+
+- id: test:rouser
+  name: Rouser
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 1
+  triggers:
+  - when: played
+    effect:
+      do: ready
+      target: other_unit
+  status: implemented
+
+- id: test:vanguard
+  name: Vanguard
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: move_to_battlefield
+    effect:
+      do: give_buff
+      target: me
+  status: implemented
+
+- id: test:showdown
+  name: Showdown
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 2
+  effect:
+    do: trade
+    target: friendly_unit
+    other: enemy_unit
+  status: implemented
+
+- id: test:swap-out
+  name: Swap Out
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 2
+  keywords:
+  - reaction
+  effect:
+    do: then
+    steps:
+    - do: put
+      target: friendly_unit
+      to: hand
+    - do: put
+      target: enemy_unit
+      to: hand
+  status: implemented
+
+- id: test:twin-blast
+  name: Twin Blast
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 3
+  effect:
+    do: then
+    steps:
+    - do: may
+      effect:
+        do: deal
+        amount: 3
+        target: any_unit
+    - do: may
+      effect:
+        do: deal
+        amount: 3
+        target: any_unit
+  status: implemented
+
+- id: test:pair-up
+  name: Pair Up
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: might
+      amount: 2
+      target: friendly_unit
+    - do: might
+      amount: 2
+      target: friendly_unit
+  status: implemented
+
+- id: test:duel
+  name: Duel
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - do: might
+      amount: 3
+      target: friendly_unit
+    - do: trade
+      target: it
+      other: enemy_unit
+  status: implemented
+
+- id: test:challenger
+  name: Challenger
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: played
+    effect:
+      do: trade
+      target: me
+      other: enemy_unit_at_battlefield
+  status: implemented
+
+- id: test:battlefield-9
+  name: Arena
+  card_type: battlefield
+  auras:
+  - to: any_unit_here
+    grant:
+      might: 1
+  status: implemented
+
+- id: test:battlefield-10
+  name: Hall of Heroes
+  card_type: battlefield
+  auras:
+  - to:
+      what: unit
+      at: here
+      where:
+        champion: true
+    grant:
+      might: 1
+  status: implemented
+
+- id: test:battlefield-11
+  name: Barracks
+  card_type: battlefield
+  auras:
+  - to:
+      what: unit
+      at: here
+      where:
+        keyword: tank
+    grant:
+      might: 1
+  status: implemented
+
+- id: test:battlefield-12
+  name: Crossroads
+  card_type: battlefield
+  auras:
+  - to: any_unit_here
+    grant:
+      keywords:
+      - ganking
+  status: implemented
+
+- id: test:loner
+  name: Loner
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      might: 2
+    conditions:
+    - is: in_combat
+      who: me
+    - is: alone
+      who: me
+  status: implemented
+
+- id: test:show-off
+  name: Show-Off
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 1
+  auras:
+  - to: me
+    grant:
+      might: 1
+    conditions:
+    - is: buffed
+      who: me
+  status: implemented
+
+- id: test:watchman
+  name: Watchman
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      might: 2
+    conditions:
+    - is: stunned_enemy_here
+  status: implemented
+
+- id: test:rune-giant
+  name: Rune Giant
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      might: 3
+    conditions:
+    - is: count
+      count: runes
+      min: 4
+  status: implemented
+
+- id: test:packmate
+  name: Packmate
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 1
+  auras:
+  - to: me
+    grant:
+      might: 1
+    conditions:
+    - is: at_battlefield
+      who: me
+    - not:
+        is: alone
+        who: me
+  status: implemented
+
+# Deploy: gear played to a battlefield, killed when an opponent holds there.
+- id: test:banner
+  name: Banner
+  card_type: gear
+  domains:
+  - fury
+  energy_cost: 1
+  keywords:
+  - deploy
+  auras:
+  - to: friendly_unit_here
+    grant:
+      might: 1
+  status: implemented
+
+- id: test:outpost
+  name: Outpost
+  card_type: gear
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - deploy
+  triggers:
+  - when: conquer
+    effect:
+      do: draw
+      count: 1
+  - when: hold
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+- id: test:loyalist
+  name: Loyalist
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      keywords:
+      - enters-ready
+    conditions:
+    - is: no_other_units
+  status: implemented
+
+- id: test:latecomer
+  name: Latecomer
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      keywords:
+      - enters-ready
+    conditions:
+    - is: opponent_controls_battlefield
+  status: implemented
+
+- id: test:avenger
+  name: Avenger
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      keywords:
+      - enters-ready
+    conditions:
+    - is: died_this_turn
+      friendly: true
+      enemy: true
+  status: implemented
+
+- id: test:siege-engine
+  name: Siege Engine
+  card_type: gear
+  domains:
+  - fury
+  energy_cost: 1
+  keywords:
+  - enters-exhausted
+  status: implemented
+
+- id: test:pacifist
+  name: Pacifist
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 3
+  prohibitions:
+  - cant: deal_combat_damage
+  status: implemented
+
+- id: test:spellslinger
+  name: Spellslinger
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 1
+  triggers:
+  - when:
+      you_play:
+        card_type: spell
+    effect:
+      do: might
+      amount: 1
+      target: me
+  status: implemented

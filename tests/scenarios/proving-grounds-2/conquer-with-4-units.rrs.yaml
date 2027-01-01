@@ -1,0 +1,20 @@
+id: proving-grounds-2/conquer-with-4-units
+title: '"When you conquer, if you have 4+ units at that battlefield, draw 2." on a legend: conquering with 4 units draws 2'
+rules: [trigger.conquer]
+sources:
+  - { kind: card-text, ref: "When you conquer, if you have 4+ units at that battlefield, draw 2." }
+tags: [triggers, legends]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:banner-legend, base: [test:unit-1, test:unit-1, test:unit-1, test:unit-1] }
+script:
+  - P1: { move: { units: [test:unit-1, test:unit-1, test:unit-1, test:unit-1], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    players.P1.hand.count: 7

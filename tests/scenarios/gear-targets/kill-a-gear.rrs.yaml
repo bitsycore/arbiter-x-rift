@@ -1,0 +1,34 @@
+id: gear-targets/kill-a-gear
+title: '"Kill a gear" chooses only gear; "an enemy unit or gear" chooses either, on the enemy side'
+rules: [target.gear]
+sources:
+  - { kind: card-text, ref: "Kill a gear." }
+  - { kind: card-text, ref: "Kill an enemy Chaos ([Chaos]) unit or gear." }
+tags: [targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:shatter, test:unmake], base: [test:catapult], runes: 4 }
+    P2: { base: [test:unit-3, test:catapult] }
+script:
+  # Shatter: a unit is not a gear.
+  - P1: { play: { card: test:shatter, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:shatter, target: "test:catapult@P2" } }
+  - P1: pass
+  - P2: pass
+  # Unmake: not my own gear; an enemy unit is fine.
+  - P1: { play: { card: test:unmake, target: "test:catapult@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:unmake, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.card: test:catapult
+    players.P2.base.count: 0
+    players.P2.trash.count: 2

@@ -1,0 +1,35 @@
+id: buffs/spend-a-buff
+title: '"When you play me, you may spend a buff to buff me and ready me": the buff is chosen as the ability goes on the chain, not targeted'
+rules: [buff.spend, trigger.cost, trigger.optional]
+sources:
+  - { kind: card-text, ref: "When you play me, you may spend a buff to buff me and ready me." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.10.c.1, 383.3.b, 702.2.b" }
+tags: [buff, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:boon, test:boon, test:shaman], base: [test:unit-1, test:unit-3] }
+script:
+  - P1: { play: { card: test:boon, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:boon, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:shaman, to: base } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-3@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.buffed: true     # Scout keeps its buff
+    players.P1.base.cards.1.might: 3         # Soldier's buff was spent
+    players.P1.base.cards.4.card: test:shaman
+    players.P1.base.cards.4.buffed: true
+    players.P1.base.cards.4.exhausted: false

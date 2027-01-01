@@ -1,0 +1,24 @@
+id: chosen-player/trigger-choose-self
+title: '"Choose a player" may be yourself: the controller draws'
+rules: [effect.chosen-player]
+sources:
+  - { kind: card-text, ref: "When you play me, choose a player. They draw 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.3" }
+tags: [triggers, players]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:envoy], runes: 2 }
+script:
+  - P1: { play: { card: test:envoy } }
+  - P1: { player: P1 }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2
+    players.P2.hand.count: 4

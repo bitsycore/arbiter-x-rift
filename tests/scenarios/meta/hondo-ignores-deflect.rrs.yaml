@@ -1,0 +1,22 @@
+id: meta/hondo-ignores-deflect
+title: '"Players ignore [Deflect] while paying for spells and abilities choosing something here.": a spell on a Deflect unit there recycles no rune'
+rules: [keyword.deflect-here, keyword.deflect]
+sources:
+  - { kind: card-text, ref: "Players ignore [Deflect] while paying for spells and abilities choosing something here." }
+tags: [battlefields, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units: { 0: { P2: [test:warden] } }
+  players:
+    P1: { battlefield: test:battlefield-49, hand: [test:strike] }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:strike, target: "test:warden@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.cards.0.damage: 2
+    players.P1.rune_deck.count: 10     # two channeled, none recycled for [Deflect]

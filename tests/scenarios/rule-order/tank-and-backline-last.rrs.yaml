@@ -1,0 +1,29 @@
+id: rule-order/tank-and-backline-last
+title: A unit with [Tank] and [Backline] may be left for last, after the units with neither
+rules: [combat.damage.assignment]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §467.2.c.8" }
+tags: [combat, tank, backline]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:tank-backline, test:tank-3, test:unit-1] } }
+  players:
+    P1: { base: [test:unit-5] }
+script:
+  - P1: { move: { units: [test:unit-5], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  # Its [Backline] applied: 3 to the Tank, 1 to Unit 1, the last 1 to it (not lethal).
+  - P1: { assign: "test:tank-3@P2" }
+  - P1: { assign: "test:unit-1@P2" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.card: test:tank-backline
+    battlefields.0.controller: P2
+    players.P2.trash.count: 2

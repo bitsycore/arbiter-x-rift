@@ -1,0 +1,27 @@
+id: show-off/deal-shown-might
+title: '"[Show Off] a unit." and "If you showed off a unit, deal damage equal to that unit''s Might to a unit": a friendly unit on the board can be picked'
+rules: [keyword.show-off]
+sources:
+  - { kind: card-text, ref: "[Show Off] a unit. (As you play this, you may reveal a unit from hand or pick a friendly unit.)" }
+  - { kind: card-text, ref: "If you showed off a unit, deal damage equal to that unit's Might to a unit." }
+tags: [keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:flaunt, test:zap], runes: 1, base: [test:unit-5] }
+    P2: { base: [test:unit-5] }
+script:
+  # Not a spell: only units can be shown off.
+  - P1: { play: { card: test:flaunt, target: "test:unit-5@P2", show_off: "test:zap@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:flaunt, target: "test:unit-5@P2", show_off: "test:unit-5@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.@len: 0
+    players.P1.base.cards.@len: 4

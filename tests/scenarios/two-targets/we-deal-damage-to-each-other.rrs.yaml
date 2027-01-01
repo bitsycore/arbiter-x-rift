@@ -1,0 +1,26 @@
+id: two-targets/we-deal-damage-to-each-other
+title: '"When you play me, choose an enemy unit at a battlefield. We deal damage equal to our Mights to each other."'
+rules: [effect.trade, trigger.target]
+sources:
+  - { kind: card-text, ref: "When you play me, choose an enemy unit at a battlefield. We deal damage equal to our Mights to each other." }
+  - { kind: core-rules, version: 2026-10-09, ref: "418.1.d" }
+tags: [triggers, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:challenger], runes: 3 }
+script:
+  - P1: { play: { card: test:challenger, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.5.card: test:challenger   # after 5 runes
+    players.P1.base.cards.5.damage: 1
+    battlefields.0.units.count: 0

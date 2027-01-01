@@ -1,0 +1,23 @@
+id: turn/main-phase-actions
+title: In the Main Phase only the turn player acts; passing is not an action there, ending the turn is
+rules: [turn.main, turn.order]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "316" }
+tags: [turn]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - expect:
+      decision: { player: P1, kind: main_action }
+  - P1: pass
+  - expect_error: { kind: illegal }
+  - P2: end_turn
+  - expect_error: { kind: not_your_decision, expected: P1 }
+  - P1: end_turn
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    turn: 2

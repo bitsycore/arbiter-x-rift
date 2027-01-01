@@ -1,0 +1,24 @@
+id: next-plays-and-spares/exhaust-their-legend
+title: '"When you play me, ready or exhaust a legend."'
+rules: [effect.ready-legend, play.mode, effect.chosen-player]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:legend-turner], legend: test:cogsa }
+    P2: { legend: test:cogsa }
+script:
+  - P1: { play: { card: test:legend-turner, to: base } }
+  - P1: { mode: 1 }
+  - P1: { player: P2 }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P2.legend.cards.0.exhausted: true

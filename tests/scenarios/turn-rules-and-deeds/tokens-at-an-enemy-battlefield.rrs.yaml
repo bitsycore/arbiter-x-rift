@@ -1,0 +1,24 @@
+id: turn-rules-and-deeds/tokens-at-an-enemy-battlefield
+title: '"Choose an occupied enemy battlefield. Play two 1 Might Recruit unit tokens there."'
+rules: [battlefield.enemy, effect.at-battlefield, token]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:war-muster] }
+script:
+  - P1: { play: { card: test:war-muster, to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:war-muster, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.count: 3

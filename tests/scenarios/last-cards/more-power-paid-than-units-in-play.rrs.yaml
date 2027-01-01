@@ -1,0 +1,22 @@
+id: last-cards/more-power-paid-than-units-in-play
+title: '"pay any amount of Power. Banish that many units": a unit that comes before it resolves is counted'
+rules: [cost.any-amount]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "357" }
+tags: [costs, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:rewind], base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:rewind, amount: 2 } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 0
+    players.P1.rune_deck.count: 12

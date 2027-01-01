@@ -1,0 +1,27 @@
+id: control-and-shields/empower-moved-to-a-legend
+title: '"When you play me, you may disempower something you control to empower a legend, unit, or gear.": a legend'
+rules: [target.legend-unit-gear, keyword.empower]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { legend: test:swift-scout, hand: [test:stockpiler], base: [test:idol], runes: 2 }
+script:
+  - P1: { activate: { card: test:idol } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:stockpiler, to: base } }
+  - P1: use
+  - P1: { target: "test:swift-scout@P1" }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 1

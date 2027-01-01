@@ -1,0 +1,29 @@
+id: pit-and-exiles/dominator-discards-to-kill
+title: "Discarding a card as the unit is played kills a unit"
+rules: [effect.if-you-do, discard, effect.kill]
+sources:
+  - { kind: card-text, ref: "When you play me or when I attack, you may discard 1 to kill a unit or gear." }
+tags: [trigger, discard]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:dominator, test:unit-1], runes: 4 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: test:dominator }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - P1: { target: "test:unit-1@P1" }
+  - P1: { target: "test:unit-5@P2" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # The card drawn on turn 1.
+    players.P1.hand.count: 1
+    players.P1.trash.count: 1
+    players.P2.base.count: 0
+    players.P2.trash.count: 1

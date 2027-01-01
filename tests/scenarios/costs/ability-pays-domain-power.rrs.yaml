@@ -1,0 +1,23 @@
+id: costs/ability-pays-domain-power
+title: An ability that costs Calm power recycles a Calm rune, never a Fury one
+rules: [cost.power, cost.pay, rune.recycle, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Power of a specific Domain is represented by its domain symbol" }
+tags: [cost, rune]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:shrine], runes: 2 }
+script:
+  # Shrine: Calm power, Exhaust: draw 1.
+  - P1: { activate: { card: test:shrine } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 9
+    players.P1.hand.count: 6

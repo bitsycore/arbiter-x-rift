@@ -1,0 +1,33 @@
+id: counters/costs-no-more-than
+title: '"Counter an enemy spell that costs no more than {2}" checks the printed cost'
+rules: [target.filter.cost, effect.counter, target.spell]
+sources:
+  - { kind: card-text, ref: "Counter a spell that costs no more than {4} and no more than [Rainbow]." }
+  - { kind: core-rules, version: 2026-10-09, ref: "206" }
+tags: [chain]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unmake, test:zap], runes: 4 }
+    P2: { hand: [test:quell], base: [test:unit-3, test:unit-1], runes: 1 }
+script:
+  - P1: { play: { card: test:unmake, target: "test:unit-3@P2" } }
+  - P1: { play: { card: test:zap, target: "test:unit-1@P2" } }
+  - P1: pass
+  # Unmake costs 3: too much for Quell. Zap costs 1.
+  - P2: { play: { card: test:quell, target: "test:unmake@P1" } }
+  - expect_error: { kind: illegal }
+  - P2: { play: { card: test:quell, target: "test:zap@P1" } }
+  - P2: pass
+  - P1: pass
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 2        # Soldier and Quell
+    players.P2.base.cards.0.card: test:unit-1
+    players.P2.base.cards.0.damage: 0

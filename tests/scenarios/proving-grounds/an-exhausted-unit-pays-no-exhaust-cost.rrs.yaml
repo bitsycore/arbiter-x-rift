@@ -1,0 +1,33 @@
+id: proving-grounds/an-exhausted-unit-pays-no-exhaust-cost
+title: 'A unit that is already exhausted cannot be exhausted to pay "you may exhaust a friendly unit"'
+rules: [cost.action]
+sources:
+  - { kind: card-text, ref: "As an additional cost to play this, you may exhaust a friendly unit. If you do, draw 2. Otherwise, draw 1." }
+tags: [costs, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:musing, test:musing, test:musing], base: [test:unit-3], runes: 0 }
+script:
+  # Paid with the ready Soldier: it is exhausted, draw 2.
+  - P1: { play: { card: test:musing, cost: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.exhausted: true
+        players.P1.hand.count: 5          # three Musings and the turn's draw, one played, 2 drawn
+  # The Soldier is exhausted: it cannot pay again.
+  - P1: { play: { card: test:musing, cost: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  # Without the cost the spell is still played: draw 1.
+  - P1: { play: { card: test:musing } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 5

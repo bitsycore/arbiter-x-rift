@@ -1,0 +1,24 @@
+id: picks-and-reveals/unless-refused-deals-six
+title: '"Deal 6 to it unless its controller has you draw 2.": they take the damage'
+rules: [effect.picks]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:pat-down], runes: 1 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:pat-down, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - P2: { mode: 0 }
+expect:
+  state:
+    players.P2.base.count: 0
+    players.P1.hand.count: 1

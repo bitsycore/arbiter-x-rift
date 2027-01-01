@@ -1,0 +1,55 @@
+scenario: joining-a-combat/ambush-defender-does-not-attack
+ruleset: core-2026-10-09
+state_hash: 6d9a259b64bbed41
+enforcement: Strict
+journal_len: 8
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":106,"card":"test:battlefield-3"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":107,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":108,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":109,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":110,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":111,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":112,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":113,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":114,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":115,"card":"test:filler-unit"}
+  - {"event":"channeled","player":"P2","object":118,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P2","object":119,"card":"test:rune-fury"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":121,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":122,"card":"test:rune-fury"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P1","object":123,"card":"test:filler-unit"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}
+  - {"event":"moved","player":"P1","units":[117],"to":{"battlefield":0}}
+  - {"event":"contested","battlefield":0,"player":"P1"}
+  - {"event":"showdown_started","battlefield":0,"focus":"P1"}
+  - {"event":"combat_started","battlefield":0,"attacker":"P1","defender":"P2"}
+  - {"event":"focus_passed","player":"P1","to":"P2"}
+  - {"event":"paid","player":"P2","energy":2}
+  - {"event":"played","player":"P2","object":124,"card":"test:peacekeeper","to":{"battlefield":0},"target":null}
+  - {"event":"focus_passed","player":"P2","to":"P1"}
+  - {"event":"focus_passed","player":"P1","to":"P2"}
+  - {"event":"damage_assigned","by":"P1","unit":120,"amount":1}
+  - {"event":"damage_assigned","by":"P1","unit":124,"amount":4}
+  - {"event":"damage_assigned","by":"P2","unit":117,"amount":5}
+  - {"event":"damage_assigned","by":"P2","unit":117,"amount":1}
+  - {"event":"damage_dealt","unit":120,"amount":1,"total":1}
+  - {"event":"damage_dealt","unit":124,"amount":4,"total":4}
+  - {"event":"damage_dealt","unit":117,"amount":6,"total":6}
+  - {"event":"unit_killed","unit":120,"card":"test:unit-1"}
+  - {"event":"unit_killed","unit":117,"card":"test:unit-5"}
+  - {"event":"units_healed"}
+  - {"event":"showdown_ended","battlefield":0}

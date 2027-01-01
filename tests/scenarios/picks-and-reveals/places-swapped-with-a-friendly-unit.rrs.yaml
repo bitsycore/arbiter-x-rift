@@ -1,0 +1,23 @@
+id: picks-and-reveals/places-swapped-with-a-friendly-unit
+title: '"[Rainbow]: [Action] — Choose a unit you control. Move me to its location and it to my original location. …"'
+rules: [move.swap]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [], base: [test:ascendant] }
+script:
+  - P1: { activate: { card: test:ascendant, ability: 0, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.cards.0.card: test:ascendant

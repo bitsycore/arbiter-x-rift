@@ -1,0 +1,21 @@
+id: in-combat/volley-hits-units-in-combat
+title: '"Deal 2 to all enemy units in combat.": played in the showdown, the defender takes 2 before combat damage'
+rules: [effect.group, showdown.focus]
+sources:
+  - { kind: card-text, ref: "Deal 2 to all enemy units in combat." }
+tags: [spell, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P1: [test:unit-3], P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:volley], runes: 1 }
+script:
+  - P1: { play: test:volley }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 1   # Brute: 2 + 3 damage

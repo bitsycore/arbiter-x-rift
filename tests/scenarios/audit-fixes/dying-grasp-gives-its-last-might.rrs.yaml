@@ -1,0 +1,28 @@
+id: audit-fixes/dying-grasp-gives-its-last-might
+title: 'sfd-163-221 (errata): "give +Might equal to its Might": the Might the killed unit had on the board, its "this turn" bonus included'
+rules: [effect.might-of, effect.if-you-do]
+sources:
+  - { kind: card-text, ref: "Kill a friendly unit. If you do, give +Might equal to its Might to another friendly unit this turn. Draw 1." }
+tags: [targets, might, errata]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:rally, test:grip], runes: 2 }
+  battlefield_controllers: { 0: P1 }
+  battlefield_units:
+    0: { P1: [test:unit-3, test:unit-1] }
+script:
+  - P1: { play: { card: test:rally, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:grip, targets: ["test:unit-3@P1", "test:unit-1@P1"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.@len: 1
+    battlefields.0.units.cards.0.might: 6

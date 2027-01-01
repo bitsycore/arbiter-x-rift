@@ -1,0 +1,30 @@
+id: buffs-and-channel/another-unit-is-never-the-source
+title: '"Ready another unit" cannot choose its source: alone, the ability is removed; with one other unit, it readies that one'
+rules: [target.other, trigger.target, effect.ready]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383.3 (targets as the ability is finalized)" }
+tags: [trigger, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:rouser, test:rouser], runes: 2 }
+script:
+  # Rouser: "When you play me, ready another unit." No other unit: nothing goes on the chain
+  # (the Main Phase decision comes back at once).
+  - P1: { play: { card: test:rouser, to: base } }
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        players.P1.base.cards.4.exhausted: true
+  # The second Rouser readies the first (the only other unit).
+  - P1: { play: { card: test:rouser, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.4.exhausted: false
+    players.P1.base.cards.5.exhausted: true

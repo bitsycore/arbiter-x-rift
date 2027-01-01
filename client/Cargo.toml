@@ -1,0 +1,192 @@
+# Riftbound in AxTable: its pages, its table and the session that plays a game on the engine
+# (`src/riftbound/`). It depends on the client's shell (`table/`), the toolkit and the card
+# layer, and gives the shell one entry (`ENTRY`). The program that links it with the shell
+# and the other games found is written by `ax.py table` (`table/scripts/build.py`, `program`).
+#
+# Its own workspace: nothing outside this game's folder names it, so the rest builds without
+# it. Builds go to the same folder as the shell's (`.cargo/config.toml`), so Skia and SDL are
+# compiled once; the lock file here is kept in step with `table/Cargo.lock`. `play/` is the
+# game below its screen, as the shell's own `table/play` is for any game.
+[package]
+name = "arbiter-x-table-rift"
+description = "Riftbound in AxTable: the hub, the decks, the deck builder, the table and games online, on the Riftbound engine. Its cards are loaded at runtime from packs."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[workspace]
+members = [".", "play"]
+default-members = [".", "play"]
+
+# The version is this client's own; the program's (what a player sees) is the shell's
+# (`table/Cargo.toml`, tagged `table-vX.Y.Z`).
+[workspace.package]
+version = "0.22.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+arbiter-x-table = { path = "../../../table", version = "0.24.0" }
+arbiter-x-kernel = { path = "../../../kernel", version = "0.11" }
+arbiter-x-kernel-rift = { path = "../engine", default-features = false }
+arbiter-x-kernel-rift-bots = { path = "../bots" }
+arbiter-x-pack = { path = "../../../pack", version = "0.1", default-features = false }
+arbiter-x-play = { path = "../../../table/play", version = "0.1" }
+arbiter-x-play-rift = { path = "play" }
+arbiter-x-relay-client = { path = "../../../relay/client", version = "0.3" }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+serde_norway = "0.9"
+
+[workspace.lints.clippy]
+manual_let_else = "warn"
+uninlined_format_args = "warn"
+redundant_closure_for_method_calls = "warn"
+unnested_or_patterns = "warn"
+implicit_clone = "warn"
+
+[lib]
+path = "src/lib.rs"
+doctest = false
+
+[features]
+default = ["test-cards"]
+# The engine's synthetic cards (`--test-cards`, and what the tests play with).
+test-cards = ["arbiter-x-kernel-rift/test-cards", "arbiter-x-play-rift/test-cards"]
+
+[dependencies]
+arbiter-x-table.workspace = true
+arbiter-x-kernel.workspace = true
+arbiter-x-kernel-rift.workspace = true
+arbiter-x-kernel-rift-bots.workspace = true
+arbiter-x-kit = { path = "../../../table/kit", version = "0.1" }
+arbiter-x-kit-card = { path = "../../../table/kit-card", version = "0.1", features = ["online", "webp"] }
+# The game below its screen: sessions, bots, games online, decks, packs, the history,
+# statistics. What draws nothing goes there.
+arbiter-x-play.workspace = true
+arbiter-x-play-rift.workspace = true
+# Games with another player: named here for the About page alone.
+arbiter-x-relay-client.workspace = true
+skia-safe = { version = "0.159", features = ["textlayout"] }
+arbiter-x-pack.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+# Tests write pack files as YAML; the client itself reads built packs (JSON) only.
+serde_norway.workspace = true
+# A relay on this machine for the tests that meet on it, and what they do to a link that no
+# client does (`Link::cut`, `Link::send_raw`).
+arbiter-x-play-rift = { workspace = true, features = ["testing"] }
+
+[lints]
+workspace = true
+
+# The profiles are the shell's (`table/Cargo.toml`), written again: a workspace has its own.
+# The entries for this game's crates are also what a program built with it takes.
+# Tests run on optimized rules and bots (the searching bot looks at thousands of positions
+# for one answer) and libraries (images are read); the client's own code stays plain.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.arbiter-x-kernel]
+opt-level = 2
+
+[profile.dev.package.arbiter-x-kernel-rift]
+opt-level = 2
+
+[profile.dev.package.arbiter-x-kernel-rift-bots]
+opt-level = 2
+
+[profile.dev.package.arbiter-x-play-rift]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+
+# The shipped build: whole-program optimization, one code unit, no symbols (smaller and a little
+# faster than release; slower to build).
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# ---- dist: size first outside the hot code (remove down to the matching end line to undo) ----
+# Every dependency for size; the crates below, where a frame or a bot's answer is spent,
+# stay at 3 (a named package wins over "*"). The workspace's own crates (the client, the
+# kit, the card layer, the wrappers) are not under "*": they keep the profile's 3.
+# Build scripts and macros fall under "*" too: a first build is a little slower.
+[profile.dist.package."*"]
+opt-level = "s"
+
+[profile.dist.package.arbiter-x-kernel]
+opt-level = 3
+
+[profile.dist.package.arbiter-x-kernel-rift]
+opt-level = 3
+
+[profile.dist.package.arbiter-x-kernel-rift-bots]
+opt-level = 3
+
+[profile.dist.package.arbiter-x-play-rift]
+opt-level = 3
+
+[profile.dist.package.rand_chacha]
+opt-level = 3
+
+[profile.dist.package.image-webp]
+opt-level = 3
+
+[profile.dist.package.skia-safe]
+opt-level = 3
+
+[profile.dist.package.skia-bindings]
+opt-level = 3
+
+[profile.dist.package.skia-wgpu]
+opt-level = 3
+
+# What opens a pack at the start (JSON, unzipping) and what hands a frame to the GPU in a
+# browser.
+[profile.dist.package.serde]
+opt-level = 3
+
+[profile.dist.package.serde_json]
+opt-level = 3
+
+[profile.dist.package.miniz_oxide]
+opt-level = 3
+
+[profile.dist.package.flate2]
+opt-level = 3
+
+[profile.dist.package.zlib-rs]
+opt-level = 3
+
+[profile.dist.package.zip]
+opt-level = 3
+
+[profile.dist.package.memchr]
+opt-level = 3
+
+[profile.dist.package.crc32fast]
+opt-level = 3
+
+[profile.dist.package.simd-adler32]
+opt-level = 3
+
+[profile.dist.package.wgpu]
+opt-level = 3
+
+[profile.dist.package.wgpu-core]
+opt-level = 3
+
+[profile.dist.package.wgpu-hal]
+opt-level = 3
+# ---- end of dist: size first ----

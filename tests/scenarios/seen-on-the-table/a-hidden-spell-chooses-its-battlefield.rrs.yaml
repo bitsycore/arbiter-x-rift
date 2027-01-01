@@ -1,0 +1,25 @@
+id: seen-on-the-table/a-hidden-spell-chooses-its-battlefield
+title: '"Choose a battlefield" on a hidden spell: the one it was hidden at, the other is refused'
+rules: [hidden.plays-there, keyword.hidden]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.d" }
+tags: [hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P2 }
+  battlefield_units: { 0: { P1: [test:unit-3] }, 1: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:hidden-chill], runes: 2 }
+script:
+  - P1: { hide: { card: test:hidden-chill, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:hidden-chill, to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    battlefields.0.facedown.count: 1

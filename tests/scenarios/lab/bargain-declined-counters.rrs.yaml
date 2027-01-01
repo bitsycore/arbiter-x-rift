@@ -1,0 +1,27 @@
+id: lab/bargain-declined-counters
+title: "\"Counter a spell unless its controller pays {2}.\": its controller declines, the spell is countered"
+rules: [counter.unless, effect.counter]
+sources:
+  - { kind: card-text, ref: "Counter a spell unless its controller pays {2}." }
+tags: [chain]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike], runes: 3 }
+    P2: { hand: [test:bargain], base: [test:unit-3], runes: 3 }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:bargain, target: "test:strike@P1" } }
+  - P2: pass
+  - P1: pass
+  - P1: decline
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 0
+    players.P1.trash.count: 1

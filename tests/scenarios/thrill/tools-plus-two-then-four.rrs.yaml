@@ -1,0 +1,28 @@
+id: thrill/tools-plus-two-then-four
+title: '"Exhaust: Give a unit +2 Might this turn. If this is [Empowered], give that unit +4 Might this turn instead."'
+rules: [ability.activated, keyword.empowered]
+sources:
+  - { kind: card-text, ref: 'Exhaust: Give a unit +2 Might this turn. If this is [Empowered], give that unit +4 Might this turn instead.' }
+tags: [gear, empower]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:tools, test:tools, test:unit-1, test:unit-1] }
+script:
+  - P1: { activate: { card: "test:tools", target: "test:unit-1@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.base.cards.2.might: 3
+  - P1: { activate: { card: "test:tools#1", ability: 1 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: "test:tools#1", target: "test:unit-1@P1#1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.1.empowered: true
+    players.P1.base.cards.3.might: 5

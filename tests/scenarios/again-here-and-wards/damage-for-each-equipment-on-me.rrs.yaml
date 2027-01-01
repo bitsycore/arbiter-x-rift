@@ -1,0 +1,30 @@
+id: again-here-and-wards/damage-for-each-equipment-on-me
+title: '"When I attack, choose an enemy unit here. Deal 2 to it for each Equipment attached to me."'
+rules: [count.my-equipment, trigger.queue]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [], base: [test:sword-saint, test:cutlass, test:hexplate] }
+script:
+  - P1: { activate: { card: test:cutlass, target: "test:sword-saint@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:hexplate, target: "test:sword-saint@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:sword-saint], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    # 4 from the trigger, then 5 in combat: both die.
+    players.P2.trash.count: 1
+    battlefields.0.units.count: 0

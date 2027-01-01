@@ -1,0 +1,26 @@
+id: deeds-and-counts/deathknell-at-my-battlefield
+title: "[Deathknell] — Deal 4 to all units at my battlefield."
+rules: [trigger.unit-dies, effect.group, target.here-base]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3, test:unit-5] } }
+  players:
+    P1: { base: [test:caustic, test:unit-3] }
+script:
+  - P1: { move: { units: [test:caustic], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    # Caustic died in the combat; its Deathknell dealt 4 to both defenders, not to the unit in
+    # its base.
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.card: test:unit-5
+    battlefields.0.units.cards.0.damage: 4
+    players.P1.base.cards.0.damage: 0

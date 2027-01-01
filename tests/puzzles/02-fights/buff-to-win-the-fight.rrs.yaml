@@ -1,0 +1,17 @@
+id: puzzles/02-fights/buff-to-win-the-fight
+title: '3 Might against 3 Might: +2 Might wins the fight and keeps the unit'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2, 1: P1 }
+  battlefield_units: { 0: { P2: [test:unit-3] }, 1: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:rally], base: [test:unit-3], runes: 1 }
+script:
+  - bot: P1
+expect:
+  state:
+    battlefields.0.controller: P1

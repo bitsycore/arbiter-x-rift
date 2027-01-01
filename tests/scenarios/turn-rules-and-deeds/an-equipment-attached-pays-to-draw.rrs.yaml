@@ -1,0 +1,23 @@
+id: turn-rules-and-deeds/an-equipment-attached-pays-to-draw
+title: '"When you attach an Equipment to me, you may pay {1} to draw 1."'
+rules: [trigger.equipped, keyword.equip, trigger.paid]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:armsmaster, test:blade] }
+script:
+  - P1: { activate: { card: test:blade, target: "test:armsmaster@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P1.base.cards.0.might: 5

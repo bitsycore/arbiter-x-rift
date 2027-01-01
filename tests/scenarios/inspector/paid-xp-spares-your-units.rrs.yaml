@@ -1,0 +1,22 @@
+id: inspector/paid-xp-spares-your-units
+title: 'unl-164-219 with 3 XP spent: only the opponent kills one of their units'
+rules: [cost.xp, effect.each-player]
+sources:
+  - { kind: card-text, ref: "You may spend 3 XP as an additional cost to play me. When you play me, each player must kill one of their units. If you paid my additional cost, you don't kill a unit this way." }
+tags: [units, triggers, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:inspector], base: [test:unit-1], xp: 3 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:inspector, to: base, additional: true } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 0
+    players.P2.trash.cards.0.card: test:unit-3
+    players.P1.xp: null    # all 3 spent

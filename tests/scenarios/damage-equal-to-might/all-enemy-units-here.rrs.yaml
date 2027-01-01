@@ -1,0 +1,25 @@
+id: damage-equal-to-might/all-enemy-units-here
+title: '"When I attack or defend, deal damage equal to my Might to all enemy units here": each enemy there takes it'
+rules: [effect.deal-might, effect.group]
+sources:
+  - { kind: card-text, ref: "When I attack or defend, deal damage equal to my Might to all enemy units here." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [trigger, damage, groups]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:thunderer] }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-1, test:unit-1] } }
+script:
+  - P1: { move: { units: [test:thunderer], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    # Thunderer's 2 kills both 1 Might defenders before combat; P1 conquers.
+    battlefields.1.controller: P1
+    battlefields.1.units.count: 1
+    players.P2.trash.count: 2

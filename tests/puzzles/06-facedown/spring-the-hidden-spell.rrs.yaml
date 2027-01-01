@@ -1,0 +1,24 @@
+id: puzzles/06-facedown/spring-the-hidden-spell
+title: 'A 3 Might unit attacks your 1 Might defender where a "Deal 3" waits facedown: play it'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [], base: [test:unit-3] }
+    P2: { hand: [test:sneak], runes: 2 }
+script:
+  - P2: { hide: { card: test:sneak, battlefield: 0 } }
+  - P2: { pay: [fury] }
+  - P2: end_turn
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - bot: P2
+expect:
+  state:
+    battlefields.0.controller: P2
+    battlefields.0.units.count: 1
+    players.P1.trash.count: 1

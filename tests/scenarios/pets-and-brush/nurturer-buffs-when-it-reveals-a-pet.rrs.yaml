@@ -1,0 +1,21 @@
+id: pets-and-brush/nurturer-buffs-when-it-reveals-a-pet
+title: 'unl-051-219: the dig draws a Dog, so a friendly unit is buffed'
+rules: [trigger.reflexive, condition.dug, effect.dig, buff]
+sources:
+  - { kind: card-text, ref: "When you play me or when I hold, look at the top 3 cards of your Main Deck. You may reveal a unit from among them and draw it. Recycle the rest. Then if you revealed a Bird, Cat, Dog, or Poro, do this: [Buff] a friendly unit." }
+tags: [dig, trigger, tags]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:nurturer], runes: 0, deck_top: [test:insight, test:pet-dog, test:unit-1] }
+script:
+  - P1: { play: { card: test:nurturer } }
+  - until: { decision: { player: P1, kind: dig } }
+  - P1: { take: test:pet-dog }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.2.might: 5

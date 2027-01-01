@@ -1,0 +1,30 @@
+id: elder/elder-pings-each-location
+title: '"When you play me, choose up to one enemy unit at each location. Deal 1 to them." with "Any amount of your damage is enough to kill enemy units."'
+rules: [target.each-location, damage.any-kills]
+sources:
+  - { kind: card-text, ref: "Any amount of your damage is enough to kill enemy units. When you play me, choose up to one enemy unit at each location. Deal 1 to them." }
+tags: [triggers, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:titan] } }
+  players:
+    P1: { hand: [test:elder], runes: 1 }
+    P2: { base: [test:unit-3, test:unit-1] }
+script:
+  - P1: { play: { card: test:elder, to: base } }
+  - P1: { target: "test:unit-1@P2" }
+  # Unit 3 is at the same location as Unit 1.
+  - P1: { target: "test:unit-3@P2" }
+  - expect_error: { kind: illegal }
+  - P1: { target: "test:titan@P2" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.base.count: 1
+    players.P2.base.cards.0.card: test:unit-3
+    players.P2.base.cards.0.damage: 0
+    battlefields.0.units.count: 0

@@ -1,0 +1,28 @@
+id: seen-on-the-table/a-hidden-spell-brings-a-unit-from-elsewhere
+title: '"Choose a battlefield you control and a unit you control at a different location": hidden, it brings a unit from elsewhere to its battlefield'
+rules: [hidden.plays-there, keyword.hidden]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.d" }
+tags: [hidden-info, moves]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] }, 1: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:hidden-summons], base: [test:unit-1], runes: 2 }
+script:
+  - P1: { hide: { card: test:hidden-summons, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:hidden-summons, target: "test:unit-1@P1", to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 2
+    battlefields.0.units.cards.1.might: 3

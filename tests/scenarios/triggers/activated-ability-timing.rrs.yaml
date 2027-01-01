@@ -1,0 +1,35 @@
+id: triggers/activated-ability-timing
+title: A Normal-speed activated ability can't be used in a Closed state (while a chain waits)
+rules: [ability.activated, chain.priority]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "381 Activated Abilities: own Main Phase, Open State" }
+tags: [ability, activated, timing]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  players:
+    P1: { base: [test:catapult], hand: [test:zap], runes: 1 }
+    P2: { hand: [test:strike], base: [test:unit-3] }
+script:
+  # P1 has the energy (an extra rune) and a ready Catapult, but only priority in a Closed state.
+  - P2: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: priority }
+  # Zap (a Reaction) is offered, the Catapult is not.
+  - P1: { play: { card: test:zap, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  # Zap resolved; Strike is still waiting and P2 passes again: P1 has priority, Closed state.
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: priority }
+  - P1: { activate: { card: test:catapult, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P2.trash.count: 2   # Strike and the unit (1 from Zap + 2 from Strike)

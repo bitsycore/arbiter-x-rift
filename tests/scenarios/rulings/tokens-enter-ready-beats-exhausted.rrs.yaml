@@ -1,0 +1,22 @@
+id: rulings/tokens-enter-ready-beats-exhausted
+title: '"Your tokens enter ready.": a Gold gear token "played exhausted" enters ready (sfd-171-221)'
+rules: [aura, token]
+sources:
+  - { kind: core-rules, ref: "369.3" }
+  - { kind: card-text, ref: "Your tokens enter ready." }
+tags: [auras, tokens, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:drillmaster], hand: [test:banker], runes: 0 }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:banker, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.4.card: "token:gold:0"
+    players.P1.base.cards.4.exhausted: false

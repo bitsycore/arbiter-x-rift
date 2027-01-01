@@ -1,0 +1,19 @@
+id: next-plays-and-spares/not-with-two-others
+title: '"… kill 3 other friendly units and/or gear": not offered with fewer'
+rules: [trigger.condition]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:blood-altar, test:unit-1, test:unit-1] }
+script: []
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.points: 0

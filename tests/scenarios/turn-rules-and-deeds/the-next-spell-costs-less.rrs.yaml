@@ -1,0 +1,23 @@
+id: turn-rules-and-deeds/the-next-spell-costs-less
+title: '"When you play me, the next spell you play this turn costs {2} less."'
+rules: [cost.next]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:cut-price, test:study], runes: 1 }
+script:
+  - P1: { play: { card: test:cut-price, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  # Study costs {4}: {2} now, with the two runes left.
+  - P1: { play: test:study }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.hand.count: 2

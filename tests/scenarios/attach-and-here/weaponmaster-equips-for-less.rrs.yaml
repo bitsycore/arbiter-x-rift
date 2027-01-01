@@ -1,0 +1,27 @@
+id: attach-and-here/weaponmaster-equips-for-less
+title: Weaponmaster lets you equip one of your Equipment to the unit as it is played, for [A] less
+rules: [keyword.weaponmaster, keyword.equip, attachment, trigger.optional]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "821" }
+tags: [keyword, gear, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:holster], hand: [test:duelist], runes: 3 }
+script:
+  # Duelist (2 energy); Holster's Equip is {1}[A], so Weaponmaster pays only {1}: no rune recycled.
+  - P1: { play: { card: test:duelist, to: base } }
+  - P1: use
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 7
+    players.P1.base.cards.0.card: test:holster
+    players.P1.base.cards.0.attached_to: 124
+    players.P1.base.cards.6.card: test:duelist
+    players.P1.base.cards.6.might: 3

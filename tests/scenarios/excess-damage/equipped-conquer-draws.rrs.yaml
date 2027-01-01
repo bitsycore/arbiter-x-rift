@@ -1,0 +1,26 @@
+id: excess-damage/equipped-conquer-draws
+title: '"When I conquer, if you assigned 3 or more excess damage, draw 1." (an Equipment''s): equipped for free on a 5 Might unit, it conquers and draws'
+rules: [combat.excess, keyword.equip, trigger.conquer]
+sources:
+  - { kind: card-text, ref: "When I conquer, if you assigned 3 or more excess damage, draw 1." }
+tags: [equipment, triggers, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-1] } }
+  players:
+    P1: { base: [test:gauntlets, test:unit-5] }
+script:
+  - P1: { activate: { card: test:gauntlets, target: "test:unit-5@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:unit-5], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.1.controller: P1
+    players.P1.hand.count: 6

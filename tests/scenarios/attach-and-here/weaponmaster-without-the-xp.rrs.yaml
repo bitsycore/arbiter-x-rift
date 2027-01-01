@@ -1,0 +1,21 @@
+id: attach-and-here/weaponmaster-without-the-xp
+title: 'Weaponmaster on an Equipment whose Equip cost spends XP the player does not have: nothing is attached (rule 821.1.c)'
+rules: [keyword.weaponmaster, cost.xp]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "821.1.c" }
+tags: [keyword, cost, xp]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:heirloom], hand: [test:duelist], runes: 3 }
+script:
+  - P1: { play: { card: test:duelist, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.6.card: test:duelist
+    players.P1.base.cards.6.might: 2

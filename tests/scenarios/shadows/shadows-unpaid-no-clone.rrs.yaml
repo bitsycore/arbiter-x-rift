@@ -1,0 +1,20 @@
+id: shadows/shadows-unpaid-no-clone
+title: '"if you paid the additional cost": not paid, no Shadow Clone'
+rules: [cost.action, token]
+sources:
+  - { kind: card-text, ref: "When you play me, if you paid the additional cost, play a 0 Might Shadow Clone unit token." }
+tags: [costs, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:shadows, test:unit-1], runes: 4 }
+script:
+  - P1: { play: { card: test:shadows, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 7

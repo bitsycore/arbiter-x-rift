@@ -1,0 +1,28 @@
+id: deflect-and-attach/attach-from-facedown
+title: '"When you play this from face down, attach it to a unit you control here": the gear enters at its battlefield (rules 152.2, 811.1.d.1.a), attached to the unit there'
+rules: [keyword.hidden, keyword.equip, trigger.target]
+sources:
+  - { kind: card-text, ref: "When you play this from face down, attach it to a unit you control here." }
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.d" }
+tags: [keyword, hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:shroud], base: [test:unit-1], runes: 2 }
+script:
+  - P1: { hide: { card: test:shroud, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:shroud, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.might: 5

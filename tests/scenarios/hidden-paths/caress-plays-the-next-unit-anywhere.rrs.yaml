@@ -1,0 +1,25 @@
+id: hidden-paths/caress-plays-the-next-unit-anywhere
+title: 'The next unit you play this turn (even from face down) can be played to any battlefield. When you play it, [Buff] it.: the next unit goes to an open battlefield and is buffed; the one after does not'
+rules: [effect.play-anywhere, effect.later, buff]
+sources:
+  - { kind: card-text, ref: 'The next unit you play this turn (even from face down) can be played to any battlefield. When you play it, [Buff] it.' }
+tags: [play, buffs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:caress, test:unit-3, test:unit-1], runes: 4 }
+script:
+  - P1: { play: { card: test:caress } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-3, to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.1.units.count: 1
+    battlefields.1.units.cards.0.buffed: true

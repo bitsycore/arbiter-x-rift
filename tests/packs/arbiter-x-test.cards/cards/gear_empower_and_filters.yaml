@@ -1,0 +1,251 @@
+# Test cards: gear that Empowers and Disempowers itself, targets read from the source ("with
+# less Might than me"), tag filters ("a non-Dragon unit", "a Bird, Cat, Dog, or Poro"), a unit
+# played during a showdown, fewer runes than an opponent.
+
+# "Exhaust: [Buff] a unit. If it's already buffed, give it +2 Might this turn instead."
+- id: test:avian
+  name: Avian
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: if
+      condition:
+        is: buffed
+        who: it
+      effect:
+        do: might
+        amount: 2
+        target: it
+      otherwise:
+        do: give_buff
+        target: any_unit
+  status: implemented
+
+- id: test:recurrent
+  name: Recurrent
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  triggers:
+  - when: dies
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: put
+        target: me
+        to: deck_bottom
+      effect:
+        do: ready_runes
+  status: implemented
+
+# "When you play me, you may return a non-Dragon unit to its owner's hand."
+- id: test:tide-drake
+  name: Tide Drake
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  triggers:
+  - when: played
+    effect:
+      do: where
+      filter:
+        not_tag: Dragon
+      effect:
+        do: put
+        target: any_unit
+        to: hand
+    optional: true
+  tags:
+  - Dragon
+  status: implemented
+
+- id: test:feared
+  name: Feared
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  triggers:
+  - when: attack
+    effect:
+      do: where
+      filter:
+        less_might_than_me: true
+      effect:
+        do: kill
+        target: enemy_unit_here
+  status: implemented
+
+# "When you play me, return a Bird, Cat, Dog, or Poro from your trash to your hand."
+- id: test:skyhound
+  name: Skyhound
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: where
+      filter:
+        pet: true
+      effect:
+        do: put
+        target: trash_unit
+        to: hand
+  status: implemented
+
+- id: test:brave-rush
+  name: Brave Rush
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: same_battlefield
+    effect:
+      do: then
+      steps:
+      - do: might
+        amount: 1
+        target: friendly_unit
+      - do: stun
+        target: enemy_unit
+  status: implemented
+
+# "When you play a unit during a showdown, you may exhaust this to draw 1."
+- id: test:beans
+  name: Beans
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when:
+      you_play:
+        card_type: unit
+        showdown: true
+    effect:
+      do: pay
+      exhaust: true
+      effect:
+        do: draw
+        count: 1
+    optional: true
+  status: implemented
+
+# "If you control fewer runes than an opponent at the start of your Beginning Phase, give me
+# +1 Might this turn."
+- id: test:baccai
+  name: Baccai
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: start_of_turn
+    effect:
+      do: might
+      amount: 1
+      target: me
+    condition:
+      is: fewer_runes
+  status: implemented
+
+# "[Empower] — Exhaust", "Your units have +1 Might. If I'm [Empowered], they have +2 Might
+# instead."
+- id: test:amplifier
+  name: Amplifier
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: empower
+  auras:
+  - to: friendly_unit
+    grant:
+      might: 1
+  - to: friendly_unit
+    grant:
+      might: 1
+    conditions:
+    - is: empowered
+      who: me
+  status: implemented
+
+# "[Empower] — Exhaust", "Disempower this, {1}, Exhaust: Draw 1."
+- id: test:tome
+  name: Tome
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: empower
+  - energy: 1
+    exhaust: true
+    disempower: true
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "Discard a gear, {1}, Exhaust: Deal 4 to a unit at a battlefield."
+- id: test:cruiser
+  name: Cruiser
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  activated:
+  - energy: 1
+    exhaust: true
+    discard: 1
+    discard_what: gear
+    effect:
+      do: deal
+      amount: 4
+      target: any_unit_at_battlefield
+  status: implemented
+
+# "Exhaust: Empower another gear."
+- id: test:formula
+  name: Formula
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: empower
+      target:
+        what: gear
+        other: true
+  status: implemented
+
+# "[Empower] {1}", "[Empowered][>] Your units that are [Empowered] have +2 Might (including
+# me)."
+- id: test:general
+  name: General
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  activated:
+  - energy: 1
+    exhaust: false
+    effect:
+      do: empower
+  auras:
+  - to:
+      what: unit
+      whose: friendly
+      where:
+        empowered: true
+    grant:
+      might: 2
+    conditions:
+    - is: empowered
+      who: me
+  status: implemented

@@ -1,0 +1,26 @@
+id: discard/recycle-from-trash-cost
+title: '"Recycle 1 from your trash: Give me +1 Might this turn.": not usable with an empty trash; the player chooses which trash card goes to the bottom of the deck'
+rules: [cost.recycle, ability.activated]
+sources:
+  - { kind: card-text, ref: "Recycle 1 from your trash: Give me +1 Might this turn." }
+tags: [ability, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:wrecker], trash: [test:unit-1, test:unit-3] }
+script:
+  - P1: { activate: { card: test:wrecker } }
+  - expect:
+      decision: { player: P1, kind: choose_target }
+  - P1: { target: "test:unit-3@P1" }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 4
+    players.P1.trash.count: 1
+    players.P1.trash.cards.0.card: test:unit-1

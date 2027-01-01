@@ -1,0 +1,22 @@
+id: expiry-and-places/a-flow-card-for-its-own-cost
+title: '"You may play cards from your trash.": a card with [Flow] for its own cost'
+rules: [play.from-trash-any, keyword.flow]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:riches], trash: [test:echo], runes: 1 }
+script:
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.banishment.count: 1

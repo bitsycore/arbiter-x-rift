@@ -1,0 +1,25 @@
+id: setup/opponent-hand-is-hidden
+title: Hand contents are private to their owner, hand and deck counts are public, deck contents are secret
+rules: [zones.hand.privacy, zones.main-deck.privacy, zones.base.public]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §107-108, §128" }
+tags: [hidden-information, views]
+ruleset: core-2026-10-09
+seed: 2
+setup:
+  first_player: P1
+  skip_mulligan: true
+expect:
+  views:
+    P2:
+      players.P1.hand.count: 5
+      players.P1.hand.cards.@len: 0        # P2 never learns P1's cards
+      players.P2.hand.cards.@len: 4
+      players.P1.base.cards.@len: 2        # runes on the board are public
+    P1:
+      players.P1.hand.cards.@len: 5
+      players.P1.main_deck.cards.@len: 0   # own deck is secret too
+      players.P1.main_deck.count: 34
+    spectator:
+      players.P1.hand.cards.@len: 0
+      players.P2.hand.cards.@len: 0

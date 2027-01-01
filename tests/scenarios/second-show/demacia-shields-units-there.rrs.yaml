@@ -1,0 +1,20 @@
+id: second-show/demacia-shields-units-there
+title: 'Choose a battlefield. Give friendly units there [Shield 2] this turn.: only the units at that battlefield'
+rules: [effect.at-battlefield, keyword.shield]
+sources:
+  - { kind: card-text, ref: 'Choose a battlefield. Give friendly units there [Shield 2] this turn.' }
+tags: [keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1, test:unit-3] } }
+  players:
+    P1: { base: [test:unit-5], hand: [test:demacia], runes: 1 }
+script:
+  - P1: { play: { card: test:demacia, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }

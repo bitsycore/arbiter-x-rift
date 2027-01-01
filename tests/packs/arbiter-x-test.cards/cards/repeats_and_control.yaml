@@ -1,0 +1,340 @@
+# Test cards: Repeat given to spells, Might reached, scoring and draw triggers, control taken,
+# move taxes with Energy, ties, wards against enemy effects, and one-card wordings.
+
+# "{1}: Give me +1 Might this turn. When my Might becomes 10 or more, empower me."
+- id: test:surger
+  name: Surger
+  card_type: unit
+  energy_cost: 4
+  might: 8
+  activated:
+  - energy: 1
+    exhaust: false
+    effect: { do: might, amount: 1, target: me }
+  triggers:
+  - when: { might_reached: 10 }
+    effect: { do: empower }
+  status: implemented
+
+# "While I'm in a showdown, your spells have [Repeat] {2}[Rainbow]."
+- id: test:echo-mage
+  name: Echo Mage
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  cost_changes:
+  - what: spell
+    condition: { is: showdown_here }
+    gives_repeat: { energy: 2, power: [any] }
+  status: implemented
+
+# "[Rainbow], Exhaust: Give the next spell you play this turn [Repeat] equal to its cost."
+- id: test:echo-stone
+  name: Echo Stone
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    power: [any]
+    exhaust: true
+    effect:
+      do: next_costs_less
+      play: { card_type: spell }
+      this_turn: true
+      keywords: [repeat-own-cost]
+  status: implemented
+
+# "When you hold here, give your next spell this turn [Repeat] equal to its base cost."
+- id: test:echo-hall
+  name: Echo Hall
+  card_type: battlefield
+  triggers:
+  - when: hold
+    effect:
+      do: next_costs_less
+      play: { card_type: spell }
+      this_turn: true
+      keywords: [repeat-own-cost]
+  status: implemented
+
+# "Your spells that choose me cost {1} or [Rainbow] less."
+- id: test:spell-friend
+  name: Spell Friend
+  card_type: unit
+  energy_cost: 2
+  might: 7
+  cost_changes:
+  - what: spell
+    chooses_me: true
+    energy: -1
+    power: -1
+    either: true
+  status: implemented
+
+# "[Deploy] Opponents must pay {1}[Rainbow] to move one or more units to this battlefield."
+- id: test:gravity-well
+  name: Gravity Well
+  card_type: gear
+  energy_cost: 0
+  keywords: [deploy]
+  cost_changes:
+  - of: move
+    whose: enemy
+    here: true
+    energy: 1
+    power: 1
+  status: implemented
+
+# "When you play me or when I score, play a 1 Might Tentacle unit token."
+- id: test:kraken-priest
+  name: Kraken Priest
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect: { do: token, token: { name: Tentacle, card_type: unit, might: 1 }, count: 1, choose: true }
+  - when: scored
+    effect: { do: token, token: { name: Tentacle, card_type: unit, might: 1 }, count: 1, choose: true }
+  status: implemented
+
+# "While your score is within 3 points of the Victory Score, your Gold [Add] an additional
+# {1}."
+- id: test:gold-baron
+  name: Gold Baron
+  card_type: legend
+  domains: [fury, mind]
+  keywords: ['champion-tag:test', gold-adds-more]
+  status: implemented
+
+# "Move an enemy unit from a battlefield to its base. Then, if there's an enemy unit alone at
+# that battlefield, draw 1."
+- id: test:evict
+  name: Evict
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: move, target: enemy_unit_at_battlefield, to: base }
+    - do: if
+      condition: { is: enemy_alone_there, who: it }
+      effect: { do: draw, count: 1 }
+  status: implemented
+
+# "When a player chooses a friendly unit here with a spell for the first time each turn, they
+# draw 1."
+- id: test:study-hall
+  name: Study Hall
+  card_type: battlefield
+  triggers:
+  - when: chosen_by_spell
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "If a combat where you are the attacker ends in a tie, recall ALL units instead."
+- id: test:white-flag
+  name: White Flag
+  card_type: gear
+  energy_cost: 1
+  keywords: [tie-recalls-all]
+  status: implemented
+
+# "While you control 7 or more runes, prevent all damage that enemy spells and abilities would
+# deal to me."
+- id: test:rune-warded
+  name: Rune Warded
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  auras:
+  - to: me
+    grant: { keywords: [ward-enemy-effects] }
+    conditions:
+    - { is: count, count: runes, min: 7 }
+  status: implemented
+
+# "Choose an enemy unit at a battlefield. Take control of it and recall it."
+- id: test:turncoat-call
+  name: Turncoat Call
+  card_type: spell
+  energy_cost: 2
+  keywords: [action]
+  effect: { do: take_control, target: enemy_unit_at_battlefield }
+  status: implemented
+
+# "Disempower this, Exhaust: Choose a player. They gain control of this and recall it."
+- id: test:hot-potato
+  name: Hot Potato
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: false
+    effect: { do: empower }
+  - energy: 0
+    exhaust: true
+    disempower: true
+    effect:
+      do: chosen_player
+      side: any
+      effect: { do: take_control, target: me }
+  status: implemented
+
+# "When you draw 1 or more cards with 9 or more other cards in your hand, discard your hand,
+# kill this, and choose an opponent. They score 1 point."
+- id: test:overflow
+  name: Overflow
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: you_draw
+    condition: { is: count, count: cards_in_hand, min: 10 }
+    effect:
+      do: then
+      steps:
+      - { do: discard, count: 40 }
+      - { do: kill_self }
+      - do: chosen_player
+        side: enemy
+        effect: { do: score, points: 1 }
+  status: implemented
+
+# "At the end of your turn, reveal cards from the top of your Main Deck until you reveal a
+# unit and banish it. Play it, ignoring its cost, and recycle the rest." (as errata'd)
+- id: test:wild-call
+  name: Wild Call
+  card_type: gear
+  energy_cost: 3
+  triggers:
+  - when: end_of_turn
+    effect: { do: reveal_until, what: unit }
+  status: implemented
+
+# "You may exhaust your legend as an additional cost to play me. When you play me, if you paid
+# the additional cost, move any number of your units to an open battlefield."
+- id: test:olmo
+  name: Olmo
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  cost_action:
+    action: { do: exhaust_legend }
+    optional: true
+  triggers:
+  - when: played
+    condition: { is: paid_additional }
+    effect:
+      do: up_to
+      count: 40
+      effect: { do: move, target: friendly_unit, to: open }
+  status: implemented
+
+# "As you play me, choose Bird, Cat, Dog, or Poro. I gain that tag." (the Might for a Cat is
+# only here, to see the tag)
+- id: test:pet-shifter
+  name: Pet Shifter
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  gains_tag: [Bird, Cat, Dog, Poro]
+  auras:
+  - to: me
+    grant: { might: 2 }
+    conditions:
+    - { is: tag, tag: Cat }
+  status: implemented
+
+# "The second time I move each turn, banish the top card of your Main Deck. Until your next
+# Ending Phase, you may play that card."
+- id: test:twice-mover
+  name: Twice Mover
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: move
+    condition: { is: moves, who: me, times: 2 }
+    effect: { do: dig, count: 1, take: permit, rest: banish }
+  status: implemented
+
+# "This costs {2} less if you choose a Bird, Cat, Dog, or Poro. Play a unit with cost no more
+# than {2} and no more than [Rainbow] from your trash, ignoring its cost."
+- id: test:pet-keeper
+  name: Pet Keeper
+  card_type: spell
+  energy_cost: 2
+  cost_changes:
+  - me: true
+    chooses_tags: [Bird, Cat, Dog, Poro]
+    energy: -2
+  effect:
+    do: where
+    filter: { max_energy: 2, max_power: 1 }
+    effect: { do: play, target: trash_unit, cost: ignore }
+  status: implemented
+
+# "When you play me, you may kill a friendly gear. If you do, you may play a gear with Energy
+# cost no more than {7} from hand this turn, ignoring its Energy cost."
+- id: test:gear-swap
+  name: Gear Swap
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    optional: true
+    effect:
+      do: if_you_do
+      action: { do: kill, target: friendly_gear }
+      effect:
+        do: next_costs_less
+        energy: 7
+        play: { card_type: gear, max_energy: 7 }
+        this_turn: true
+  status: implemented
+
+# "Return up to two cards with [Hidden] from your trash to your hand. You can hide ignoring
+# costs this turn."
+- id: test:burrow-map
+  name: Burrow Map
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: up_to
+      count: 2
+      effect:
+        do: where
+        filter: { keyword: hidden }
+        effect:
+          do: put
+          target: { what: card, whose: friendly, at: trash }
+          to: hand
+    - { do: free_hides }
+  status: implemented
+
+# "When you hold here, you may return your Chosen Champion from your trash to your Champion
+# Zone if it is empty."
+- id: test:champion-rest
+  name: Champion Rest
+  card_type: battlefield
+  triggers:
+  - when: hold
+    optional: true
+    effect: { do: return_champion }
+  status: implemented
+
+# "When a friendly unit moves from my location, I may be moved with it."
+- id: test:shadow-follower
+  name: Shadow Follower
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: { on: move, who: friendly_unit }
+    condition: { is: left_my_place, who: it }
+    optional: true
+    effect: { do: move, target: me, to: with_it }
+  status: implemented

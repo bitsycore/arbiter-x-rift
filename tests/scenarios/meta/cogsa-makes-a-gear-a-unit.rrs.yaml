@@ -1,0 +1,27 @@
+id: meta/cogsa-makes-a-gear-a-unit
+title: 'rad-145-167: at the start of the Main Phase, pay {1}; a {3} gear becomes a 3 Might unit that can move'
+rules: [effect.unit-gear, trigger.main-phase, trigger.optional]
+sources:
+  - { kind: card-text, ref: "At the start of your Main Phase, you may pay {1} to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me." }
+  - { kind: rule, ref: "178.1. A Game Object that is more than one type has the properties of all of their types." }
+tags: [legend, triggers, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:cogsa, base: [test:cog], runes: 4 }
+script:
+  - expect:
+      decision: { player: P1, kind: use_ability }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 3
+  - P1: { move: { units: [test:cog], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 1

@@ -1,0 +1,20 @@
+id: gear-forms/egg-empowers-by-exhausting
+title: '"[Empower] — {1}, Exhaust": the gear pays {1} and exhausts'
+rules: [keyword.empower]
+sources:
+  - { kind: card-text, ref: "[Empower] — {1}, Exhaust" }
+tags: [gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:egg], runes: 0 }
+script:
+  - P1: { activate: { card: test:egg } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.exhausted: true
+    players.P1.base.cards.0.empowered: true

@@ -1,0 +1,26 @@
+id: cost-keywords/flow-plays-from-trash
+title: A spell with Flow can be played again from the trash for its Flow cost, then it is banished
+rules: [keyword.flow, chain.resolve]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "829.1.b, 829.1.c.1" }
+tags: [keyword, cost, zones]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:echo], runes: 3 }
+script:
+  # Echo: 2 energy, draw 1; Flow 3 energy. Five runes pay both.
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 0
+    players.P1.banishment.count: 1

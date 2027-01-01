@@ -1,0 +1,24 @@
+id: second-show/burnaway-banishes-a-gear
+title: 'Banish a unit with 3 Might or less or a gear. [Burn 2].: a gear, then two cards burned'
+rules: [zone.put, effect.burn]
+sources:
+  - { kind: card-text, ref: 'Banish a unit with 3 Might or less or a gear. [Burn 2].' }
+tags: [banish]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:burnaway], runes: 1 }
+    P2: { base: [test:unit-5, test:catapult] }
+script:
+  - P1: { play: { card: test:burnaway, target: "test:unit-5@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:burnaway, target: "test:catapult@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.count: 1
+    players.P1.trash.count: 3

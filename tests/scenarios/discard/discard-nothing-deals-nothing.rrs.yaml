@@ -1,0 +1,25 @@
+id: discard/discard-nothing-deals-nothing
+title: '"Discard 1. Deal its Energy cost as damage …" discarding a 0-cost card: no damage'
+rules: [discard]
+sources:
+  - { kind: card-text, ref: "Discard 1. Deal its Energy cost as damage to a unit at a battlefield. (Ignore its Power cost.)" }
+tags: [discard]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:excited, test:boon] }
+script:
+  - P1: { play: { card: test:excited, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { discard: test:boon }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.damage: 0
+    players.P1.trash.count: 2

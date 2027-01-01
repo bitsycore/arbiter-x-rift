@@ -1,0 +1,41 @@
+id: repeat-modes-and-fourth-spell/silvan-self-banished-spell-is-not-counted
+title: 'unl-181-219: a spell that banishes itself as it resolves stays there, not banished with Silvan: three banished with Silvan and it make no payoff'
+rules: [effect.banish-with-me, count.spent]
+sources:
+  - { kind: card-text, ref: "When you play a spell, if you spent {4} or more, you may banish it. Then, if there are four spells banished with me, put each in its trash, channel 4 runes, and draw 1." }
+  - { kind: community, ref: "https://app.riftjudge.com/questions/10730; https://hextechanalytics.com/legends/silvan (no official ruling)" }
+  - { kind: card-text, ref: "Draw 1. Banish this." }
+tags: [triggers, legend, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-virtuoso, hand: [test:study, test:study, test:study, test:vanish], runes: 12 }
+script:
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  # The spells stay banished with Silvan across turns.
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:vanish }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 4
+    players.P1.trash.count: 0

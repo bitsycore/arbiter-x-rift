@@ -1,0 +1,24 @@
+id: meta/list-ignores-other-tags
+title: '"Give a unit with the named tag -2 Might this turn.": a unit without the named tag can''t be chosen'
+rules: [play.name-tag]
+sources:
+  - { kind: card-text, ref: "As you play this, name a tag. Exhaust: Give a unit with the named tag -2 Might this turn." }
+tags: [gear, abilities, tags]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:list] }
+    P2: { base: [test:chief, test:unit-3] }
+script:
+  - P1: { play: { card: test:list, tag: Equipment } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:list, target: "test:chief@P2" } }
+  - expect_error: { kind: illegal }     # Equipment was named, the Mech Chief is a Mech
+  - P1: { activate: { card: test:list, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }     # no tag at all
+expect:
+  state:
+    players.P2.base.cards.0.might: 3

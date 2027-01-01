@@ -1,0 +1,25 @@
+id: forge/no-accelerate-without-breacher
+title: "Without the Breacher, a unit played from the trash has no Accelerate step"
+rules: [keyword.accelerate, play.by-effect]
+sources:
+  - { kind: card-text, ref: "Friendly units played from anywhere other than a player's hand have [Accelerate]." }
+tags: [accelerate, plays, trash]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:gravecaller], trash: [test:warden], runes: 5 }
+script:
+  - P1: { play: { card: test:gravecaller, to: base } }
+  - P1: { target: "test:warden@P1" }
+  - P1: pass
+  - P2: pass
+  - P1: { destination: "base:P1" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 0

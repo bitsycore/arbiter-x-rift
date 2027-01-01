@@ -1,0 +1,24 @@
+id: expiry-and-places/runes-of-two-domains-are-chosen
+title: '"Ready up to 2 runes.": which ones, when their domains differ'
+rules: [effect.ready-runes]
+sources:
+  - { kind: card-text, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:titan, test:second-wind], runes: 8 }
+script:
+  - P1: { play: test:titan }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:second-wind }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: choose_mode }
+  - P1: { mode: 1 }
+expect:
+  decision: { player: P1, kind: main_action }

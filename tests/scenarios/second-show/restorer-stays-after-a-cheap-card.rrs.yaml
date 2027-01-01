@@ -1,0 +1,21 @@
+id: second-show/restorer-stays-after-a-cheap-card
+title: 'When you play a card with Energy cost {7} or more, you may play me from your trash for [Order].: not after a card costing less'
+rules: [trigger.from-trash]
+sources:
+  - { kind: card-text, ref: 'When you play a card with Energy cost {7} or more, you may play me from your trash for [Order].' }
+tags: [trash, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unit-1], trash: [test:restorer], runes: 1 }
+script:
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 1
+    players.P1.trash.cards.0.card: test:restorer

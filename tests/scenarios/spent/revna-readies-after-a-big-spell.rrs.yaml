@@ -1,0 +1,25 @@
+id: spent/revna-readies-after-a-big-spell
+title: '"When you play a spell, if you spent {4} or more, ready me.": not for a spell that cost {1}'
+rules: [count.spent, trigger.condition]
+sources:
+  - { kind: card-text, ref: "When you play a spell, if you spent {4} or more, ready me." }
+tags: [triggers, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:revna, test:glance, test:study], runes: 7 }
+script:
+  - P1: { play: test:revna }
+  - expect: { state: { players.P1.base.cards.9.exhausted: true } }
+  - P1: { play: test:glance }
+  - P1: pass
+  - P2: pass
+  - expect: { state: { players.P1.base.cards.9.exhausted: true } }
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.9.exhausted: false   # after its 9 runes (7, then 2 channeled)

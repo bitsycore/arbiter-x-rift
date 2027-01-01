@@ -1,0 +1,22 @@
+id: staged-plays/one-answer-not-asked
+title: A step with one possible answer is not asked (Accelerate it can't pay, base the only place)
+rules: [play.steps, keyword.accelerate]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.1.a, 355.2" }
+tags: [play, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    # Bruiser: 3 energy, Accelerate ([1][C] more). 3 runes: Accelerate can't be paid.
+    P1: { hand: [test:bruiser], runes: 1 }
+script:
+  - P1: { start_play: test:bruiser }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.@len: 4
+    players.P1.base.cards.3.card: test:bruiser
+    players.P1.base.cards.3.exhausted: true

@@ -1,0 +1,23 @@
+id: proving-grounds/legend-readies-runes-at-end-of-turn
+title: '"At the end of your turn, ready 2 runes." on a legend: the runes spent this turn are ready again'
+rules: [trigger.turn, effect.ready-runes]
+sources:
+  - { kind: card-text, ref: "At the end of your turn, ready 2 runes." }
+tags: [triggers, legends]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:dusk-legend, hand: [test:unit-1, test:unit-1], runes: 0 }
+script:
+  - P1: { play: { card: test:unit-1, to: base } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - P1: end_turn
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.legend.cards.0.card: test:dusk-legend

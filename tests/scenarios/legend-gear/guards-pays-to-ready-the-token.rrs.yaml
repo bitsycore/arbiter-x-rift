@@ -1,0 +1,22 @@
+id: legend-gear/guards-pays-to-ready-the-token
+title: '"Play a 2 Might Sand Soldier unit token. You may pay [Order] to ready it.": "it" is the token'
+rules: [token.it]
+sources:
+  - { kind: card-text, ref: "Play a 2 Might Sand Soldier unit token. You may pay [Order] to ready it." }
+tags: [spell, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:guards], runes: 0 }
+script:
+  - P1: { play: test:guards }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 3
+    players.P1.base.cards.2.exhausted: false

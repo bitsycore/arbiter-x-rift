@@ -1,0 +1,31 @@
+id: cant-play/quiet-down-stops-spells
+title: '"Opponents can''t play spells this turn.": the opponent can''t answer with a Reaction spell this turn, and can again on their own turn'
+rules: [effect.cant-play]
+sources:
+  - { kind: card-text, ref: "Opponents can't play spells this turn." }
+tags: [spell]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:quiet-down, test:insight], base: [test:unit-3], runes: 1 }
+    P2: { hand: [test:zap], runes: 1 }
+script:
+  - P1: { play: test:quiet-down }
+  - P1: pass
+  - P2: pass
+  - P1: { play: test:insight }
+  - P1: pass
+  - P2: { play: { card: test:zap, target: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  - P2: pass
+  - P1: end_turn
+  - P2: { play: { card: test:zap, target: "test:unit-3@P1" } }
+  - P2: pass
+  - P1: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.base.cards.0.damage: 1

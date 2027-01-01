@@ -1,0 +1,25 @@
+id: paid-triggers/pay-choose-power
+title: '"When I conquer, you may pay [A] to draw 1": with Fury and Calm runes, its controller chooses which to recycle as it resolves'
+rules: [trigger.paid, trigger.optional, cost.pay]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383, 107.3.b" }
+tags: [trigger, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:tithe-courier], runes: 2 }
+script:
+  - P1: { move: { units: [test:tithe-courier], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: pay_power } }
+  - P1: { pay: [fury] }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P1
+    players.P1.hand.count: 6          # 4 opening, the turn's draw, the paid draw
+    players.P1.rune_deck.count: 9     # the Fury rune went back to the deck

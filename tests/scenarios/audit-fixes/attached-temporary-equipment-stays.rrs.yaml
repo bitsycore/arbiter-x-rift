@@ -1,0 +1,23 @@
+id: audit-fixes/attached-temporary-equipment-stays
+title: 'sfd-186-221: "[Temporary] (If this is unattached, kill it …)": attached, it survives the Beginning Phase'
+rules: [keyword.temporary, keyword.quick-draw]
+sources:
+  - { kind: card-text, ref: "[Temporary] (If this is unattached, kill it at the start of its controller's Beginning Phase, before scoring.)" }
+tags: [keyword, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3], hand: [test:spin-axe], runes: 1 }
+script:
+  - P1: { play: { card: test:spin-axe, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 0

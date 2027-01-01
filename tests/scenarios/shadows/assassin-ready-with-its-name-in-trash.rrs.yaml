@@ -1,0 +1,20 @@
+id: shadows/assassin-ready-with-its-name-in-trash
+title: '"I enter ready if you have a card with my name in your trash."'
+rules: [unit.enters-ready]
+sources:
+  - { kind: card-text, ref: "I enter ready if you have a card with my name in your trash." }
+tags: [auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:assassin], runes: 3, trash: [test:assassin] }
+script:
+  - P1: { play: { card: test:assassin, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.5.card: test:assassin
+    players.P1.base.cards.5.exhausted: false

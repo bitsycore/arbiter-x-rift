@@ -1,0 +1,27 @@
+id: gear-empower-and-filters/might-and-stun-at-its-location
+title: '"Give a friendly unit +1 Might this turn and [Stun] an enemy unit at its location."'
+rules: [target.same-battlefield, stun]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [effects]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2, 1: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] }, 1: { P2: [test:unit-1] } }
+  players:
+    P1: { base: [test:unit-3], hand: [test:brave-rush] }
+script:
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  # The enemy unit at the other battlefield is not where the friendly unit is.
+  - P1: { play: { card: test:brave-rush, targets: ["test:unit-3@P1", "test:unit-1@P2"] } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:brave-rush, targets: ["test:unit-3@P1", "test:unit-5@P2"] } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.cards.0.stunned: true
+        battlefields.0.units.cards.1.might: 4

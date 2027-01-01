@@ -1,0 +1,21 @@
+id: again-here-and-wards/a-taunt-needs-a-battlefield
+title: '"Exhaust: Choose an opponent. They must move a unit they control to my battlefield." is not used in a base'
+rules: [effect.move, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.4, 403.3" }
+tags: [abilities, move]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:taunter] }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { activate: test:taunter }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.exhausted: false

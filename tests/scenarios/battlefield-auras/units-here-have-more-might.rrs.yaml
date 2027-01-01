@@ -1,0 +1,32 @@
+id: battlefield-auras/units-here-have-more-might
+title: '"Units here have +1 Might. (This includes attackers.)": every player''s units at that battlefield, attackers as they arrive'
+rules: [aura, aura.battlefield]
+sources:
+  - { kind: card-text, ref: "Units here have +1 Might. (This includes attackers.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "190.6, 363" }
+tags: [battlefield, auras, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P2: { battlefield: test:battlefield-9 }
+    P1: { base: [test:unit-1, test:unit-1] }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+script:
+  - expect:
+      state:
+        battlefields.1.card: test:battlefield-9
+        battlefields.1.units.cards.0.might: 4
+        players.P1.base.cards.0.might: 1     # not at that battlefield
+  # Two attackers of 2 Might each there deal 4: enough for the defender's 4 Might (without the
+  # battlefield, 2 damage would not kill 3 Might). The defender's 4 kills both.
+  - P1: { move: { units: [test:unit-1, test:unit-1], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.count: 0
+    players.P1.trash.count: 2
+    players.P2.trash.count: 1

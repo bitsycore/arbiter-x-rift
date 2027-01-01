@@ -1,0 +1,412 @@
+# Test cards: what a player does (spends a buff, discards, recycles, stuns, readies), counted
+
+- id: test:duskfall
+  name: Duskfall
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when:
+      on: you_stun
+      who: enemy_unit
+    effect:
+      do: then
+      steps:
+      - do: ready
+        target: me
+      - do: might
+        amount: 1
+        target: me
+  status: implemented
+
+- id: test:rebel
+  name: Rebel
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: you_discard
+    effect:
+      do: then
+      steps:
+      - do: ready
+        target: me
+      - do: might
+        amount: 1
+        target: me
+  status: implemented
+
+- id: test:channeler
+  name: Channeler
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: you_recycle
+    effect:
+      do: give_buff
+      target: friendly_unit
+  status: implemented
+
+- id: test:fae
+  name: Fae
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: you_spend_buff
+    effect:
+      do: token
+      token:
+        name: Gold
+        card_type: gear
+      count: 1
+      ready: false
+  status: implemented
+
+# "When an opponent scores, draw 1."
+- id: test:sump-map
+  name: Sump Map
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: opponent_scores
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "When you ready a friendly unit, give it +1 Might this turn."
+- id: test:haven
+  name: Haven
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when:
+      on: readied
+      who: friendly_unit
+    effect:
+      do: might
+      amount: 1
+      target: it
+  status: implemented
+
+# "When a buffed friendly unit dies, buff another friendly unit."
+- id: test:outrider-helm
+  name: Outrider Helm
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when:
+      on: dies
+      who: friendly_unit
+      where:
+        buffed: true
+    effect:
+      do: give_buff
+      target: other_friendly_unit
+  status: implemented
+
+# "Friendly buffed units have [Deflect]."
+- id: test:refuge
+  name: Refuge
+  card_type: gear
+  energy_cost: 1
+  auras:
+  - to:
+      what: unit
+      whose: friendly
+      where:
+        buffed: true
+    grant:
+      keywords:
+      - deflect
+  status: implemented
+
+# "Your gear have [Deflect]."
+- id: test:curator
+  name: Curator
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  auras:
+  - to: friendly_gear
+    grant:
+      keywords:
+      - deflect
+  status: implemented
+
+- id: test:brute-doctor
+  name: Brute Doctor
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: start_of_turn
+    effect:
+      do: times
+      count: 3
+      effect:
+        do: put
+        target:
+          what: card
+          whose: friendly
+          at: trash
+        to: deck_bottom
+  status: implemented
+
+- id: test:caustic
+  name: Caustic
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  triggers:
+  - when: dies
+    effect:
+      do: each
+      group: any_unit_here
+      effect:
+        do: deal
+        amount: 4
+        target: any_unit
+  status: implemented
+
+- id: test:timelines
+  name: Timelines
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: each_player
+    effect:
+      do: then
+      steps:
+      - do: times
+        count: cards_in_hand
+        effect:
+          do: discard
+          count: 1
+      - do: draw
+        count: 4
+  status: implemented
+
+# "When you play me, buff me. Then, if I am at a battlefield, buff all other friendly units
+# there."
+- id: test:peak
+  name: Peak
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: played
+    effect:
+      do: then
+      steps:
+      - do: give_buff
+        target: me
+      - do: if
+        condition:
+          is: at_battlefield
+          who: me
+        effect:
+          do: each
+          group:
+            what: unit
+            whose: friendly
+            at: here
+            other: true
+          effect:
+            do: give_buff
+            target: any_unit
+  status: implemented
+
+# "While there's a friendly gear with [Deploy] at my battlefield, I have +1 Might."
+- id: test:traveler
+  name: Traveler
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      might: 1
+    conditions:
+    - is: count
+      count:
+        objects:
+          what: gear
+          whose: friendly
+          at: here
+          where:
+            keyword: deploy
+      min: 1
+    - is: at_battlefield
+      who: me
+  status: implemented
+
+- id: test:witness
+  name: Witness
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: move
+    effect:
+      do: dig
+      count: 1
+      what: unit
+      filter:
+        min_might: 5
+      reveal: true
+  status: implemented
+
+# "I cost {2} less for each battlefield you've conquered this turn."
+- id: test:swarm
+  name: Swarm
+  card_type: unit
+  energy_cost: 5
+  might: 5
+  discounts:
+  - energy: 2
+    per: conquered
+  status: implemented
+
+# "I cost {2} less for each point you scored from holding this turn."
+- id: test:large-yordle
+  name: Large Yordle
+  card_type: unit
+  energy_cost: 5
+  might: 5
+  discounts:
+  - energy: 2
+    per: hold_points
+  status: implemented
+
+- id: test:pull-below
+  name: Pull Below
+  card_type: spell
+  energy_cost: 3
+  effect:
+    do: deal
+    amount: 2
+    target: any_unit_at_battlefield
+  flow:
+    energy: 3
+  discounts:
+  - energy: 2
+    condition:
+      not:
+        is: played_from_hand
+  status: implemented
+
+- id: test:quick-squall
+  name: Quick Squall
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: if
+    condition:
+      all:
+      - is: in_combat
+        who: it
+      - not:
+          is: defending
+          who: it
+    effect:
+      do: deal
+      amount: 4
+      target: it
+    otherwise:
+      do: deal
+      amount: 2
+      target: any_unit_at_battlefield
+  status: implemented
+
+# "While I'm at a battlefield, opponents can't score points."
+- id: test:tianna
+  name: Tianna
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  prohibitions:
+  - cant: score
+    whose: enemy
+    condition:
+      is: at_battlefield
+      who: me
+  status: implemented
+
+# "When you play me, you may draw 1 or buff me."
+- id: test:buhru
+  name: Buhru
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: played
+    effect:
+      do: choose
+      one:
+      - do: draw
+        count: 1
+      - do: give_buff
+        target: me
+    optional: true
+  status: implemented
+
+# "I have [Assault] equal to the number of enemy units here."
+- id: test:warmonger
+  name: Warmonger
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      keywords:
+      - assault
+    per:
+      objects: enemy_unit_here
+  status: implemented
+
+# "When I move from a battlefield, give me +2 Might this turn."
+- id: test:harpoon
+  name: Harpoon
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  keywords:
+  - ganking
+  triggers:
+  - when: move
+    effect:
+      do: might
+      amount: 2
+      target: me
+    condition:
+      is: left_battlefield
+      who: me
+  status: implemented
+
+# "I have +1 Might for each of your units with [Temporary] at my battlefield."
+- id: test:pixie
+  name: Pixie
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: me
+    grant:
+      might: 1
+    conditions:
+    - is: at_battlefield
+      who: me
+    per:
+      objects:
+        what: unit
+        whose: friendly
+        at: here
+        where:
+          keyword: temporary
+  status: implemented

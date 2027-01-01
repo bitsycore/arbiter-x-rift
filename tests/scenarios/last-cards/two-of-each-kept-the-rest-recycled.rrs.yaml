@@ -1,0 +1,31 @@
+id: last-cards/two-of-each-kept-the-rest-recycled
+title: '"Each player chooses 2 units, 2 gear, 2 runes, and 2 cards in their hands. Recycle the rest."'
+rules: [effect.recycle-rest, effect.kill-rest]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:judgment, test:strike, test:zap, test:frost], base: [test:unit-1, test:unit-3, test:unit-5], runes: 2 }
+    P2: { hand: [test:strike], base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:judgment } }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:unit-3@P1" }
+  - P1: { target: "test:unit-5@P1" }
+  - P1: { target: "test:rune-fury@P1" }
+  - P1: { target: "test:rune-calm@P1" }
+  - P1: { target: "test:strike@P1" }
+  - P1: { target: "test:zap@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P1.rune_deck.count: 10
+    players.P2.hand.count: 1

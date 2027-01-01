@@ -1,0 +1,26 @@
+id: swap-places/swap-with-unit-at-battlefield
+title: '"When you play me, you may choose a friendly unit. Move me to its location and it to my original location.": played to base, it trades places with a unit at a battlefield'
+rules: [move.swap, trigger.optional]
+sources:
+  - { kind: card-text, ref: "When you play me, you may choose a friendly unit. Move me to its location and it to my original location." }
+  - { kind: core-rules, version: 2026-10-09, ref: "421, 451 (moves by effects are not Standard Moves)" }
+tags: [moves, trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:tidal] }
+script:
+  - P1: { play: test:tidal }
+  - P1: use
+  - P1: { target: "test:unit-3@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.card: test:tidal
+    players.P1.base.cards.2.card: test:unit-3

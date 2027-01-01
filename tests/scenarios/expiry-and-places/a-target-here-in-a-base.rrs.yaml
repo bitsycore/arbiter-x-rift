@@ -1,0 +1,21 @@
+id: expiry-and-places/a-target-here-in-a-base
+title: '"Exhaust: Give another friendly unit here +2 Might this turn.": in a base, a unit of that base'
+rules: [target.here-base]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:storekeeper, test:unit-1] }
+script:
+  - P1: { activate: { card: test:storekeeper, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.1.might: 3

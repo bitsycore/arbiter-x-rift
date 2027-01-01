@@ -1,0 +1,250 @@
+# Test cards: Fennick's list. Tags among your units (unl-046-219, unl-196-219), "if you revealed a
+# Bird, Cat, Dog, or Poro" after a dig (unl-051-219), a cost increase a battlefield keeps
+# this turn (unl-219-219), naming a spell and forbidding it (ven-132-166), and replacing a
+# battlefield with a token that can be swapped back (unl-195-219; Brush), a gear that
+# banishes a unit and plays it later (rad-136-167).
+
+- id: test:pet-bird
+  name: Pet Bird
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  tags:
+  - Bird
+  status: implemented
+
+- id: test:pet-cat
+  name: Pet Cat
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  tags:
+  - Cat
+  status: implemented
+
+- id: test:pet-dog
+  name: Pet Dog
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  tags:
+  - Dog
+  status: implemented
+
+- id: test:pet-poro
+  name: Pet Poro
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  tags:
+  - Poro
+  status: implemented
+
+- id: test:fellowship
+  name: Fellowship
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - reaction
+  effect:
+    do: times
+    count: pet_tags
+    effect:
+      do: might
+      amount: 1
+      target: any_unit
+  status: implemented
+
+# unl-196-219: "I enter ready. Reduce my cost by {1} for each of the following tags among your
+# units — Bird, Cat, Dog, and Poro. When I attack while your units have all 4 tags, [Stun]
+# an enemy unit here."
+- id: test:treant
+  name: Daisy
+  card_type: unit
+  energy_cost: 6
+  might: 8
+  keywords:
+  - enters-ready
+  triggers:
+  - when: attack
+    effect:
+      do: stun
+      target: enemy_unit_here
+    condition:
+      is: count
+      count: pet_tags
+      min: 4
+  discounts:
+  - energy: 1
+    per: pet_tags
+  status: implemented
+
+# unl-051-219: "When you play me or when I hold, look at the top 3 cards of your Main
+# Deck. You may reveal a unit from among them and draw it. Recycle the rest. Then if you
+# revealed a Bird, Cat, Dog, or Poro, do this: [Buff] a friendly unit."
+- id: test:nurturer
+  name: Nurturer
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  triggers:
+  - when: played
+    effect:
+      do: then
+      steps:
+      - do: dig
+        count: 3
+        what: unit
+        may: true
+      - do: if
+        condition:
+          is: dug
+          tags:
+          - Bird
+          - Cat
+          - Dog
+          - Poro
+        effect:
+          do: do_this
+          effect:
+            do: give_buff
+            target: friendly_unit
+  - when: hold
+    effect:
+      do: then
+      steps:
+      - do: dig
+        count: 3
+        what: unit
+        may: true
+      - do: if
+        condition:
+          is: dug
+          tags:
+          - Bird
+          - Cat
+          - Dog
+          - Poro
+        effect:
+          do: do_this
+          effect:
+            do: give_buff
+            target: friendly_unit
+  status: implemented
+
+# ven-132-166: "When you play me, name a spell. While I'm at a battlefield, opponents
+# can't play spells with that name."
+- id: test:feline
+  name: Feline
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  name_spell: true
+  prohibitions:
+  - cant: play_named
+    whose: enemy
+    condition:
+      is: at_battlefield
+      who: me
+  status: implemented
+
+# unl-219-219: "When you hold here, your non-token units cost {1} more to play this
+# turn."
+- id: test:vaults
+  name: Vaults
+  card_type: battlefield
+  triggers:
+  - when: hold
+    effect:
+      do: give_keywords
+      keywords: []
+      target: me
+      cost_changes:
+      - what: unit
+        where:
+          non_token: true
+        energy: 1
+  status: implemented
+
+- id: test:fennick-legend
+  name: Green Father Legend
+  card_type: legend
+  domains:
+  - calm
+  - order
+  triggers:
+  - when: conquer
+    effect:
+      do: pay
+      exhaust: true
+      effect:
+        do: replace_battlefield
+        target: it
+        with: test:brush
+    optional: true
+  - when: hold
+    effect:
+      do: pay
+      exhaust: true
+      effect:
+        do: replace_battlefield
+        target: it
+        with: test:brush
+    optional: true
+  status: implemented
+
+# Brush (a battlefield token): "Bird, Cat, Dog, Poro, and Fennick units here have +1 Might.
+# When you score here, you may replace this with the battlefield it replaced."
+- id: test:brush
+  name: Brush
+  card_type: battlefield
+  triggers:
+  - when: conquer
+    effect:
+      do: replace_battlefield
+      target: me
+    optional: true
+  - when: hold
+    effect:
+      do: replace_battlefield
+      target: me
+    optional: true
+  token: true
+  auras:
+  - to:
+      what: unit
+      at: here
+      tags:
+      - Bird
+      - Cat
+      - Dog
+      - Poro
+      - Fennick
+    grant:
+      might: 1
+  status: implemented
+
+# rad-136-167: "[Deploy] When you play this, banish a unit here. When you hold here,
+# kill this to play the banished card, ignoring its cost."
+- id: test:lockup
+  name: Lockup
+  card_type: gear
+  energy_cost: 2
+  keywords:
+  - deploy
+  triggers:
+  - when: played
+    effect:
+      do: put
+      target: any_unit_here
+      to: banishment_kept
+  - when: hold
+    effect:
+      do: then
+      steps:
+      - do: kill
+        target: me
+      - do: play
+        target: chosen_card
+        cost: ignore
+  status: implemented

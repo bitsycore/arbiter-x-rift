@@ -1,0 +1,30 @@
+id: proving-grounds-2/channel-or-draw
+title: '"Channel 1 rune exhausted. If you can''t, draw 1.": with runes left it channels; with an empty Rune Deck it draws'
+rules: [channel]
+sources:
+  - { kind: card-text, ref: "Channel 1 rune exhausted. If you can't, draw 1." }
+tags: [runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:levy, test:levy], rune_deck: 3, runes: 0 }
+script:
+  # The Channel Phase took 2 runes: 1 left, channeled exhausted.
+  - P1: { play: { card: test:levy } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.rune_deck.count: 0
+        players.P1.hand.count: 2          # two Levies and the turn's draw, one played
+  # Now the Rune Deck is empty: draw 1.
+  - P1: { play: { card: test:levy } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2

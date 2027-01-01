@@ -1,0 +1,24 @@
+id: repeats-and-control/no-draw-when-two-enemies-are-left
+title: '"… if there''s an enemy unit alone at that battlefield": not with two'
+rules: [condition.enemy-alone-there]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-3, test:unit-5] } }
+  players:
+    P1: { hand: [test:evict] }
+script:
+  - P1: { play: { card: test:evict, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.count: 2
+    players.P1.hand.count: 1

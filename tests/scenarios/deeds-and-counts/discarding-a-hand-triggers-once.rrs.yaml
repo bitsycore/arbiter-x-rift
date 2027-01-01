@@ -1,0 +1,25 @@
+id: deeds-and-counts/discarding-a-hand-triggers-once
+title: '"When you discard one or more cards" triggers once for a whole hand discarded'
+rules: [trigger.you-discard, effect.each-player, discard]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:rebel], hand: [test:timelines, test:unit-1, test:unit-1] }
+    P2: { hand: [test:unit-1] }
+script:
+  # Timelines: "Each player discards their hand, then draws 4."
+  - P1: { play: { card: test:timelines } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 4
+    players.P1.hand.count: 4
+    players.P1.trash.count: 4
+    players.P2.hand.count: 4
+    players.P2.trash.count: 1

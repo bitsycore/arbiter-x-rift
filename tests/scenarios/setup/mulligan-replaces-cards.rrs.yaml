@@ -1,0 +1,29 @@
+id: setup/mulligan-replaces-cards
+title: Mulligan sets aside up to 2 cards, draws that many, and recycles them to the bottom
+rules: [setup.opening-hand, setup.mulligan]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §116-117" }
+tags: [setup, mulligan]
+ruleset: core-2026-10-09
+mode: duel
+seed: 1
+setup:
+  first_player: P1
+script:
+  - expect:
+      decision: { player: P1, kind: mulligan, max: 2 }
+  - P1: { mulligan: [0, 1] }
+  - expect:
+      state:
+        players.P1.hand.count: 4
+        players.P1.main_deck.count: 35      # 39 - 4 drawn - 2 redrawn + 2 recycled
+      decision: { player: P2, kind: mulligan }
+  - P2: keep
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    turn: 1
+    phase: main
+    players.P1.hand.count: 5               # first player draws on turn 1 in Duel
+    players.P1.base.count: 2               # channeled 2 runes
+    players.P2.hand.count: 4

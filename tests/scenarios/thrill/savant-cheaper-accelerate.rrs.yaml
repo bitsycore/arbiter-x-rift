@@ -1,0 +1,23 @@
+id: thrill/savant-cheaper-accelerate
+title: '"Optional additional costs you pay cost {1} or [Rainbow] less.": Accelerate costs its Power only'
+rules: [cost.optional-cheaper, keyword.accelerate]
+sources:
+  - { kind: card-text, ref: 'Optional additional costs you pay cost {1} or [Rainbow] less.' }
+tags: [costs, keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:bruiser], base: [test:savant], runes: 1 }
+script:
+  # Bruiser: 3 energy, Accelerate {1}[Fury]; with Savant, Accelerate is [Fury] only, so 3
+  # runes pay it (4 without Savant).
+  - P1: { play: { card: test:bruiser, to: base, accelerate: true } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.@len: 4
+    players.P1.base.cards.3.card: test:bruiser
+    players.P1.base.cards.3.exhausted: false

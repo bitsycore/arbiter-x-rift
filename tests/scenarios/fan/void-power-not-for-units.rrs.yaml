@@ -1,0 +1,19 @@
+id: fan/void-power-not-for-units
+title: "\"Use only to play spells.\": the added Power does not pay a unit's Power cost"
+rules: [add.spells-only, cost.pay]
+sources:
+  - { kind: card-text, ref: "Exhaust: [Reaction] — [Add] [Rainbow]. Use only to play spells." }
+tags: [legend, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-void, hand: [test:colossus] }
+script:
+  - P1: { activate: { card: test:legend-void } }
+  - P1: { play: test:colossus }
+expect:
+  state:
+    players.P1.rune_pool.spell_any: 1

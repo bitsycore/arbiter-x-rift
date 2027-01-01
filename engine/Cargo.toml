@@ -1,0 +1,46 @@
+[package]
+name = "arbiter-x-kernel-rift"
+description = "Riftbound rules (core rules 2026-10-09) for the arbiter-x-kernel engine kernel."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["test-cards"]
+# The synthetic test cards and the mixed test deck (tests, scenarios, fuzzing, demos). A
+# distribution build leaves them out: its cards come from a pack at runtime.
+test-cards = ["yaml"]
+# Pack folders: reading their YAML, writing them, zipping them into built packs. Without it
+# (the client that is given away) only built packs are read, and no YAML reader is held.
+yaml = ["dep:serde_norway", "arbiter-x-pack/yaml"]
+# Scoped timers (`prof!`), for profiling runs only.
+prof = ["arbiter-x-kernel/prof"]
+
+[dependencies]
+arbiter-x-kernel.workspace = true
+arbiter-x-pack.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_norway = { workspace = true, optional = true }
+thiserror.workspace = true
+
+[dev-dependencies]
+# A pack test opens the zip it wrote.
+zip.workspace = true
+
+[[test]]
+name = "fuzz"
+required-features = ["test-cards"]
+
+[[test]]
+name = "hidden_info"
+required-features = ["test-cards"]
+
+[[test]]
+name = "token_instead"
+required-features = ["test-cards"]
+
+[lints]
+workspace = true

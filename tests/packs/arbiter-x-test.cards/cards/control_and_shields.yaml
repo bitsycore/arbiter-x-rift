@@ -1,0 +1,173 @@
+# Test cards: control taken in place and given back, a paid shield, Empower moved between
+# objects, a chosen unit that gets Might instead, tokens for what was killed.
+
+# "Discard 1, Exhaust: Choose a friendly unit. The next time it dies this turn, you may pay
+# [Fury] to recall it exhausted instead."
+- id: test:armory
+  name: Armory
+  card_type: gear
+  domains: [fury]
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    discard: 1
+    effect:
+      do: instead_of_dying
+      target: friendly_unit
+      effect:
+        do: pay
+        power: [fury]
+        effect:
+          do: then
+          steps:
+          - { do: heal, target: it }
+          - { do: exhaust, target: it }
+          - { do: put, target: it, to: base }
+  status: implemented
+
+# "Take control of an enemy unit at a battlefield. Ready it. Lose control of that unit and
+# recall it at end of turn."
+- id: test:takeover
+  name: Takeover
+  card_type: spell
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - { do: take_control, target: enemy_unit_at_battlefield, stay: true }
+    - { do: ready, target: it }
+    - do: at_end_of_turn
+      effect: { do: return_control, target: it }
+  status: implemented
+
+# "{0}: Empower me." (something to disempower)
+- id: test:idol
+  name: Idol
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: false
+    effect: { do: empower }
+  status: implemented
+
+# "When you play me, you may disempower something you control to empower a legend, unit, or
+# gear."
+- id: test:stockpiler
+  name: Stockpiler
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  triggers:
+  - when: played
+    optional: true
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: where
+        filter: { empowered: true }
+        effect: { do: disempower, target: { what: legend_unit_or_gear, whose: friendly } }
+      effect: { do: empower, target: { what: legend_unit_or_gear } }
+  status: implemented
+
+# "When you play me, disempower something you control. If you do, draw 1. When you play
+# me, draw 1." (two abilities that wait together, the first with a cost and no question)
+- id: test:haggler
+  name: Haggler
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  triggers:
+  - when: played
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: where
+        filter: { empowered: true }
+        effect: { do: disempower, target: { what: legend_unit_or_gear, whose: friendly } }
+      effect: { do: draw, count: 1 }
+  - when: played
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "If a spell or ability that chooses me would stun me, give me -Might, or return me to hand,
+# give me +3 Might instead."
+- id: test:naval
+  name: Naval
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  keywords: [unshaken]
+  status: implemented
+
+# "Stun a unit." (any unit)
+- id: test:hex
+  name: Hex
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect: { do: stun, target: any_unit }
+  status: implemented
+
+# "Give a unit -2 Might this turn."
+- id: test:sap
+  name: Sap
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect: { do: might, amount: -2, target: any_unit }
+  status: implemented
+
+# "Return a unit to its owner's hand."
+- id: test:bounce
+  name: Bounce
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect: { do: put, target: any_unit, to: hand }
+  status: implemented
+
+# "Kill any number of friendly Bomb tokens. At end of turn, play that many Bomb tokens to a
+# single battlefield."
+- id: test:trapfield
+  name: Trapfield
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect:
+    do: then
+    steps:
+    - do: up_to
+      count: 4
+      effect:
+        do: where
+        filter: { tag: Bomb, token: true }
+        effect: { do: kill, target: friendly_gear }
+    - do: at_end_of_turn
+      effect:
+        do: at_battlefield
+        apart: true
+        effect:
+          do: times
+          count: killed
+          effect:
+            do: token
+            count: 1
+            here: true
+            token:
+              name: Bomb
+              card_type: gear
+              keywords: [deploy]
+              triggers:
+              - when: dies
+                effect:
+                  do: then
+                  steps:
+                  - { do: deal, amount: 2, target: enemy_unit_here }
+                  - do: each
+                    group: { what: gear, whose: friendly, at: here, other: true, where: { tag: Bomb } }
+                    effect: { do: kill, target: any_unit_or_gear }
+  status: implemented

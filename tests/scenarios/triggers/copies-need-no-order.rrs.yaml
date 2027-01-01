@@ -1,0 +1,22 @@
+id: triggers/copies-need-no-order
+title: The same ability of two copies of a card goes on the chain without a question
+rules: [trigger.order]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Triggered abilities: ordering" }
+tags: [trigger, decision]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:berserker, test:berserker] }
+script:
+  # Either order is the same: nothing to choose.
+  - P1: { move: { units: [test:berserker, test:berserker], to: "battlefield:0" } }
+expect:
+  decision: { player: P1, kind: priority }
+  state:
+    chain.@len: 2

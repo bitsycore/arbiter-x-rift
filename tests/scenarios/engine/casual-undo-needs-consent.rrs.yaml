@@ -1,0 +1,23 @@
+id: engine/casual-undo-needs-consent
+title: Under the casual policy an undo waits for the opponent's approval
+rules: [engine.undo, engine.policy]
+tags: [engine, undo, consent]
+ruleset: core-2026-10-09
+policy: casual
+seed: 15
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - P1: end_turn
+  - propose: { by: P1, undo: 1 }
+  - expect:
+      state: { turn: 2, engine.proposals.@len: 1 }
+  - approve: { by: P1 }
+  - expect_error: { kind: cannot_answer }      # you can't approve your own proposal
+  - approve: { by: P2 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    turn: 1
+    engine.proposals.@len: 0

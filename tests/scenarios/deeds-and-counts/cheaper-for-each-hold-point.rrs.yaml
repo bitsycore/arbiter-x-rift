@@ -1,0 +1,23 @@
+id: deeds-and-counts/cheaper-for-each-hold-point
+title: "I cost {2} less for each point you scored from holding this turn."
+rules: [count.hold-points, cost.discount, scoring.hold]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:large-yordle], runes: 1 }
+script:
+  # One point from holding: it costs 3, the 3 runes.
+  - P1: { play: { card: test:large-yordle } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.points: 1
+    players.P1.base.cards.@len: 4

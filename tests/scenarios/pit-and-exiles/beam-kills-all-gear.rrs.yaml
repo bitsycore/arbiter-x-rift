@@ -1,0 +1,22 @@
+id: pit-and-exiles/beam-kills-all-gear
+title: "Every gear on the board dies, units stay"
+rules: [effect.group, effect.kill]
+sources:
+  - { kind: card-text, ref: "Kill all gear." }
+tags: [spell, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:beam], base: [test:furnace, test:unit-1], runes: 2 }
+    P2: { base: [test:anvil] }
+script:
+  - P1: { play: test:beam }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 2
+    players.P2.trash.count: 1

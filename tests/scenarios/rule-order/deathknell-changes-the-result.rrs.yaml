@@ -1,0 +1,40 @@
+id: rule-order/deathknell-changes-the-result
+title: A Deathknell resolves before the combat's result, a unit it plays there keeps the attacker from winning
+rules: [combat.resolution, trigger.unit-dies]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §468.2, §468.3" }
+tags: [combat, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:mixologist] } }
+  players:
+    P1: { base: [test:unit-3] }
+    P2: { trash: [test:unit-3] }
+script:
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  # Mixologist died; its Deathknell plays Soldier from the trash to the battlefield P2 still
+  # controls, before anyone has won.
+  - P2: { target: "test:unit-3@P2" }
+  - P2: pass
+  - P1: pass
+  - P2: { destination: "battlefield:0" }
+  - expect:
+      state:
+        battlefields.0.units.count: 2
+        battlefields.0.controller: P2
+        players.P1.points: 0
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    # No result: both had units, so a second combat was staged and both Soldiers died.
+    players.P1.points: 0
+    battlefields.0.controller: null
+    battlefields.0.units.count: 0
+    players.P1.trash.count: 1
+    players.P2.trash.count: 2

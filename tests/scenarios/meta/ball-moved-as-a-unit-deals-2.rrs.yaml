@@ -1,0 +1,31 @@
+id: meta/ball-moved-as-a-unit-deals-2
+title: 'rad-146-167 made a unit by Cogsa moves battlefield to battlefield ([Ganking]); its move trigger deals 2 to enemy units there'
+rules: [effect.unit-gear, keyword.ganking, trigger.move, effect.modes]
+sources:
+  - { kind: card-text, ref: "[Deploy] [Ganking] When you play or move this, choose one — • Draw 1. • Deal 2 to enemy units here." }
+  - { kind: card-text, ref: "At the start of your Main Phase, you may pay {1} to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me." }
+tags: [gear, triggers, modes, legend]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-1, test:unit-1] } }
+  players:
+    P1: { legend: test:cogsa, hand: [test:ball], runes: 4 }
+script:
+  - P1: { play: { card: test:ball, to: "battlefield:0" } }
+  - P1: { mode: 0 }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:ball], to: "battlefield:1" } }
+  - P1: { mode: 1 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 0
+    battlefields.1.units.count: 1   # rad-146-167; both 1 Might units died

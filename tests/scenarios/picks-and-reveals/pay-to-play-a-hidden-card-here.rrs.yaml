@@ -1,0 +1,25 @@
+id: picks-and-reveals/pay-to-play-a-hidden-card-here
+title: '"When I attack, you may pay [Rainbow] to play a card with [Hidden] from your hand here, ignoring its cost."'
+rules: [play.by-effect]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:prowler, test:unit-3], base: [test:achiever] }
+script:
+  - P1: { move: { units: [test:achiever], to: "battlefield:0" } }
+  - P1: use
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.count: 3
+    players.P1.rune_deck.count: 11

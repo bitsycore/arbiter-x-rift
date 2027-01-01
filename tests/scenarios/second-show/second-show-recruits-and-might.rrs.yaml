@@ -1,0 +1,24 @@
+id: second-show/second-show-recruits-and-might
+title: 'Choose two — • Deal 2 to a unit. • Play two 1 Might Recruit unit tokens. • Give up to two units each +1 Might this turn. • Look at the top 2 cards of your Main Deck, draw 1 and recycle the other.: two other modes; the same one twice is not offered'
+rules: [play.mode, effect.up-to]
+sources:
+  - { kind: card-text, ref: 'Choose two — • Deal 2 to a unit. • Play two 1 Might Recruit unit tokens. • Give up to two units each +1 Might this turn. • Look at the top 2 cards of your Main Deck, draw 1 and recycle the other.' }
+tags: [modes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:second-show], base: [test:unit-1, test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:second-show, modes: [1, 1] } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:second-show, modes: [1, 2], targets: ["test:unit-1@P1", "test:unit-3@P1"] } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 2
+    players.P1.base.cards.1.might: 4
+    players.P1.base.count: 7

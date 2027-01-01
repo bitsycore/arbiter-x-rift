@@ -1,0 +1,50 @@
+scenario: chosen-then-played/each-player-chooses-then-plays
+ruleset: core-2026-10-09
+state_hash: 9965640a6e12e210
+enforcement: Strict
+journal_len: 5
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":106,"card":"test:battlefield-3"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":107,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":108,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":109,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":110,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":111,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":112,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":113,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":114,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":115,"card":"test:filler-unit"}
+  - {"event":"channeled","player":"P1","object":122,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":123,"card":"test:rune-fury"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":124,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P1","object":125,"card":"test:rune-calm"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P1","object":126,"card":"test:unit-1"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}
+  - {"event":"paid","player":"P1","energy":2}
+  - {"event":"played","player":"P1","object":127,"card":"test:future","to":null,"target":null}
+  - {"event":"priority_passed","player":"P1"}
+  - {"event":"priority_passed","player":"P2"}
+  - {"event":"dug","player":"P1","count":5,"looked":[[118,"test:unit-5"],[117,"test:zap"],[13,"test:filler-unit"],[25,"test:filler-unit"],[27,"test:filler-unit"]]}
+  - {"event":"resolved","object":127,"card":"test:future","ignored":false}
+  - {"event":"recycled","player":"P1","count":4,"cards":["test:zap","test:filler-unit","test:filler-unit","test:filler-unit"]}
+  - {"event":"revealed","by":"P1","object":118,"card":"test:unit-5"}
+  - {"event":"put","object":118,"card":"test:unit-5","player":"P1","to":"banishment"}
+  - {"event":"dug","player":"P2","count":5,"looked":[[121,"test:unit-3"],[120,"test:unit-1"],[76,"test:filler-unit"],[81,"test:filler-unit"],[89,"test:filler-unit"]]}
+  - {"event":"recycled","player":"P2","count":4,"cards":["test:unit-1","test:filler-unit","test:filler-unit","test:filler-unit"]}
+  - {"event":"revealed","by":"P2","object":121,"card":"test:unit-3"}
+  - {"event":"put","object":121,"card":"test:unit-3","player":"P2","to":"banishment"}
+  - {"event":"played","player":"P2","object":139,"card":"test:unit-3","to":{"base":"P2"},"target":null}
+  - {"event":"played","player":"P1","object":140,"card":"test:unit-5","to":{"base":"P1"},"target":null}

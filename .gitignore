@@ -1,0 +1,9 @@
+# Builds go to the Arbiter X checkout's target folder; one made here by mistake is not kept.
+/target
+**/*.rs.bk
+*.rrs.snap.new
+.DS_Store
+__pycache__/
+.claude/
+.openidea/
+.idea/

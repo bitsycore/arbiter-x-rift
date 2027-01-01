@@ -1,0 +1,21 @@
+id: repeats-and-control/a-tenth-card-empties-the-hand
+title: '"When you draw 1 or more cards with 9 or more other cards in your hand, discard your hand, kill this, and choose an opponent. They score 1 point."'
+rules: [trigger.you-draw, effect.score]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:overflow], hand: [test:unit-1, test:unit-1, test:unit-1, test:unit-1, test:unit-1, test:unit-1, test:unit-1, test:unit-1, test:unit-1] }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 0
+    players.P1.base.count: 2
+    players.P2.points: 1

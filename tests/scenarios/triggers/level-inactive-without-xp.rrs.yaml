@@ -1,0 +1,19 @@
+id: triggers/level-inactive-without-xp
+title: A Level 2 ability is inactive while its controller has less than 2 XP
+rules: [keyword.level]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "824.1.d" }
+tags: [trigger, keyword, xp]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:veteran], runes: 3 }
+script:
+  - P1: { play: test:veteran }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 1  # only the turn draw: nothing drawn

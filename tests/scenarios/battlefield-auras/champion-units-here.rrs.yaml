@@ -1,0 +1,21 @@
+id: battlefield-auras/champion-units-here
+title: '"Champion units here have +1 Might": only champions at that battlefield'
+rules: [aura, aura.battlefield]
+sources:
+  - { kind: card-text, ref: "Champion units here have +1 Might." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [battlefield, auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P2: { battlefield: test:battlefield-10 }
+  battlefield_controllers: { 1: P1 }
+  battlefield_units: { 1: { P1: [test:champion, test:unit-3] } }
+script: []
+expect:
+  state:
+    battlefields.1.units.cards.0.might: 5
+    battlefields.1.units.cards.1.might: 3

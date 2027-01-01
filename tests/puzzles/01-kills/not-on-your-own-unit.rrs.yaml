@@ -1,0 +1,15 @@
+id: puzzles/01-kills/not-on-your-own-unit
+title: 'Deal 2 to any unit, and the only unit is yours: keep the spell'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike], base: [test:filler-unit], runes: 1 }
+script:
+  - bot: P1
+expect:
+  state:
+    players.P1.trash.count: 0

@@ -1,0 +1,35 @@
+id: tokens-and-discard/gold-adds-any-power
+title: 'A Gold gear token: "Kill this, Exhaust: Add [A]" resolves at once, and the [A] pays a Power cost of any domain'
+rules: [token, add, cost.pay]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "187.5, 430.2, 135.2.e.5.b" }
+tags: [token, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:banker, test:inferno], runes: 3 }
+    P2: { base: [test:unit-5] }
+script:
+  # Banker: "When you play me, play a Gold gear token exhausted."
+  - P1: { play: { card: test:banker, to: base } }
+  - P1: pass
+  - P2: pass
+  - P1: end_turn
+  - P2: end_turn
+  # Gold is ready now: kill it for [A] (no chain), then Inferno's [C] is paid from the pool.
+  - P1: { activate: { card: "token:gold:0" } }
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        players.P1.rune_pool.any: 1
+  - P1: { play: { card: test:inferno, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 5   # no rune recycled for the Power
+    players.P2.base.cards.0.damage: 4

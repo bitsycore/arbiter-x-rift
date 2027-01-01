@@ -1,0 +1,34 @@
+id: triggers/legion-needs-another-card
+title: A Legion ability is active only if its controller already played another card this turn
+rules: [keyword.legion, trigger.queue]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "812.1.c" }
+tags: [trigger, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:legionnaire, test:legionnaire], runes: 4 }
+script:
+  - expect:
+      state:
+        players.P1.hand.count: 3  # 2 + the turn draw
+  - P1: { play: test:legionnaire }
+  - expect:
+      # First card this turn: no Legion, no trigger.
+      decision: { player: P1, kind: main_action }
+      state:
+        players.P1.hand.count: 2
+  - P1: { play: test:legionnaire }
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.@len: 1
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2  # 1 left + 1 drawn

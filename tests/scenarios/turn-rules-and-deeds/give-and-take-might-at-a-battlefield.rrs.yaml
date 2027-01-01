@@ -1,0 +1,25 @@
+id: turn-rules-and-deeds/give-and-take-might-at-a-battlefield
+title: '"Choose a battlefield. Give friendly units there +1 Might this turn and enemy units there -1 Might this turn, to a minimum of 1 Might."'
+rules: [effect.at-battlefield, effect.weaken.minimum]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-5] } }
+  players:
+    P1: { base: [test:unit-3], hand: [test:siphon] }
+script:
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - P1: { play: { card: test:siphon, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.cards.0.might: 1
+        battlefields.0.units.cards.1.might: 4
+        battlefields.0.units.cards.2.might: 4

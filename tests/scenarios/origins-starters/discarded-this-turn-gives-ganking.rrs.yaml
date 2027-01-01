@@ -1,0 +1,28 @@
+id: origins-starters/discarded-this-turn-gives-ganking
+title: '"If you''ve discarded a card this turn, I have [Assault] and [Ganking].": no battlefield-to-battlefield move before a discard, one after'
+rules: [condition.discarded, keyword.ganking]
+sources:
+  - { kind: card-text, ref: "If you've discarded a card this turn, I have [Assault] and [Ganking]." }
+tags: [auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:hothead] } }
+  players:
+    P1: { hand: [test:spite, test:unit-3], runes: 0 }
+script:
+  # No Ganking yet.
+  - P1: { move: { units: [test:hothead], to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:spite, player: P1 } }
+  - P1: pass
+  - P2: pass
+  - P1: { discard: test:unit-3 }
+  - P1: { move: { units: [test:hothead], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P1

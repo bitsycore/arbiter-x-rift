@@ -1,0 +1,21 @@
+id: turn-rules-and-deeds/a-token-gear-is-not-a-played-gear
+title: '"If you''ve played a non-token gear this turn": a Gold token played does not count'
+rules: [condition.played-this-turn, token]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:banker, test:auditor], runes: 1 }
+script:
+  - P1: { play: { card: test:banker, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:auditor, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 1

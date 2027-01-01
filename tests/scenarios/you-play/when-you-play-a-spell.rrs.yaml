@@ -1,0 +1,34 @@
+id: you-play/when-you-play-a-spell
+title: '"When you play a spell, give me +1 Might this turn": its trigger resolves before the spell'
+rules: [trigger.you-play, chain.resolve]
+sources:
+  - { kind: card-text, ref: "When you play a spell, give me +1 Might this turn." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:spellslinger], hand: [test:strike], runes: 1 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  # The spell resolves first: it is played once it has resolved (rules 350.1, 420.4.a).
+  - expect:
+      state:
+        chain.@len: 1
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.cards.0.damage: 2
+        chain.@len: 1
+        chain.0.card: test:spellslinger
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.card: test:spellslinger
+    players.P1.base.cards.0.might: 2
+    players.P2.base.cards.0.damage: 2

@@ -1,0 +1,20 @@
+id: play-places-and-gains/flow-at-its-price-without-it
+title: 'Without it, [Flow] {3} costs {3}'
+rules: [cost.flow-less, keyword.flow]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], trash: [test:echo] }
+script:
+  - P1: { play: { card: test:echo } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    players.P1.hand.count: 1

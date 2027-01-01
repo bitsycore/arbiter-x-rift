@@ -1,0 +1,33 @@
+scenario: excess-damage/move-tax-too-high
+ruleset: core-2026-10-09
+state_hash: f75ae3a09097c774
+enforcement: Strict
+journal_len: 4
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":106,"card":"test:battlefield-3"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":107,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":108,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":109,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":110,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":111,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":112,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":113,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":114,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":115,"card":"test:filler-unit"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":121,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":122,"card":"test:rune-fury"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P1","object":123,"card":"test:filler-unit"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}

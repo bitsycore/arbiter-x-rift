@@ -1,0 +1,20 @@
+id: counts-and-places/draw-for-each-mighty-unit
+title: '"When you play me, draw 1 for each of your [Mighty] units": two 5 Might units, two cards'
+rules: [effect.times, trigger.target]
+sources:
+  - { kind: card-text, ref: "When you play me, draw 1 for each of your [Mighty] units." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [trigger, draw]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strategist], base: [test:unit-5, test:unit-5, test:unit-1], runes: 1 }
+script:
+  - P1: { play: { card: test:strategist, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 3      # the turn's draw, then two (Scout is not Mighty)

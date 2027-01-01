@@ -1,0 +1,26 @@
+id: counter-abilities/only-what-chooses-yours
+title: '"… that chooses a friendly unit or gear": an enemy spell aimed at its own unit can''t be chosen, nor can the chooser''s own spell'
+rules: [effect.counter.ability]
+sources:
+  - { kind: card-text, ref: "Counter an enemy spell or ability that chooses a friendly unit or gear." }
+  - { kind: core-rules, version: 2026-10-09, ref: "426" }
+tags: [chain]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike], base: [test:unit-3], runes: 4 }
+    P2: { hand: [test:safeguard], base: [test:unit-1], runes: 2 }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: { play: { card: test:safeguard, target: "test:strike@P1" } }
+  - expect_error: { kind: illegal }
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.damage: 2
+    players.P2.hand.count: 1

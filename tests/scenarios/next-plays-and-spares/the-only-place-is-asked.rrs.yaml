@@ -1,0 +1,32 @@
+id: next-plays-and-spares/the-only-place-is-asked
+title: '"… to a single location": a person is asked for the only place left'
+rules: [effect.move, target.any-number]
+sources:
+  - { kind: card-text, ref: 'Move any number of enemy units with the same controller and a total Might of 8 or less to a single location.' }
+tags: [targets, move]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  ask_single: [P1]
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:herding] }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { start_play: test:herding }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: { target: "test:unit-1@P2" }
+  - expect:
+      decision: { player: P1, kind: play, step: { step: destination } }
+  - P1: { destination: "battlefield:0" }
+  - expect_error: { kind: illegal }
+  - P1: { destination: "battlefield:1" }
+  - until: { decision: { player: P1, kind: priority } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.1.units.count: 2

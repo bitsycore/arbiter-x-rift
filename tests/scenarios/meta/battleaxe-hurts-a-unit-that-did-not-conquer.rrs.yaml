@@ -1,0 +1,21 @@
+id: meta/battleaxe-hurts-a-unit-that-did-not-conquer
+title: 'unl-019-219: the equipped unit did not conquer; at the end of the turn the axe comes off and deals 4 to it (3 Might: it dies)'
+rules: [conquer.this-turn, attachment.detach, keyword.equip]
+sources:
+  - { kind: card-text, ref: "[Equip] {1}[Fury]. Attached: +4 Might. At the end of your turn, if I didn't conquer this turn, unattach this and deal 4 to me." }
+tags: [equipment, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3, test:battleaxe], runes: 2 }
+script:
+  - P1: { activate: { card: test:battleaxe, target: "test:unit-3@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 1

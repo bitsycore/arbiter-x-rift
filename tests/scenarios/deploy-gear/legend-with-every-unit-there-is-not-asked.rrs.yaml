@@ -1,0 +1,21 @@
+id: deploy-gear/legend-with-every-unit-there-is-not-asked
+title: '"… move a friendly unit to that battlefield": with every friendly unit there, nothing is asked'
+rules: [trigger.legend-there, trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.8" }
+tags: [legends, gear, move]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units: { 1: { P1: [test:unit-1] } }
+  battlefield_controllers: { 1: P1 }
+  players:
+    P1: { legend: test:jarvan-legend, hand: [test:raised-banner], runes: 2 }
+script:
+  - P1: { play: { card: test:raised-banner, to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.count: 2

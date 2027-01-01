@@ -1,0 +1,25 @@
+id: meta/leader-recruit-when-a-unit-dies
+title: '"When another non-Recruit unit you control dies, play a 1 Might Recruit unit token into your base.": a Scout gives a Recruit, a Recruit gives none'
+rules: [trigger.watch, tag, token]
+sources:
+  - { kind: card-text, ref: "When another non-Recruit unit you control dies, play a 1 Might Recruit unit token into your base." }
+tags: [triggers, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:leader, test:unit-1], hand: [test:strike, test:strike] }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-1@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.base.count: 4     # Leader, two runes and a Recruit
+        players.P1.base.cards.3.card: token:recruit:1
+  - P1: { play: { card: test:strike, target: "token:recruit:1@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 3     # Leader and two runes: no new Recruit

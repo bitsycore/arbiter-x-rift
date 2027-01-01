@@ -1,0 +1,21 @@
+id: stun-and-later/gnawer-full-cost
+title: '"If an opponent controls a stunned unit, I cost {2} less …": no stunned enemy, {6} on 4 runes is too much'
+rules: [cost.discount]
+sources:
+  - { kind: card-text, ref: "If an opponent controls a stunned unit, I cost {2} less and enter ready." }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:gnawer], runes: 2 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: test:gnawer }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2

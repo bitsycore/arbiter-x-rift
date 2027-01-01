@@ -1,0 +1,28 @@
+id: counter-abilities/counter-an-ability
+title: '"Counter an enemy spell or ability that chooses a friendly unit or gear": an activated ability aimed at your unit leaves the chain and does nothing'
+rules: [effect.counter.ability, ability.activated]
+sources:
+  - { kind: card-text, ref: "Counter an enemy spell or ability that chooses a friendly unit or gear." }
+  - { kind: core-rules, version: 2026-10-09, ref: "426" }
+tags: [chain, ability]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:catapult] }
+    P2: { hand: [test:safeguard], base: [test:unit-1], runes: 2 }
+script:
+  - P1: { activate: { card: test:catapult, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:safeguard, target: "test:catapult@P1" } }
+  - P2: pass
+  - P1: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.card: test:unit-1
+    players.P2.base.cards.0.damage: 0
+    players.P2.trash.count: 1
+    players.P1.base.cards.0.exhausted: true

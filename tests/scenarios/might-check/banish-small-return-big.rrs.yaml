@@ -1,0 +1,28 @@
+id: might-check/banish-small-return-big
+title: '"If it has 3 Might or less, banish it. Otherwise, return it to its owner''s hand.": a 3 Might unit is banished, a 5 Might unit returns to hand'
+rules: [condition.might]
+sources:
+  - { kind: card-text, ref: "Choose a unit at a battlefield. If it has 3 Might or less, banish it. Otherwise, return it to its owner's hand." }
+tags: [conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3, test:unit-5] } }
+  players:
+    P1: { hand: [test:verdict, test:verdict], runes: 2 }
+script:
+  - P1: { play: { card: test:verdict, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:verdict, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.@len: 0
+    players.P2.banishment.count: 1
+    players.P2.hand.count: 5            # 4 opening and the returned unit

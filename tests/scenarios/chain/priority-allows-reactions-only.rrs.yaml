@@ -1,0 +1,26 @@
+id: chain/priority-allows-reactions-only
+title: While a chain exists (Closed state), only Reaction cards can be played
+rules: [chain.priority, play.card]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Closed state: Reaction timing" }
+tags: [chain, timing]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike] }
+    P2: { hand: [test:insight, test:strike], base: [test:unit-3], runes: 2 }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: { play: test:insight }
+  - expect_error: { kind: illegal }
+  - P2: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.hand.count: 2

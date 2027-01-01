@@ -1,0 +1,24 @@
+id: entering-ready/no-combat-damage
+title: '"I don''t deal combat damage.": my Might adds nothing to my side''s damage'
+rules: [combat.damage, unit.no-combat-damage]
+sources:
+  - { kind: card-text, ref: "I don't deal combat damage." }
+  - { kind: core-rules, version: 2026-10-09, ref: "424.1.b" }
+tags: [combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:pacifist, test:unit-1] }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+script:
+  # 3 + 1 Might attack, but only 1 damage is dealt: the 3 Might defender survives.
+  - P1: { move: { units: [test:pacifist, test:unit-1], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P2
+    players.P2.trash.count: 0

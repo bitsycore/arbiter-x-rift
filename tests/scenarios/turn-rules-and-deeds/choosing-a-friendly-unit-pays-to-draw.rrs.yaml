@@ -1,0 +1,24 @@
+id: turn-rules-and-deeds/choosing-a-friendly-unit-pays-to-draw
+title: '"When you choose a friendly unit, you may pay {1} and exhaust this to draw 1."'
+rules: [trigger.chosen, trigger.paid]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:ghost-wheel, test:unit-3], hand: [test:experience] }
+script:
+  - P1: { play: { card: test:experience, target: "test:unit-3@P1" } }
+  - P1: use
+  - until: { decision: { player: P1, kind: priority } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P1.base.cards.0.exhausted: true

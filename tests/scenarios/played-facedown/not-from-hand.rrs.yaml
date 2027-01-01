@@ -1,0 +1,20 @@
+id: played-facedown/not-from-hand
+title: 'Played from the hand, "When you play me from face down" does not trigger'
+rules: [trigger.played-facedown]
+sources:
+  - { kind: card-text, ref: "When you play me from face down on your turn, you may move an enemy unit at a different location to my battlefield." }
+tags: [trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:enchanter], runes: 2 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: test:enchanter }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.card: test:unit-1

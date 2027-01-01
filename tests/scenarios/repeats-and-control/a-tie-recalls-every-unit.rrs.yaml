@@ -1,0 +1,29 @@
+id: repeats-and-control/a-tie-recalls-every-unit
+title: '"If a combat where you are the attacker ends in a tie, recall ALL units instead."'
+rules: [combat.tie-recalls-all, combat.no-result]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:white-flag, test:unit-3], hand: [test:frost], runes: 1 }
+script:
+  - P1: { play: { card: test:frost, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 0
+    players.P2.base.count: 1
+    players.P1.base.count: 5

@@ -1,0 +1,28 @@
+id: picks-and-reveals/pay-any-amount-to-deal-that-much
+title: '"Pay any amount of [Rainbow] to deal that much damage to all enemy units at a battlefield."'
+rules: [cost.any-amount]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3, test:unit-5] } }
+  players:
+    P1: { hand: [test:bullet-rain], runes: 2 }
+script:
+  - P1: { play: { card: test:bullet-rain, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: choose_mode }
+  - P1: { mode: 3 }
+  - P1: { pay: [fury, fury, calm] }
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.damage: 3

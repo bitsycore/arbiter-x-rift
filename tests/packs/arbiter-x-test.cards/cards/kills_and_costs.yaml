@@ -1,0 +1,161 @@
+# Test cards: kills seen by their player, costs paid with any number of objects, several buffs
+# on one unit, a doubled token, a card seen on top of its deck, and one-card wordings.
+
+# "When you kill a stunned enemy unit, you may exhaust this to draw 1."
+- id: test:kill-shrine
+  name: Kill Shrine
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: { on: you_kill, who: enemy_unit, where: { stunned: true } }
+    optional: true
+    effect: { do: pay, exhaust: true, effect: { do: draw, count: 1 } }
+  status: implemented
+
+# "When you kill a unit with a spell, you may pay {1}[Fury] to play me from your trash."
+- id: test:phoenix
+  name: Phoenix
+  card_type: unit
+  domains: [fury]
+  energy_cost: 3
+  might: 3
+  trash_triggers:
+  - when: { on: you_kill_with_spell, who: any_unit }
+    optional: true
+    effect:
+      do: pay
+      energy: 1
+      power: [fury]
+      effect: { do: play, target: me, cost: ignore }
+  status: implemented
+
+# "Exhaust: Buff me. I can have any number of buffs."
+- id: test:ascetic
+  name: Ascetic
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  keywords: [many-buffs]
+  activated:
+  - energy: 0
+    exhaust: true
+    effect: { do: give_buff, target: me }
+  status: implemented
+
+# "You may spend 5 XP as an additional cost to play this. Choose an enemy unit at a
+# battlefield with 3 Might or less. If you paid the additional cost, choose any enemy unit at
+# a battlefield instead. Take control of it, exhaust it, and recall it."
+- id: test:draft-order
+  name: Draft Order
+  card_type: spell
+  energy_cost: 2
+  keywords: [cost-first]
+  additional: {}
+  additional_xp: 5
+  effect:
+    do: where
+    filter: { max_might: 3, or_paid: true }
+    effect:
+      do: then
+      steps:
+      - { do: take_control, target: enemy_unit_at_battlefield }
+      - { do: exhaust, target: it }
+  status: implemented
+
+# "Once each turn, if you would play a token unit while I'm at a battlefield, you may play
+# that token and an additional copy of it instead."
+- id: test:time-mage
+  name: Time Mage
+  card_type: unit
+  energy_cost: 3
+  might: 4
+  keywords: [double-tokens]
+  status: implemented
+
+# "Play a 1 Might Recruit unit token." (a token to double)
+- id: test:enlist
+  name: Enlist
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect: { do: token, token: { name: Recruit, card_type: unit, might: 1 }, count: 1 }
+  status: implemented
+
+# "As you play me, you may kill any number of friendly units as an additional cost. Reduce my
+# cost by [Fury] for each killed this way."
+- id: test:ledros
+  name: Ledros
+  card_type: unit
+  domains: [fury]
+  energy_cost: 2
+  power_cost: 3
+  might: 8
+  cost_action:
+    action: { do: kill, target: friendly_unit }
+    optional: true
+    any_number: true
+  discounts:
+  - { power: [fury], per: cost_count }
+  status: implemented
+
+# "As you play me, you may spend any number of buffs as an additional cost. Reduce my cost by
+# [Fury] for each buff you spend."
+- id: test:squid-hunter
+  name: Squid Hunter
+  card_type: unit
+  domains: [fury]
+  energy_cost: 1
+  power_cost: 2
+  might: 5
+  cost_action:
+    action:
+      do: where
+      filter: { buffed: true }
+      effect: { do: remove_buff, target: friendly_unit }
+    optional: true
+    any_number: true
+  discounts:
+  - { power: [fury], per: cost_count }
+  status: implemented
+
+# "Buff a friendly unit." (a buff to spend)
+- id: test:anoint
+  name: Anoint
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect: { do: give_buff, target: friendly_unit }
+  status: implemented
+
+# "As you look at or reveal me from the top of your deck, you may banish me. If you do, you may
+# play me for [Rainbow]." (as errata'd)
+- id: test:night-terror
+  name: Night Terror
+  card_type: unit
+  energy_cost: 4
+  domains: [fury]
+  might: 4
+  keywords: [seen-plays]
+  status: implemented
+
+# "Look at the top 3 cards of your Main Deck. Put one in your hand and recycle the rest." (a
+# look)
+- id: test:peek
+  name: Peek
+  card_type: spell
+  energy_cost: 1
+  effect: { do: dig, count: 3, take: hand, rest: recycle }
+  status: implemented
+
+# "You may pay {1} to hide a card with [Hidden] instead of [Rainbow]. {1}, Exhaust: Put a
+# Nib unit you own into your hand from your Champion Zone or the board."
+- id: test:swift-scout
+  name: Swift Scout
+  card_type: legend
+  domains: [fury, calm]
+  keywords: ['champion-tag:test', hide-for-energy]
+  activated:
+  - energy: 1
+    exhaust: true
+    effect: { do: pick_up, tags: [test] }
+  status: implemented

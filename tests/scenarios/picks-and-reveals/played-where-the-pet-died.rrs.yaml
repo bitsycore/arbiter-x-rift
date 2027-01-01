@@ -1,0 +1,23 @@
+id: picks-and-reveals/played-where-the-pet-died
+title: '"As an additional cost to play me, kill a Bird, Cat, Dog, or Poro you control. You may play me to its battlefield (even if you don''t have other units there)."'
+rules: [play.to-cost-place]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:pet-cat] } }
+  players:
+    P1: { hand: [test:pack-stalker], base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:pack-stalker, cost: "test:pet-cat@P1", to: "battlefield:0" } }
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.card: test:pack-stalker
+    players.P1.trash.count: 1

@@ -1,0 +1,25 @@
+id: kills-and-costs/drawn-i-am-not-played
+title: '"… (and don''t draw them) …": taken into the hand'
+rules: [trigger.seen]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:peek], deck_top: [test:unit-1, test:unit-3, test:night-terror, test:unit-5], runes: 1 }
+script:
+  - P1: { play: { card: test:peek } }
+  - P1: pass
+  - P2: pass
+  - P1: { take: test:night-terror }
+  - expect:
+      decision: { player: P1, kind: main_action }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P1.rune_deck.count: 9

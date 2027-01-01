@@ -1,0 +1,26 @@
+id: deck-dig/reveal-and-play
+title: '"Reveal the top 2 cards. You may play one. Then recycle the rest.": its cost is paid, only one that can be played'
+rules: [effect.dig, play.by-effect]
+sources:
+  - { kind: card-text, ref: "Reveal the top 2 cards of your Main Deck. You may play one. Then recycle the rest." }
+tags: [deck, plays]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:showcase], runes: 2, deck_top: [test:unit-1, test:unit-5, test:unit-3] }
+script:
+  - P1: { play: test:showcase }
+  - P1: pass
+  - P2: pass
+  # 3 runes left (2 + 2 channeled - 1): Brute (5) can't be paid, Soldier (3) can.
+  - P1: { take: test:unit-5 }
+  - expect_error: { kind: illegal }
+  - P1: { take: test:unit-3 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.main_deck.cards.0.card: test:filler-unit
+    players.P1.trash.count: 1

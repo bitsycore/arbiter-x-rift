@@ -1,0 +1,18 @@
+id: turn/control-lost-without-units
+title: A player who controls a battlefield with no units there loses control in the next cleanup
+rules: [cleanup.control, turn.beginning.scoring]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Cleanup step 4" }
+tags: [cleanup, control]
+ruleset: core-2026-10-09
+seed: 5
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # Hold scored in the Beginning Phase, then the cleanup removed control.
+    players.P1.points: 1
+    battlefields.0.controller: null

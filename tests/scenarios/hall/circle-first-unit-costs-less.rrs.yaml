@@ -1,0 +1,26 @@
+id: hall/circle-first-unit-costs-less
+title: '"For each player, the first unit or gear they play here on their turn costs {1} less.": a 3-cost unit played there with 2 Energy'
+rules: [cost.discount]
+sources:
+  - { kind: card-text, ref: 'For each player, the first unit or gear they play here on their turn costs {1} less.' }
+tags: [battlefields, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { battlefield: test:battlefield-36, hand: [test:unit-3, test:unit-1] }
+script:
+  # 2 runes: the Soldier (3) costs 2 here; the Scout after it pays its full 1 and can't.
+  - P1: { play: { card: test:unit-3, to: "battlefield:0" } }
+  - P1: { play: { card: test:unit-1, to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 2
+    # The Scout and the card drawn on turn 1.
+    players.P1.hand.count: 2

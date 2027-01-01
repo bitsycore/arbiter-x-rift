@@ -1,0 +1,24 @@
+id: opponent-plays/not-at-a-battlefield
+title: 'The same unit at its base does not trigger ("while I''m at a battlefield"), and its own controller''s plays never do'
+rules: [trigger.opponent-plays, trigger.condition]
+sources:
+  - { kind: card-text, ref: "When an opponent plays a unit while I'm at a battlefield, [Stun] it. They can't move it this turn." }
+tags: [trigger, moves]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:sprinter] }
+    P2: { base: [test:apathist] }
+script:
+  - P1: { play: test:sprinter }
+  - expect:
+      state:
+        players.P1.base.cards.2.card: test:sprinter
+        players.P1.base.cards.2.stunned: null
+  - P1: { move: { units: [test:sprinter], to: "battlefield:1" } }
+expect:
+  state:
+    battlefields.1.units.count: 1

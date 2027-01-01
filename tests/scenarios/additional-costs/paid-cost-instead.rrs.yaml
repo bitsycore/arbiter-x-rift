@@ -1,0 +1,32 @@
+id: additional-costs/paid-cost-instead
+title: '"As you play this, you may pay [Fury] as an additional cost." with "If you paid the additional cost, deal 4 to it instead."'
+rules: [cost.additional.optional, effect.if]
+sources:
+  - { kind: card-text, ref: "Deal 3 to a unit at a battlefield. If you paid the additional cost, deal 5 to it instead." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.1.a, 356.2.b" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:surge, test:surge], runes: 2 }
+    P2: { base: [test:unit-3] }
+script:
+  # Not paid: 2 damage, it survives.
+  - P1: { play: { card: test:surge, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.cards.0.damage: 2
+  # Paid: 4 damage instead.
+  # Only the Fury rune can pay [Fury]: it is recycled with no question asked.
+  - P1: { play: { card: test:surge, target: "test:unit-3@P2", additional: true } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1

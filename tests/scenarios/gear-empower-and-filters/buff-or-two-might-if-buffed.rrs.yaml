@@ -1,0 +1,33 @@
+id: gear-empower-and-filters/buff-or-two-might-if-buffed
+title: '"Exhaust: [Buff] a unit. If it''s already buffed, give it +2 Might this turn instead."'
+rules: [buff, effect.if, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:avian, test:unit-3] }
+script:
+  - P1: { activate: { card: test:avian, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.1.buffed: true
+        players.P1.base.cards.1.might: 4
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  # Already buffed: +2 Might this turn, no second buff.
+  - P1: { activate: { card: test:avian, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.1.buffed: true
+    players.P1.base.cards.1.might: 6

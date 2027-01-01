@@ -1,0 +1,27 @@
+id: picks-and-reveals/unit-and-equipment-of-one-player
+title: '"Choose a unit and an Equipment with the same controller.": not a unit of the other player, and no Equipment whose controller has no unit'
+rules: [attachment.attach-or-detach]
+sources:
+  - { kind: card-text, ref: 'Choose a unit and an Equipment with the same controller. Attach that Equipment to that unit or detach that Equipment from that unit. Draw 1.' }
+tags: [targets, equipment]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:side-shot], base: [test:unit-3, test:blade] }
+    P2: { base: [test:unit-1, test:blade] }
+script:
+  - P1: { play: { card: test:side-shot, targets: ["test:blade@P2", "test:unit-3@P1"] } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:side-shot, targets: ["test:blade@P1", "test:unit-1@P2"] } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:side-shot, targets: ["test:blade@P2", "test:unit-1@P2"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.might: 3
+    players.P1.hand.count: 2

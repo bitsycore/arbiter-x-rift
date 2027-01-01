@@ -1,0 +1,23 @@
+id: play-places-and-gains/chosen-by-an-ability-does-not
+title: '"When you choose me with a spell": an ability that chooses it draws nothing'
+rules: [trigger.chosen-by-spell, ability.legend-gains]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:medarda, test:heartener] }
+script:
+  - P1: { activate: { card: test:legend, target: "test:medarda@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 1
+    players.P1.base.cards.0.might: 8

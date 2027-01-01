@@ -1,0 +1,33 @@
+id: tokens-and-discard/tokens-are-played-and-cease-to-exist
+title: Unit tokens are played exhausted where the effect says; a token that dies ceases to exist instead of going to the trash
+rules: [token, token.ceases]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "184.1, 185.2.d, 186.1, 187.1" }
+tags: [token, zones]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:recruiter, test:barrage], runes: 3 }
+script:
+  # "Play two 1 Might Recruit unit tokens here": Recruiter is in base, so they go to base.
+  - P1: { play: { card: test:recruiter, to: base } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.@len: 8
+        players.P1.base.cards.6.card: token:recruit:1
+        players.P1.base.cards.6.exhausted: true
+        players.P1.base.cards.7.card: token:recruit:1
+  # Barrage: 2 damage to any unit.
+  - P1: { play: { card: test:barrage, target: "token:recruit:1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.@len: 7
+    players.P1.trash.count: 1   # Barrage only: the token is gone

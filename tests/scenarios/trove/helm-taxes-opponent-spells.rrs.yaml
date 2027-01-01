@@ -1,0 +1,26 @@
+id: trove/helm-taxes-opponent-spells
+title: "An opponent's Helm makes spells cost {1} more; its controller's own spells don't"
+rules: [cost.tax]
+sources:
+  - { kind: card-text, ref: "Opponents' spells cost {1} more. If this is [Empowered], they cost {1}[Rainbow] more instead." }
+tags: [gear, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:zap, test:zap], base: [test:helm], runes: 0 }
+    P2: { base: [test:helm, test:unit-3] }
+script:
+  # Zap costs {1}: {2} under P2's Helm (P1's own Helm doesn't count). Two runes pay one Zap.
+  - P1: { play: { card: test:zap, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:zap, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2
+    players.P1.trash.count: 1

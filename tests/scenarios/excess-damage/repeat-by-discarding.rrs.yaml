@@ -1,0 +1,22 @@
+id: excess-damage/repeat-by-discarding
+title: '"[Repeat] — Discard 1": repeating discards a card of the hand; the effect happens twice'
+rules: [keyword.repeat, cost.action]
+sources:
+  - { kind: card-text, ref: "[Repeat] — Discard 1 (You may pay the additional cost to repeat this spell's effect.)" }
+tags: [spells, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:squareup, test:zap], base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:squareup, target: "test:unit-1@P1", repeat: true, repeat_target: "test:unit-1@P1", cost: "test:zap@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 7
+    players.P1.trash.cards.0.card: test:zap

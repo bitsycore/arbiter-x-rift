@@ -1,0 +1,19 @@
+id: pets-and-brush/vaults-raise-unit-costs-after-a-hold
+title: 'unl-219-219: after you hold it, your non-token units cost {1} more this turn, so two runes no longer pay for a 2-cost unit'
+rules: [cost.change, trigger.hold]
+sources:
+  - { kind: card-text, ref: "When you hold here, your non-token units cost {1} more to play this turn." }
+tags: [battlefield, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { battlefield: test:vaults, hand: [test:lurker], runes: 0 }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:lurker } }
+  - expect_error: { kind: illegal }

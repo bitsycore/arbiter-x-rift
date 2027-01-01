@@ -1,0 +1,23 @@
+id: mighty-and-equipment/two-on-one-no-double
+title: '"When I attack or defend one on one …" with another attacker beside it: no trigger; 4 Might against 5 loses'
+rules: [combat.one-on-one]
+sources:
+  - { kind: card-text, ref: "When I attack or defend one on one, double my Might this combat." }
+tags: [triggers, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:peerless, test:unit-1] }
+script:
+  - P1: { move: { units: [test:peerless, test:unit-1], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P2
+    players.P1.trash.count: 2

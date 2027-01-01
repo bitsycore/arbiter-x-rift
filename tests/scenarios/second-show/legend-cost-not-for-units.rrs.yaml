@@ -1,0 +1,21 @@
+id: second-show/legend-cost-not-for-units
+title: 'As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by {2}.: a unit it cannot pay for is not offered'
+rules: [cost.exhaust-units]
+sources:
+  - { kind: card-text, ref: 'As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by {2}.' }
+tags: [costs, legends]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:songstress, base: [test:unit-1, test:unit-3, test:unit-1], hand: [test:gadgeteer], runes: 0 }
+script:
+  - P1: { play: { card: test:gadgeteer } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2
+    players.P1.hand.cards.0.card: test:gadgeteer

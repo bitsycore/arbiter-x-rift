@@ -1,0 +1,23 @@
+id: paid-triggers/pay-to-draw
+title: '"When I conquer, you may pay {1} to draw 1": asked, paid as it resolves'
+rules: [trigger.paid, trigger.optional, trigger.conquer]
+sources:
+  - { kind: card-text, ref: "When I conquer, you may pay {1} to return me to my owner's hand." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [trigger, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:courier] }
+script:
+  - P1: { move: { units: [test:courier], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P1
+    players.P1.hand.count: 6          # 4 opening, the turn's draw, the paid draw

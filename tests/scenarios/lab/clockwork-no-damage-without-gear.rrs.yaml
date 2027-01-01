@@ -1,0 +1,22 @@
+id: lab/clockwork-no-damage-without-gear
+title: "\"I don't deal combat damage unless there's a friendly gear here.\": no gear, no damage"
+rules: [combat.damage, aura.condition]
+sources:
+  - { kind: card-text, ref: "I don't deal combat damage unless there's a friendly gear here." }
+tags: [combat, auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:clockwork] } }
+  players:
+    P2: { hand: [], base: [test:unit-3] }
+script:
+  - P2: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P2.trash.count: 0

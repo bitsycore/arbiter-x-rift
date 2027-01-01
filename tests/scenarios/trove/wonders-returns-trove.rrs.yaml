@@ -1,0 +1,20 @@
+id: trove/wonders-returns-trove
+title: "Returning the gear to its owner's hand also triggers \"When this leaves the board\""
+rules: [trigger.leaves-board, effect.bounce]
+sources:
+  - { kind: card-text, ref: "[Exhaust]: Return another friendly gear, unit, or [Hidden] card to its owner's hand." }
+tags: [gear, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:wonders, test:trove], runes: 0 }
+script:
+  - P1: { activate: { card: test:wonders, target: "test:trove@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 3

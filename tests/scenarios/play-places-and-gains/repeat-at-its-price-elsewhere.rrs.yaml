@@ -1,0 +1,22 @@
+id: play-places-and-gains/repeat-at-its-price-elsewhere
+title: 'Without the battlefield, [Repeat] {2} costs {2}'
+rules: [cost.repeat-less, keyword.repeat]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-5, test:unit-3] } }
+  players:
+    P1: { hand: [test:barrage] }
+script:
+  - P1: { play: { card: test:barrage, target: "test:unit-5@P2", repeat: true, repeat_target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    battlefields.1.units.cards.0.damage: 0

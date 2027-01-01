@@ -1,0 +1,22 @@
+id: fan/curator-readies-runes-for-a-big-ability
+title: "\"… or activated ability with Energy cost {7} or more …\": a {7} gear ability triggers it too"
+rules: [trigger.you-play, effect.ready-runes]
+sources:
+  - { kind: card-text, ref: "When you play a unit, gear, or activated ability with Energy cost {7} or more, you may exhaust me to ready up to 2 runes." }
+tags: [legend, runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-curator, base: [test:furnace], runes: 5 }
+script:
+  - P1: { activate: { card: test:furnace } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.legend.cards.0.exhausted: true

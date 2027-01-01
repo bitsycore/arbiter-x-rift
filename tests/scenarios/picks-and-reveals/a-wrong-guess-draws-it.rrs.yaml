@@ -1,0 +1,22 @@
+id: picks-and-reveals/a-wrong-guess-draws-it
+title: '"If it has that type, recycle it. Otherwise, draw it."'
+rules: [effect.guess, effect.picks]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:scope], hand: [], deck_top: [test:unit-1, test:unit-3], runes: 1 }
+script:
+  - P1: { activate: { card: test:scope, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - P2: { mode: 2 }
+expect:
+  state:
+    players.P1.hand.count: 2

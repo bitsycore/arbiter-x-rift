@@ -1,0 +1,25 @@
+id: turn-rules-and-deeds/banish-replay-and-deal
+title: '"Banish a friendly unit, then its owner plays it, ignoring its cost. Deal 3 to an enemy unit at a battlefield. Banish this."'
+rules: [play.by-effect]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { base: [test:unit-5], hand: [test:mystic-shift] }
+script:
+  - P1: { play: { card: test:mystic-shift, target: "test:unit-5@P1", target2: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 1
+    players.P1.banishment.cards.0.card: test:mystic-shift
+    players.P2.trash.count: 1

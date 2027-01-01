@@ -1,0 +1,25 @@
+id: legend-gear/sands-legend-needs-an-equipment-played
+title: '"{1}, Exhaust: Play a 2 Might Sand Soldier unit token to your base. Use only if you''ve played an Equipment this turn."'
+rules: [condition.played-this-turn]
+sources:
+  - { kind: card-text, ref: "Use only if you've played an Equipment this turn." }
+tags: [legends, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-sands, hand: [test:blade], runes: 0 }
+script:
+  - P1: { activate: { card: test:legend-sands } }
+  - expect_error: { kind: illegal }
+  - P1: { play: test:blade }
+  - P1: { activate: { card: test:legend-sands } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 4
+    players.P1.legend.cards.0.exhausted: true

@@ -1,0 +1,32 @@
+name: Rules or card bug
+description: The game played a card or a rule wrong
+body:
+  - type: input
+    id: cards
+    attributes:
+      label: Cards
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what should have
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule or ruling
+      description: Its number, or a link
+  - type: textarea
+    id: game
+    attributes:
+      label: Exported game
+      description: "History, Export: drop the .axgame file here, zipped"
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: On the About page
+    validations:
+      required: true

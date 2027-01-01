@@ -1,0 +1,19 @@
+id: seen-in-play/runes-are-readied-all-the-same
+title: '"Spells and abilities can''t ready enemy units and gear.": runes are neither'
+rules: [prohibition.ready]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:lockdown] } }
+  players:
+    P1: { hand: [test:gemdragon], runes: 2 }
+script:
+  - P1: { play: { card: test:gemdragon, to: base } }
+  - P1: { target: "test:rune-calm@P1" }

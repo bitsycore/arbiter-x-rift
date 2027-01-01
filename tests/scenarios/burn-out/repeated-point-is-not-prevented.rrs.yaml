@@ -1,0 +1,19 @@
+id: burn-out/repeated-point-is-not-prevented
+title: '"Opponents can''t score points" stops the first point of a Burn Out, not the points of the Burn Outs that follow: the sequence ends'
+rules: [burn-out, prohibition, win.victory-score-check]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §432.3.c" }
+tags: [burn-out, prohibition, win]
+ruleset: core-2026-10-09
+seed: 6
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:tianna] } }
+  players:
+    P1: { deck: 4 }        # the opening hand empties the deck, the trash is empty
+expect:
+  winner: P2
+  state:
+    phase: game_over

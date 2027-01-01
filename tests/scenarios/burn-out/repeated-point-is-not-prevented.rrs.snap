@@ -1,0 +1,58 @@
+scenario: burn-out/repeated-point-is-not-prevented
+ruleset: core-2026-10-09
+state_hash: 50f71f1bff31dd68
+enforcement: Strict
+journal_len: 0
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":71,"card":"test:battlefield-1"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":72,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":73,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":74,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":75,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":76,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":77,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":78,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":79,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":80,"card":"test:filler-unit"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"points_gained","player":"P1","amount":1,"reason":"hold","total":1}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":82,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P1","object":83,"card":"test:rune-fury"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":1}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":2}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":3}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":4}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":5}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":6}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":7}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":8}
+  - {"event":"game_won","player":"P2"}

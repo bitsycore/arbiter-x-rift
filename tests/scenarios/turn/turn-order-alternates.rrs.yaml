@@ -1,0 +1,26 @@
+id: turn/turn-order-alternates
+title: Turns follow the turn order as a repeating queue starting with the first player
+rules: [turn.order]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "115.1 Turn Order is a repeating set of the players" }
+tags: [turn]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+script:
+  - expect:
+      decision: { player: P2, kind: main_action }
+      state:
+        turn: 1
+  - P2: end_turn
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        turn: 2
+  - P1: end_turn
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    turn: 3

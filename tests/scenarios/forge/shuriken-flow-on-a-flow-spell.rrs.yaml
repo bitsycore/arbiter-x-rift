@@ -1,0 +1,32 @@
+id: forge/shuriken-flow-on-a-flow-spell
+title: "A spell with a dearer [Flow] of its own, given Flow equal to its cost, is played for either: here for its cost"
+rules: [keyword.flow, trigger.conquer]
+sources:
+  - { kind: card-text, ref: "When I conquer, give a spell in your trash [Flow] equal to its cost this turn." }
+tags: [flow, trash, conquer]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { base: [test:shuriken], trash: [test:echo], runes: 2 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { move: { units: [test:shuriken], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+  # Echo costs 2 and has [Flow] 3: with two runes, only the Flow it was given pays.
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    players.P1.trash.count: 0
+    players.P1.banishment.count: 1
+    players.P1.hand.count: 6

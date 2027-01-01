@@ -1,0 +1,26 @@
+id: combat/stun-ends-at-end-of-turn
+title: Units lose the stunned status in the Expiration step
+rules: [stun, turn.ending.expiration]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "424.1.a.2 Stunned units lose the status in step 3d of the end of turn cleanup" }
+tags: [stun]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:frost] }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:frost, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.cards.0.stunned: true
+  - P1: end_turn
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P2.base.cards.0.stunned: null   # not stunned (the field is omitted when false)

@@ -1,0 +1,21 @@
+id: picks-and-reveals/a-returned-gear-readies-me
+title: '"You may return a friendly gear to its owner''s hand as an additional cost to play me. When you play me, if you paid the additional cost, ready me and give me +Might this turn equal to the Energy cost of the gear you returned."'
+rules: [effect.might-by]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:forge-spirit], base: [test:catapult], runes: 1 }
+script:
+  - P1: { play: { card: test:forge-spirit, to: base, cost: "test:catapult@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.hand.count: 2

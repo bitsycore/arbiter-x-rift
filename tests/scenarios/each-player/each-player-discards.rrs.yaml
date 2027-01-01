@@ -1,0 +1,29 @@
+id: each-player/each-player-discards
+title: '"Each player discards 1. Draw 1.": each player discards in turn, then the draw'
+rules: [effect.each-player, discard]
+sources:
+  - { kind: card-text, ref: "Each player discards 1." }
+tags: [effects, choices]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:discord, test:unit-1, test:unit-3] }
+    P2: { hand: [test:unit-1, test:unit-3] }
+script:
+  - P1: { play: { card: test:discord } }
+  - P1: pass
+  - P2: pass
+  - expect: { decision: { player: P1, kind: discard } }
+  - P1: { discard: test:unit-1 }
+  - expect: { decision: { player: P2, kind: discard } }
+  - P2: { discard: test:unit-3 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 2          # Discord and Scout
+    players.P2.trash.count: 1          # Soldier
+    players.P1.hand.count: 3           # Soldier, the turn's draw, and Discord's draw (after both discards)
+    players.P2.hand.count: 1

@@ -1,0 +1,23 @@
+id: proving-grounds-2/defends-alone-legend
+title: '"While a friendly unit defends alone, it gets +2 Might." on a legend: the lone defender has 5 Might and survives a 3-Might attacker'
+rules: [aura.condition]
+sources:
+  - { kind: card-text, ref: "While a friendly unit defends alone, it gets +2 Might." }
+tags: [auras, legends, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 1: P1 }
+  battlefield_units: { 1: { P1: [test:unit-3] } }
+  players:
+    P1: { legend: test:bulwark-legend }
+    P2: { base: [test:unit-3] }
+script:
+  - P2: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P1
+    players.P2.trash.count: 1

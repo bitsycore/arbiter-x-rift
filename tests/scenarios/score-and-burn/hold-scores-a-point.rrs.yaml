@@ -1,0 +1,19 @@
+id: score-and-burn/hold-scores-a-point
+title: '"When I hold, you score 1 point": a hold scores twice'
+rules: [effect.score, trigger.hold]
+sources:
+  - { kind: card-text, ref: "When I hold, you score 1 point." }
+  - { kind: core-rules, version: 2026-10-09, ref: "445" }
+tags: [trigger, points]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:standard-bearer] } }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.points: 2      # the hold and the trigger

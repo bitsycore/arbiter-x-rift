@@ -1,0 +1,26 @@
+id: meta/lyra-readies-runes-at-a-battlefield
+title: 'ogn-073-298 (errata): at the end of her turn at a battlefield, her controller''s exhausted runes are readied (up to 4)'
+rules: [effect.ready-runes, trigger.turn]
+sources:
+  - { kind: card-text, ref: "While I'm at a battlefield, ready 4 friendly runes at the end of your turn." }
+  - { kind: errata, ref: "At the end of your turn, if I'm at a battlefield, ready up to 4 friendly runes." }
+tags: [units, triggers, runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:lyra] } }
+  players:
+    P1: { hand: [test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:unit-3 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.exhausted: false
+    players.P1.base.cards.1.exhausted: false
+    players.P1.base.cards.2.exhausted: false

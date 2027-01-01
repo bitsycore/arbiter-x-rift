@@ -1,0 +1,20 @@
+id: meta/isolde-empowers-when-you-empower-something-else
+title: 'Isolde, Soul''s Reflection: empowering ven-074-166 ({1}) empowers Isolde too'
+rules: [trigger.you-empower, keyword.empower]
+sources:
+  - { kind: card-text, ref: "When you empower something else, empower me. (I become Empowered if I'm not already.)" }
+tags: [legend, empower, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:isolde-legend, base: [test:marauder], runes: 4 }
+script:
+  - P1: { activate: { card: test:marauder, ability: 0 } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.empowered: true
+    players.P1.legend.cards.0.empowered: true

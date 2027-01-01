@@ -1,0 +1,29 @@
+id: again-here-and-wards/not-moved-by-enemy-spells
+title: 'An Equipment with "I can''t be moved by enemy spells and abilities.": an opponent''s move does nothing'
+rules: [prohibition.moved-by-enemy, keyword.equip]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:unit-3, test:cutlass] }
+    P2: { hand: [test:shove], runes: 2 }
+script:
+  - P1: { activate: { card: test:cutlass, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { play: { card: test:shove, target: "test:unit-3@P1", to: "battlefield:0" } }
+  - P2: pass
+  - P1: pass
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.card: test:unit-3
+    battlefields.0.units.count: 0

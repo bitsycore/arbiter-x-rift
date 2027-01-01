@@ -1,0 +1,22 @@
+id: engine/tabletop-invalid-state-blocks-strict
+title: Returning to strict mode is refused while a manual edit breaks the rules
+rules: [engine.tabletop, zones.card-types]
+tags: [engine, tabletop, validation]
+ruleset: core-2026-10-09
+seed: 11
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - switch: tabletop
+  - table: { by: P1, op: move_object, from: "hand:P1", index: 0, to: "rune_deck:P1", position: top }
+  - switch: strict
+  - expect_error: { kind: invalid_state }
+  - table: { by: P1, op: move_object, from: "rune_deck:P1", index: 0, to: "hand:P1" }
+  - switch: strict
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    engine.enforcement: strict
+    players.P1.hand.count: 5
+    players.P1.rune_deck.count: 10

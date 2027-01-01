@@ -1,0 +1,33 @@
+id: copy/spectacles-copy-while-attached
+title: '"As this is attached to a unit, choose another friendly unit. The equipped unit becomes a copy of that unit for as long as this is attached to it."'
+rules: [effect.copy, attachment]
+sources:
+  - { kind: card-text, ref: "As this is attached to a unit, choose another friendly unit. The equipped unit becomes a copy of that unit for as long as this is attached to it." }
+tags: [equipment, copy]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3, test:titan], hand: [test:spectacles], runes: 1 }
+    P2: { hand: [test:shatter], runes: 1 }
+script:
+  - P1: { play: test:spectacles }
+  - P1: { activate: { card: test:spectacles, target: "test:unit-3@P1" } }
+  # Titan is the only other friendly unit: chosen without asking.
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 7
+  # The copy ends with the Equipment.
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { play: { card: test:shatter, target: "test:spectacles@P1" } }
+  - P2: pass
+  - P1: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 3

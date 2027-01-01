@@ -1,0 +1,25 @@
+id: groups-and-sequences/group-hits-every-unit-at-battlefields
+title: An effect on a group ("deal 1 to all units at battlefields") hits every unit of it, friends included, and no one is chosen
+rules: [effect.group, chain.resolve]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.5.a" }
+tags: [effect, chain]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P2 }
+  battlefield_units: { 0: { P1: [test:unit-1] }, 1: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:tremor], base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:tremor } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 0
+    battlefields.1.units.cards.0.damage: 1
+    players.P1.base.cards.0.card: test:unit-1

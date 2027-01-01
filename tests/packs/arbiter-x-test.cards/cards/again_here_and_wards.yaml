@@ -1,0 +1,512 @@
+# Test cards: effects that trigger again where they happen (Deathknell, conquer, hold), modes
+# not chosen yet this turn, damage prevented once or doubled, units that are not readied,
+# not moved or not played to a battlefield, and one-card wordings built from older blocks.
+
+# "[Deathknell] Draw 1."
+- id: test:knell
+  name: Knell
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  triggers:
+  - when: dies
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "When you play this, you may kill another friendly unit or gear to draw 1. Friendly
+# [Deathknell] effects here trigger an additional time."
+- id: test:amp-totem
+  name: Amp Totem
+  card_type: gear
+  energy_cost: 1
+  keywords: [deathknell-again-here]
+  triggers:
+  - when: played
+    optional: true
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: kill
+        target: { what: unit_or_gear, whose: friendly, other: true }
+      effect: { do: draw, count: 1 }
+  status: implemented
+
+# "When I conquer, draw 1."
+- id: test:triumpher
+  name: Triumpher
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: conquer
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "Your conquer effects for conquering here trigger an additional time."
+- id: test:conquest-aide
+  name: Conquest Aide
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  keywords: [conquer-again-here]
+  status: implemented
+
+# "When I hold, draw 1."
+- id: test:holdfast
+  name: Holdfast
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: hold
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "Your hold effects for holding here trigger an additional time. When I hold, [Add] [Rainbow]
+# at the start of your next Main Phase."
+- id: test:hold-aide
+  name: Hold Aide
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  keywords: [hold-again-here]
+  triggers:
+  - when: hold
+    effect:
+      do: later
+      at: main_phase
+      effect: { do: add, energy: 0, power: [any] }
+  status: implemented
+
+# "When you attach an Equipment to me, choose one that hasn't been chosen this turn — Ready 2
+# runes. Channel 1 rune exhausted. Buff a friendly unit."
+- id: test:fitter
+  name: Fitter
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: equipped
+    effect:
+      do: choose
+      fresh: true
+      count: 1
+      one:
+      - { do: ready_runes, count: 2 }
+      - { do: channel, count: 1, exhausted: true }
+      - { do: give_buff, target: friendly_unit }
+  status: implemented
+
+# "When I become exhausted, choose one that hasn't been chosen this turn — [Buff] me. Spend my
+# buff to [Stun] an enemy unit. Spend my buff to ready me."
+- id: test:drill-sergeant
+  name: Drill Sergeant
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: exhausted
+    effect:
+      do: choose
+      fresh: true
+      count: 1
+      one:
+      - { do: give_buff, target: me }
+      - do: if
+        condition: { is: buffed, who: me }
+        effect:
+          do: then
+          steps:
+          - { do: remove_buff, target: me }
+          - { do: stun, target: enemy_unit }
+      - do: if
+        condition: { is: buffed, who: me }
+        effect:
+          do: then
+          steps:
+          - { do: remove_buff, target: me }
+          - { do: ready, target: me }
+  status: implemented
+
+# "Choose a unit. Kill it the next time it takes damage this turn. [Legion] — Kill it now
+# instead."
+- id: test:payback
+  name: Payback
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: if
+    condition: { is: legion }
+    effect: { do: kill, target: any_unit }
+    otherwise:
+      do: later
+      at: it_damaged
+      effect: { do: kill, target: it }
+  status: implemented
+
+# "If I have moved this turn, I don't take damage."
+- id: test:drifter
+  name: Drifter
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  prohibitions:
+  - cant: be_dealt_damage
+    condition: { is: moves, who: me, times: 1, at_least: true }
+  status: implemented
+
+# "Stunned enemy units here have -8 Might, to a minimum of 1 Might."
+- id: test:frost-warden
+  name: Frost Warden
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  auras:
+  - to: { what: unit, whose: enemy, at: here, where: { stunned: true } }
+    grant: { less: 8, minimum: 1 }
+  status: implemented
+
+# "You ignore [Tank] while assigning combat damage here."
+- id: test:piercer
+  name: Piercer
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  keywords: [ignore-tank-here]
+  status: implemented
+
+# "Each Equipment attached to me gives double its base Might bonus."
+- id: test:dual-wielder
+  name: Dual Wielder
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  keywords: [double-equipment]
+  status: implemented
+
+# An Equipment: "I am a Mech."
+- id: test:hexplate
+  name: Hexplate
+  card_type: gear
+  energy_cost: 1
+  tags: [Equipment]
+  activated:
+  - energy: 0
+    exhaust: false
+    effect: { do: equip, target: friendly_unit }
+  equipment:
+    might: 1
+    tags: [Mech]
+  status: implemented
+
+# "Give a Mech +3 Might this turn."
+- id: test:mech-oil
+  name: Mech Oil
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: where
+    filter: { tag: Mech }
+    effect: { do: might, amount: 3, target: friendly_unit }
+  status: implemented
+
+# An Equipment: "I can't be moved by enemy spells and abilities."
+- id: test:cutlass
+  name: Cutlass
+  card_type: gear
+  energy_cost: 1
+  tags: [Equipment]
+  activated:
+  - energy: 0
+    exhaust: false
+    effect: { do: equip, target: friendly_unit }
+  equipment:
+    might: 2
+    prohibitions:
+    - cant: be_moved_by_enemy
+  status: implemented
+
+# "I can't be readied. {1}: Move me to an occupied enemy battlefield if my Might is greater
+# than the total Might of enemy units there."
+- id: test:gatekeeper
+  name: Gatekeeper
+  card_type: unit
+  energy_cost: 4
+  might: 6
+  prohibitions:
+  - cant: be_readied
+  activated:
+  - energy: 1
+    exhaust: false
+    effect: { do: move, target: me, to: outmatched }
+  status: implemented
+
+# "While I'm at a battlefield, opponents can only play units to their base. While I'm at a
+# battlefield, spells and abilities can't ready enemy units and gear."
+- id: test:lockdown
+  name: Lockdown
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  prohibitions:
+  - cant: play_to_battlefield
+    whose: enemy
+    condition: { is: at_battlefield, who: me }
+  - cant: be_readied_by_effect
+    whose: enemy
+    condition: { is: at_battlefield, who: me }
+  status: implemented
+
+# "Choose a unit. The next time that unit would be dealt damage this turn, prevent it. Draw
+# 1."
+- id: test:last-ward
+  name: Last Ward
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: prevent, target: any_unit }
+    - { do: draw, count: 1 }
+  status: implemented
+
+# "Choose a unit. Double all damage that would be dealt to it this turn."
+- id: test:pain-amp
+  name: Pain Amp
+  card_type: spell
+  energy_cost: 1
+  effect: { do: double_damage, target: any_unit }
+  status: implemented
+
+# "At the end of your turn, recycle all your runes, then channel 4 runes exhausted."
+- id: test:rune-cycler
+  name: Rune Cycler
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: end_of_turn
+    effect:
+      do: then
+      steps:
+      - { do: recycle_runes }
+      - { do: channel, count: 4, exhausted: true }
+  status: implemented
+
+# "I have +1 Might for each other unit you control here with my name. Your deck can have any
+# number of cards named ven-097-166."
+- id: test:spinling
+  name: Spinling
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  keywords: [any-number]
+  auras:
+  - to: me
+    grant: { might: 1 }
+    per: same_name_here
+  status: implemented
+
+# "Deal 2 to a unit at a battlefield. This deals 1 Bonus Damage for each card with this name
+# in your trash."
+- id: test:echo-bolt
+  name: Echo Bolt
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: deal
+    amount: { plus: 2, count: named_in_trash }
+    target: any_unit_at_battlefield
+  status: implemented
+
+# "When I attack, choose an enemy unit here. Deal 2 to it for each Equipment attached to me."
+- id: test:sword-saint
+  name: Sword Saint
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: attack
+    effect:
+      do: deal
+      amount: { each: 2, count: my_equipment }
+      target: enemy_unit_here
+  status: implemented
+
+# "When I attack, you may spend 3 XP to deal damage equal to my Might to an enemy unit here."
+- id: test:old-hand
+  name: Old Hand
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: attack
+    optional: true
+    effect:
+      do: pay
+      xp: 3
+      effect: { do: deal, amount: { might_of: me }, target: enemy_unit_here }
+  status: implemented
+
+# "If a friendly unit died during your Beginning Phase this turn, I enter ready."
+- id: test:wake-keeper
+  name: Wake Keeper
+  card_type: unit
+  energy_cost: 1
+  might: 2
+  auras:
+  - to: me
+    grant: { keywords: [enters-ready] }
+    conditions:
+    - { is: died_this_turn, friendly: true, beginning: true }
+  status: implemented
+
+# "The first time a friendly unit dies during your Beginning Phase each turn, each opponent
+# must kill one of their units."
+- id: test:grim-totem
+  name: Grim Totem
+  card_type: gear
+  energy_cost: 2
+  triggers:
+  - when: friendly_unit_dies
+    once_per_turn: true
+    condition: { is: beginning_phase }
+    effect:
+      do: each_player
+      opponents: true
+      effect: { do: kill, target: friendly_unit }
+  status: implemented
+
+# "When I conquer after an attack, if you assigned 5 or more excess damage to enemy units, you
+# may deal that much to an enemy unit."
+- id: test:overkiller
+  name: Overkiller
+  card_type: unit
+  energy_cost: 5
+  might: 8
+  triggers:
+  - when: conquer
+    optional: true
+    condition: { is: count, count: excess_damage, min: 5 }
+    effect: { do: deal, amount: excess_damage, target: enemy_unit }
+  status: implemented
+
+# "Choose a friendly gear. Deal damage equal to its Energy cost to a unit at a battlefield."
+- id: test:gear-toss
+  name: Gear Toss
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: deal
+    amount: { energy_cost: friendly_gear }
+    target: any_unit_at_battlefield
+  status: implemented
+
+# "Stun an enemy unit at a battlefield. You may move a friendly unit to that enemy unit's
+# battlefield."
+- id: test:zenith
+  name: Zenith
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: stun, target: enemy_unit_at_battlefield }
+    - do: may
+      effect: { do: move, target: friendly_unit, to: first }
+  status: implemented
+
+# A legend: "{1}, Exhaust: Attach a detached Equipment you control to a unit you control.
+# Exhaust: Attach an attached Equipment you control to a unit you control."
+- id: test:legend-armorer
+  name: Armorer Legend
+  card_type: legend
+  domains: [fury, calm]
+  keywords: ['champion-tag:test']
+  activated:
+  - energy: 1
+    exhaust: true
+    effect:
+      do: where
+      filter: { attached: false }
+      effect: { do: attach, target: friendly_equipment, to: friendly_unit }
+  - energy: 0
+    exhaust: true
+    effect:
+      do: where
+      filter: { attached: true }
+      effect: { do: attach, target: friendly_equipment, to: friendly_unit }
+  status: implemented
+
+# "Exhaust: Choose an opponent. They must move a unit they control to my battlefield."
+- id: test:taunter
+  name: Taunter
+  card_type: unit
+  energy_cost: 3
+  might: 4
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: each_player
+      opponents: true
+      effect: { do: move, target: friendly_unit, to: here }
+  status: implemented
+
+# "While I'm in a showdown, your spells have [Reaction]."
+- id: test:ringmaster
+  name: Ringmaster
+  card_type: unit
+  energy_cost: 3
+  might: 4
+  auras:
+  - to: { what: spell, whose: friendly, at: hand }
+    grant: { keywords: [reaction] }
+    conditions:
+    - { is: showdown_here }
+  status: implemented
+
+# "Return up to 2 units from trashes to their owners' hands."
+- id: test:mass-recall
+  name: Mass Recall
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: up_to
+    count: 2
+    effect:
+      do: put
+      target: { what: unit, whose: any, at: trash }
+      to: hand
+  status: implemented
+
+# "Choose a battlefield and an enemy unit there. Deal 4 to that unit and 1 to each other enemy
+# unit there."
+- id: test:knife-fan
+  name: Knife Fan
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: deal, amount: 4, target: enemy_unit_at_battlefield }
+    - do: each
+      group: { what: unit, whose: enemy, at: here, other: true }
+      effect: { do: deal, amount: 1, target: any_unit }
+  status: implemented
+
+# "Look at the top 5 cards of your Main Deck. You may banish a unit from among them, then play
+# it, reducing its cost by {5}. Recycle the remaining cards."
+- id: test:summons
+  name: Summons
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: dig
+    count: 5
+    what: unit
+    may: true
+    take: play
+    reduce: 5
+  status: implemented

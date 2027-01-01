@@ -1,0 +1,36 @@
+id: buffs-and-channel/buff-is-one-counter
+title: 'A buff is a +1 Might counter: a unit holds one at most, and buffing it again does nothing'
+rules: [buff, target.other, trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "427.1.b, 702.3, 703" }
+tags: [buff, trigger, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-1], hand: [test:quartermaster, test:quartermaster], runes: 2 }
+script:
+  # Quartermaster: "When you play me, buff another friendly unit." One other unit: no choice.
+  - P1: { play: { card: test:quartermaster, to: base } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        players.P1.base.cards.0.card: test:unit-1
+        players.P1.base.cards.0.buffed: true
+        players.P1.base.cards.0.might: 2
+  # The second one can choose Unit 1 or the first Quartermaster, never itself.
+  - P1: { play: { card: test:quartermaster, to: base } }
+  - expect:
+      decision: { player: P1, kind: choose_target }
+  - P1: { target: "test:unit-1@P1" }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.buffed: true
+    players.P1.base.cards.0.might: 2

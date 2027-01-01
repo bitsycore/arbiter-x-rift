@@ -1,0 +1,24 @@
+id: next-plays-and-spares/its-might-to-every-enemy-there
+title: '"Choose a friendly unit in your base. Deal damage equal to its Might to all enemy units at a battlefield, then move your unit there."'
+rules: [effect.at-battlefield, damage.marked, effect.move]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5, test:unit-3] } }
+  players:
+    P1: { hand: [test:charge-volley], base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:charge-volley, target: "test:unit-3@P1", to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.trash.count: 1
+        battlefields.0.units.count: 2

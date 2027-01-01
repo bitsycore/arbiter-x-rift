@@ -1,0 +1,40 @@
+id: combat/ambush-joins-a-fight
+title: An Ambush unit is played into a combat where its controller has units, with Reaction speed
+rules: [keyword.ambush, combat.damage.assignment]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "822.1.b" }
+tags: [combat, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { base: [test:unit-1], hand: [test:lurker], runes: 2 }
+script:
+  - P1: { move: { units: [test:unit-1], to: "battlefield:0" } }
+  - expect:
+      decision: { player: P1, kind: focus }
+  - P1: { play: test:lurker }
+  - expect_error: { kind: illegal }  # to base: Normal speed, not during a showdown
+  - P1: { play: { card: test:lurker, to: "battlefield:0" } }
+  - expect:
+      # The unit is on the battlefield at once; Focus passes to P2.
+      decision: { player: P2, kind: focus }
+      state:
+        battlefields.0.units.count: 3
+  - P2: pass
+  - P1: pass
+  - expect:
+      # P2's 3 damage: lethal-first, it kills the Scout and puts 2 on the Lurker (Might 3).
+      decision: { player: P2, kind: assign_damage }
+  - P2: { assign: "test:unit-1@P1" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.card: test:lurker
+    players.P2.trash.count: 1

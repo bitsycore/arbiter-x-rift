@@ -1,0 +1,30 @@
+id: hall/bellows-three-at-one-location
+title: '"Deal 1 to up to three units at the same location." with [Repeat]: the repeat chooses its own three'
+rules: [effect.up-to, keyword.repeat]
+sources:
+  - { kind: card-text, ref: 'Deal 1 to up to three units at the same location.' }
+tags: [spells, damage, repeat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:bellows], base: [test:unit-3] }
+    P2: { base: [test:unit-3, test:unit-3, test:unit-1] }
+script:
+  - P1:
+      play:
+        card: test:bellows
+        targets: ["test:unit-3@P2", "test:unit-3@P2#1", "test:unit-1@P2"]
+        repeat: true
+        repeat_targets: ["test:unit-3@P2", "test:unit-3@P2#1"]
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 2
+    players.P2.base.cards.1.damage: 2
+    players.P2.trash.count: 1

@@ -1,0 +1,33 @@
+id: setup/unique-single-copy-is-legal
+title: The same deck with a single copy of the Unique card is legal
+rules: [keyword.unique, deck.construction]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "825.3.a" }
+tags: [setup, deck, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  validate_decks: true
+  skip_mulligan: true
+  players:
+    P1: &legal
+      main_deck:
+        test:unit-1: 3
+        test:unit-3: 3
+        test:unit-5: 3
+        test:tank-3: 3
+        test:backline-2: 3
+        test:assault-2: 3
+        test:shield-2: 3
+        test:ganker-2: 3
+        test:sage: 3
+        test:martyr: 3
+        test:strike: 3
+        test:zap: 3
+        test:insight: 3
+        test:hero: 1
+    P2: *legal
+script: []
+expect:
+  decision: { player: P1, kind: main_action }

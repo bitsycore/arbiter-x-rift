@@ -1,0 +1,38 @@
+id: buffs/spend-my-buff-once
+title: '"Spend my buff: Choose one you''ve not chosen this turn": each mode once a turn, each paid with the buff'
+rules: [buff.spend, ability.activated]
+sources:
+  - { kind: card-text, ref: "Spend my buff: Choose one you've not chosen this turn — • Deal 2 to a unit at a battlefield. • Ready me." }
+tags: [buff, ability]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:boon, test:boon], base: [test:wildman] }
+    P2: { base: [test:unit-3] }
+script:
+  # No buff: nothing to spend.
+  - P1: { activate: { card: test:wildman, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:boon, target: "test:wildman@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:wildman, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:boon, target: "test:wildman@P1" } }
+  - P1: pass
+  - P2: pass
+  # "Deal 2" was chosen this turn; "Ready me" was not.
+  - P1: { activate: { card: test:wildman, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { activate: { card: test:wildman, ability: 1 } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 3     # the buff spent twice
+    players.P2.base.cards.0.damage: 2

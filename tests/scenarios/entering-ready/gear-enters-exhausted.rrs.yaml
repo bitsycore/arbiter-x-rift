@@ -1,0 +1,20 @@
+id: entering-ready/gear-enters-exhausted
+title: '"This enters exhausted." (gear)'
+rules: [gear.enters-exhausted]
+sources:
+  - { kind: card-text, ref: "This enters exhausted." }
+tags: [gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:siege-engine], runes: 1 }
+script:
+  - P1: { play: { card: test:siege-engine, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.3.card: test:siege-engine
+    players.P1.base.cards.3.exhausted: true

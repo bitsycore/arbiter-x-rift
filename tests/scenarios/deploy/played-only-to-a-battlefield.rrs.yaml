@@ -1,0 +1,35 @@
+id: deploy/played-only-to-a-battlefield
+title: '[Deploy]: the gear is played only to a battlefield, any of them; it is not a unit there'
+rules: [keyword.deploy, aura]
+sources:
+  - { kind: card-text, ref: "[Deploy] (Play this only to a battlefield. When an opponent holds here, kill this.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "830.1.b, 830.1.b.1, 459.1" }
+tags: [keyword, gear, battlefield]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:banner, test:banner], runes: 2 }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+script:
+  - P1: { play: { card: test:banner, to: base } }
+  - expect_error: { kind: illegal }
+  # An empty battlefield: the gear neither takes nor contests it.
+  - P1: { play: { card: test:banner, to: "battlefield:0" } }
+  - expect:
+      state:
+        battlefields.0.units.cards.0.card: test:banner
+        battlefields.0.controller: null
+        battlefields.0.contested_by: null
+  # An enemy-occupied one: "Friendly units here" are the gear controller's, so not P2's unit.
+  - P1: { play: { card: test:banner, to: "battlefield:1" } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.1.controller: P2
+    battlefields.1.contested_by: null
+    battlefields.1.units.count: 2
+    battlefields.1.units.cards.0.might: 3

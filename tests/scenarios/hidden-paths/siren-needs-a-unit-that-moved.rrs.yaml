@@ -1,0 +1,19 @@
+id: hidden-paths/siren-needs-a-unit-that-moved
+title: 'Move an enemy unit that moved this turn.: not one that stayed'
+rules: [unit.moved, effect.move]
+sources:
+  - { kind: card-text, ref: 'Move an enemy unit that moved this turn.' }
+tags: [move]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:siren] }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:siren, target: "test:unit-1@P2", to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }

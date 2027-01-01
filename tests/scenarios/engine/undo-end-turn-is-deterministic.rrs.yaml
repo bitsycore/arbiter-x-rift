@@ -1,0 +1,23 @@
+id: engine/undo-end-turn-is-deterministic
+title: Undo restores the exact state (including the random generator); replaying gives the same result
+rules: [engine.undo]
+tags: [engine, undo, determinism]
+ruleset: core-2026-10-09
+seed: 14
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - P1: end_turn
+  - expect:
+      state: { turn: 2, players.P2.base.count: 3, players.P2.hand.count: 5 }
+  - undo: 1
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state: { turn: 1, players.P2.base.count: 0, players.P2.hand.count: 4, engine.journal_len: 0 }
+  - P1: end_turn
+expect:
+  state:
+    turn: 2
+    players.P2.base.count: 3
+    players.P2.hand.count: 5

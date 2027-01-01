@@ -1,0 +1,25 @@
+id: cost-keywords/deflect-costs-any-power
+title: Choosing an opponent's unit with Deflect costs one more Power of any domain
+rules: [keyword.deflect, cost.pay, rune.recycle]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "809.1.c, 809.1.c.1" }
+tags: [keyword, cost, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:zap] }
+    P2: { base: [test:warden] }
+script:
+  # Zap costs 1 energy; on Warden (Deflect) it also costs [A]: a rune is recycled.
+  - P1: { play: { card: test:zap, target: "test:warden@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 11
+    players.P1.base.cards.@len: 1
+    players.P2.base.cards.0.damage: 1

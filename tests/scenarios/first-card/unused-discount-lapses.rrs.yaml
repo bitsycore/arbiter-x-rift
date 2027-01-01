@@ -1,0 +1,36 @@
+id: first-card/unused-discount-lapses
+title: '"When you play your first card each turn, if I''m at a battlefield, your next card costs {2}[Rainbow][Rainbow] less.": a reduction no second card used is gone when the turn ends'
+rules: [cost.next]
+sources:
+  - { kind: faq, ref: "ven-044-166: your next card this turn costs {2}[Rainbow][Rainbow] less." }
+tags: [costs, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:heron] } }
+  players:
+    P1: { hand: [test:unit-1, test:unit-3, test:unit-3, test:unit-1] }
+script:
+  # Turn 1: the Scout is the first card; no second card takes the reduction.
+  - P1: { play: test:unit-1 }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  # Turn 3, 4 runes: the first Soldier costs its full 3 and the second 3 - 2 = 1.
+  - P1: { play: test:unit-3 }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:unit-3 }
+  - until: { decision: { player: P1, kind: main_action } }
+  # No rune is left: a third card cannot be paid.
+  - P1: { play: test:unit-1 }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # The Scout that could not be paid and the cards drawn on turns 1 and 3.
+    players.P1.hand.count: 3

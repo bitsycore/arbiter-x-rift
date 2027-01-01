@@ -1,0 +1,19 @@
+id: excess-damage/equip-cost-less-by-might
+title: '"[Equip] {3}. This ability''s Energy cost is reduced by the Might of the unit you choose.": equipping a 1 Might unit costs {2}, payable with two runes'
+rules: [keyword.equip, cost.discount]
+sources:
+  - { kind: card-text, ref: "[Equip] {3}[Rainbow]. This ability's Energy cost is reduced by the Might of the unit you choose." }
+tags: [equipment, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:gauntlets, test:unit-1] }
+script:
+  - P1: { activate: { card: test:gauntlets, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }

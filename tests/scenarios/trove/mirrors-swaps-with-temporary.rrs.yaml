@@ -1,0 +1,26 @@
+id: trove/mirrors-swaps-with-temporary
+title: "Two friendly units at different locations trade places when one has Temporary"
+rules: [move.swap]
+sources:
+  - { kind: card-text, ref: "Choose a unit you control and another unit you control at a different location. If at least one of them has [Temporary], move each to the other's location. Draw 1." }
+tags: [move, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:spirit, test:mirrors], runes: 1 }
+script:
+  - P1: { play: { card: test:spirit, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:mirrors, target: "test:spirit@P1", target2: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.card: test:spirit
+    players.P1.hand.count: 2

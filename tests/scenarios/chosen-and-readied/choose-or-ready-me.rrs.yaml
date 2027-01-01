@@ -1,0 +1,34 @@
+id: chosen-and-readied/choose-or-ready-me
+title: '"When you choose or ready me, give me +1 Might this turn": a spell of its controller chooses it, then readies it: both trigger'
+rules: [trigger.chosen]
+sources:
+  - { kind: card-text, ref: "When you choose or ready me, give me +1 Might this turn." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:loan], runes: 0, base: [test:fervent] }
+script:
+  # Exhausted by its move: a ready unit cannot be readied again (rule 416.1.b).
+  - P1: { move: { units: [test:fervent], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:loan, target: "test:fervent@P1" } }
+  # Chosen: the trigger goes on the chain above Loan.
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.cards.0.might: 3
+  # Loan readies it: triggers again.
+  - P1: pass
+  - P2: pass
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.might: 4

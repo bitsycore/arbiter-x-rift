@@ -1,0 +1,27 @@
+id: alpha/saboteur-blocks-hidden-plays
+title: "An opponent at the battlefield stops a hidden card from being played there"
+rules: [keyword.hidden-blocked]
+sources:
+  - { kind: card-text, ref: "Your opponents' [Hidden] cards can't be revealed here." }
+tags: [hidden]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-5] } }
+  players:
+    P1: { hand: [test:prowler], runes: 2 }
+    P2: { base: [test:saboteur] }
+script:
+  - P1: { hide: { card: test:prowler, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: { move: { units: [test:saboteur], to: "battlefield:0" } }
+  - until: { decision: { player: P1 } }
+  - P1: { play: { card: test:prowler, to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    battlefields.0.facedown.count: 1

@@ -1,0 +1,25 @@
+id: repeats-and-control/gold-adds-more-near-victory
+title: '"While your score is within 3 points of the Victory Score, your Gold [Add] an additional {1}."'
+rules: [keyword.gold-adds-more, token]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { legend: test:gold-baron, points: 5, hand: [test:banker], runes: 1 }
+script:
+  - P1: { play: { card: test:banker, to: base } }
+  - P1: pass
+  - P2: pass
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { activate: { card: "token:gold:0" } }
+expect:
+  state:
+    players.P1.rune_pool.any: 1
+    players.P1.rune_pool.energy: 1

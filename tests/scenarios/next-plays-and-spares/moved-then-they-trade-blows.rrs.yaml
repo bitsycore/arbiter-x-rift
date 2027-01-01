@@ -1,0 +1,27 @@
+id: next-plays-and-spares/moved-then-they-trade-blows
+title: '"Move an enemy unit. Then choose another enemy unit at its destination. They deal damage equal to their Mights to each other."'
+rules: [effect.move, effect.choose-on-resolve, damage.marked]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:bait-and-clash] }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:bait-and-clash, target: "test:unit-3@P2", to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 1
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.damage: 3

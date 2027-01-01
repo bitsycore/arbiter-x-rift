@@ -1,0 +1,106 @@
+# Test cards: fewer runes readied, tokens placed one by one, designations at a combat's end,
+# a target "here" in a base, the Expiration Step done again, a copied aura.
+
+# "Ready up to 2 runes."
+- id: test:second-wind
+  name: Second Wind
+  card_type: spell
+  energy_cost: 2
+  effect: { do: ready_runes, count: 2, up_to: true }
+  status: implemented
+
+# "Ready up to 2 runes." (free: no rune is exhausted)
+- id: test:calm-air
+  name: Calm Air
+  card_type: spell
+  energy_cost: 0
+  effect: { do: ready_runes, count: 2, up_to: true }
+  status: implemented
+
+# "Play a 1 Might Recruit unit token. Then do this again." (each token chooses its place)
+- id: test:roll-call
+  name: Roll Call
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: times
+    count: 2
+    effect: { do: token, token: { name: Recruit, card_type: unit, might: 1 }, choose: true }
+  status: implemented
+
+# "[Reaction] Play a 1 Might Recruit unit token."
+- id: test:call-up
+  name: Call Up
+  card_type: spell
+  energy_cost: 1
+  keywords: [reaction]
+  effect: { do: token, token: { name: Recruit, card_type: unit, might: 1 }, choose: true }
+  status: implemented
+
+# "When I win a combat, if I'm attacking, draw 1."
+- id: test:laureate
+  name: Laureate
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: win_combat
+    condition: { all: [ { is: in_combat, who: me }, { not: { is: defending, who: me } } ] }
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "Exhaust: Give another friendly unit here +2 Might this turn."
+- id: test:storekeeper
+  name: Storekeeper
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  activated:
+  - exhaust: true
+    effect: { do: might, amount: 2, target: { what: unit, whose: friendly, at: here, other: true } }
+  status: implemented
+
+# "When a unit you control becomes [Mighty], draw 1."
+- id: test:town-crier
+  name: Town Crier
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: friendly_unit_becomes_mighty
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "Other friendly units have +1 Might."
+- id: test:banner-bearer
+  name: Banner Bearer
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  auras:
+  - to: { what: unit, whose: friendly, other: true }
+    grant: { might: 1 }
+  status: implemented
+
+# "Exhaust: Kill a gear here."
+- id: test:gear-breaker
+  name: Gear Breaker
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  activated:
+  - exhaust: true
+    effect: { do: kill, target: { what: gear, at: here } }
+  status: implemented
+
+# "When I move to a battlefield, you may move an enemy unit to that battlefield."
+- id: test:lurer
+  name: Lurer
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: move_to_battlefield
+    effect: { do: move, target: enemy_unit, to: here }
+    optional: true
+  status: implemented

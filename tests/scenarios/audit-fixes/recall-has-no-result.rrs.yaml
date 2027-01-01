@@ -1,0 +1,27 @@
+id: audit-fixes/recall-has-no-result
+title: 'Attackers recalled because a defender remains: no result, so "When I win a combat" does not trigger for the defender'
+rules: [combat.no-result, trigger.win-combat]
+sources:
+  - { kind: card-text, ref: "When I win a combat, draw 1. (I win if I remain after combat.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "468.3.d" }
+tags: [combat, trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:victor] } }
+  players:
+    P1: { base: [test:unit-3], hand: [test:daze] }
+script:
+  # Victor (4 Might) is stunned: it deals no damage, and the 3 Might attacker does not kill it.
+  - P1: { play: { card: test:daze, target: "test:victor@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P2
+    players.P2.hand.count: 4

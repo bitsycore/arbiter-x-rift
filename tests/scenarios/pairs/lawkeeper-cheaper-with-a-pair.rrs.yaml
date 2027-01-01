@@ -1,0 +1,22 @@
+id: pairs/lawkeeper-cheaper-with-a-pair
+title: '"I cost {2}[Order] less if you control a battlefield with exactly two units there.": {3} on 3 runes'
+rules: [pair, cost.discount]
+sources:
+  - { kind: card-text, ref: "I cost {2}[Order] less if you control a battlefield with exactly two units there." }
+tags: [costs, pair]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1, test:unit-3] } }
+  players:
+    P1: { hand: [test:lawkeeper], runes: 1 }
+script:
+  - P1: { play: test:lawkeeper }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 1

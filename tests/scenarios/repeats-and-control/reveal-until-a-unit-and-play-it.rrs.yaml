@@ -1,0 +1,22 @@
+id: repeats-and-control/reveal-until-a-unit-and-play-it
+title: '"At the end of your turn, reveal cards from the top of your Main Deck until you reveal a unit. Play it, ignoring its cost, and recycle the rest."'
+rules: [effect.reveal-until, play.by-effect]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:wild-call], hand: [], deck_top: [test:zap, test:strike, test:frost, test:unit-5] }
+script:
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 4
+    players.P1.base.cards.3.might: 5
+    players.P1.hand.count: 1

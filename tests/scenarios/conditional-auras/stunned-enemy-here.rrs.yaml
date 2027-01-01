@@ -1,0 +1,30 @@
+id: conditional-auras/stunned-enemy-here
+title: '"While there''s a stunned enemy unit here, I have +2 Might": stunning the defender'
+rules: [aura, aura.condition, stun]
+sources:
+  - { kind: card-text, ref: "While there's a stunned enemy unit here, I have +2 Might." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [auras, combat, stun]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:frost], base: [test:watchman] }
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+script:
+  - P1: { move: { units: [test:watchman], to: "battlefield:0" } }
+  - expect:
+      decision: { player: P1, kind: focus }
+  - P1: { play: { card: test:frost, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  # Sentinel now deals 4 to the 3 Might defender, which deals nothing back.
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.cards.0.card: test:watchman
+    players.P2.trash.count: 1

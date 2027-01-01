@@ -1,0 +1,17 @@
+id: puzzles/01-kills/banish-the-biggest
+title: 'Banish an enemy unit: the 6 Might one'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2, 1: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] }, 1: { P2: [test:colossus] } }
+  players:
+    P1: { hand: [test:exile], runes: 2 }
+script:
+  - bot: P1
+expect:
+  state:
+    battlefields.1.units.count: 0

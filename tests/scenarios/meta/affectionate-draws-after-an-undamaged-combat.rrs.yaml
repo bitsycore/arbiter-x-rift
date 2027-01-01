@@ -1,0 +1,24 @@
+id: meta/affectionate-draws-after-an-undamaged-combat
+title: 'ven-024-166: it attacks a stunned unit, takes no damage, and draws 1 as the combat ends'
+rules: [trigger.combat-end, damage.this-turn]
+sources:
+  - { kind: card-text, ref: "When a combat that I was in ends, if I haven't been dealt damage this turn, draw 1." }
+tags: [units, triggers, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:frost], base: [test:affectionate], runes: 4 }
+script:
+  - P1: { play: { card: test:frost, target: "test:unit-1@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:affectionate], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2   # 1 + 1 draw phase - Frost + 1 drawn
+    battlefields.0.controller: P1

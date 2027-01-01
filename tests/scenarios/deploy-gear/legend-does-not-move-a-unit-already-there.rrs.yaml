@@ -1,0 +1,23 @@
+id: deploy-gear/legend-does-not-move-a-unit-already-there
+title: '"… move a friendly unit to that battlefield": a unit that is there already is not offered'
+rules: [trigger.legend-there, effect.move]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.4.a" }
+tags: [legends, gear, move]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units: { 1: { P1: [test:unit-1] } }
+  battlefield_controllers: { 1: P1 }
+  players:
+    P1: { legend: test:jarvan-legend, hand: [test:raised-banner], base: [test:unit-3], runes: 2 }
+script:
+  - P1: { play: { card: test:raised-banner, to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.count: 3     # the unit there, the one that moved and the gear

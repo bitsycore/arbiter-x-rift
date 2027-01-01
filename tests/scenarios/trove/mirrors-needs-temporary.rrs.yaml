@@ -1,0 +1,24 @@
+id: trove/mirrors-needs-temporary
+title: "Without Temporary on either unit, nothing moves, but the player still draws"
+rules: [move.swap]
+sources:
+  - { kind: card-text, ref: "If at least one of them has [Temporary], move each to the other's location. Draw 1." }
+tags: [move, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:mirrors], base: [test:unit-3], runes: 0 }
+script:
+  - P1: { play: { card: test:mirrors, target: "test:unit-1@P1", target2: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.card: test:unit-1
+    players.P1.hand.count: 2

@@ -1,0 +1,1186 @@
+# Test cards: costs paid as a trigger resolves, legends, cost minimums, "if this kills it", gear that adds
+
+- id: test:collector
+  name: Collector
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when:
+      you_play:
+        min_energy: 3
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+- id: test:night-watch
+  name: Night Watch
+  card_type: gear
+  domains:
+  - calm
+  energy_cost: 1
+  triggers:
+  - when:
+      you_play:
+        card_type: spell
+        opponent_turn: true
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+- id: test:patron
+  name: Patron Legend
+  card_type: legend
+  domains:
+  - fury
+  - calm
+  keywords:
+  - champion-tag:test
+  triggers:
+  - when:
+      you_play:
+        card_type: unit
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "You may pay {1} to …", "you may exhaust me to …": costs paid as the trigger resolves.
+- id: test:courier
+  name: Courier
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: conquer
+    effect:
+      do: pay
+      energy: 1
+      effect:
+        do: draw
+        count: 1
+    optional: true
+  status: implemented
+
+- id: test:tithe-courier
+  name: Tithe Courier
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: conquer
+    effect:
+      do: pay
+      power:
+      - any
+      effect:
+        do: draw
+        count: 1
+    optional: true
+  status: implemented
+
+- id: test:warden-legend
+  name: Warden Legend
+  card_type: legend
+  domains:
+  - fury
+  - calm
+  keywords:
+  - champion-tag:test
+  triggers:
+  - when: hold
+    effect:
+      do: pay
+      exhaust: true
+      effect:
+        do: draw
+        count: 1
+    optional: true
+  status: implemented
+
+- id: test:dusk-legend
+  name: Dusk Legend
+  card_type: legend
+  domains:
+  - fury
+  - chaos
+  keywords:
+  - champion-tag:test
+  triggers:
+  - when: end_of_turn
+    effect:
+      do: ready_runes
+      count: 2
+  status: implemented
+
+# "Your spells and abilities deal 1 Bonus Damage."
+- id: test:kindler
+  name: Kindler
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  keywords:
+  - bonus-damage
+  status: implemented
+
+# "You may play me to an open battlefield."
+- id: test:wanderer
+  name: Wanderer
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 1
+  might: 1
+  keywords:
+  - play-to-open
+  status: implemented
+
+- id: test:apprentice
+  name: Apprentice
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 3
+  cost_changes:
+  - what: spell
+    condition:
+      is: at_battlefield
+      who: me
+    energy: -1
+    minimum: 1
+  status: implemented
+
+# "If you've discarded a card this turn, I have [Assault] and [Ganking]."
+- id: test:hothead
+  name: Hothead
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 4
+  might: 4
+  auras:
+  - to: me
+    grant:
+      keywords:
+      - assault
+      - ganking
+    conditions:
+    - is: discarded
+  status: implemented
+
+# "Exhaust: [Reaction] — [Add] {2}. Use only to play spells."
+- id: test:lantern
+  name: Lantern
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 4
+  might: 2
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: add
+      energy: 2
+      only: spells
+    reaction: true
+  status: implemented
+
+# "Deal 3 to all enemy units at a battlefield."
+- id: test:blaze
+  name: Blaze
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  effect:
+    do: at_battlefield
+    effect:
+      do: each
+      group: enemy_unit_here
+      effect:
+        do: deal
+        amount: 3
+        target: any_unit
+  status: implemented
+
+# "Deal 3 to a unit at a battlefield. If this kills it, do this: draw 1."
+- id: test:sear
+  name: Sear
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: deal
+      amount: 3
+      target: any_unit_at_battlefield
+    - do: if_kills_it
+      effect:
+        do: draw
+        count: 1
+  status: implemented
+
+# "As an additional cost to play this, you may exhaust a friendly unit. If you do, draw 2.
+# Otherwise, draw 1."
+- id: test:musing
+  name: Musing
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: if
+    condition:
+      is: paid_additional
+    effect:
+      do: draw
+      count: 2
+    otherwise:
+      do: draw
+      count: 1
+  cost_action:
+    action:
+      do: exhaust
+      target: friendly_unit
+    optional: true
+  status: implemented
+
+# "Channel 1 rune exhausted. If you can't, draw 1."
+- id: test:levy
+  name: Levy
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: if
+    condition:
+      is: count
+      count: runes_in_deck
+      max: 0
+    effect:
+      do: draw
+      count: 1
+    otherwise:
+      do: channel
+      count: 1
+      exhausted: true
+  status: implemented
+
+- id: test:bulwark-legend
+  name: Bulwark Legend
+  card_type: legend
+  domains:
+  - calm
+  - body
+  keywords:
+  - champion-tag:test
+  auras:
+  - to: friendly_unit
+    grant:
+      might: 2
+    conditions:
+    - is: defending
+      who: it
+    - is: alone
+      who: it
+  status: implemented
+
+- id: test:banner-legend
+  name: Banner Legend
+  card_type: legend
+  domains:
+  - body
+  - order
+  keywords:
+  - champion-tag:test
+  triggers:
+  - when: conquer
+    effect:
+      do: draw
+      count: 2
+    condition:
+      is: count
+      count:
+        objects: friendly_unit_here
+      min: 4
+  status: implemented
+
+- id: test:cannon-legend
+  name: Cannon Legend
+  card_type: legend
+  domains:
+  - fury
+  - chaos
+  keywords:
+  - champion-tag:test
+  triggers:
+  - when: start_of_turn
+    effect:
+      do: draw
+      count: 1
+    condition:
+      is: count
+      count: cards_in_hand
+      max: 1
+  status: implemented
+
+- id: test:gladiator
+  name: Gladiator
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 4
+  triggers:
+  - when: attack
+    effect:
+      do: deal
+      amount:
+        might_of: me
+      target: enemy_unit_here
+  status: implemented
+
+- id: test:thunderer
+  name: Thunderer
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 4
+  might: 2
+  triggers:
+  - when: attack
+    effect:
+      do: each
+      group: enemy_unit_here
+      effect:
+        do: deal
+        amount:
+          might_of: me
+        target: any_unit
+  - when: defend
+    effect:
+      do: each
+      group: enemy_unit_here
+      effect:
+        do: deal
+        amount:
+          might_of: me
+        target: any_unit
+  status: implemented
+
+- id: test:overpower
+  name: Overpower
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 2
+  keywords:
+  - action
+  effect:
+    do: then
+    steps:
+    - do: ready
+      target: friendly_unit
+    - do: deal
+      amount:
+        might_of: it
+      target: enemy_unit_at_battlefield
+  status: implemented
+
+# "Exhaust: [Reaction] — [Add] [Fury].": a gear that adds Power of its domain.
+- id: test:seal
+  name: Seal
+  card_type: gear
+  domains:
+  - fury
+  energy_cost: 2
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: add
+      energy: 0
+      power:
+      - fury
+    reaction: true
+  status: implemented
+
+# Own cost reductions: "for each gear you control", "[Legion] — I cost {2} less", "if an
+# opponent's score is within 3 points of the Victory Score".
+- id: test:tinkerer
+  name: Tinkerer
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 4
+  might: 3
+  discounts:
+  - energy: 1
+    per: gear
+  status: implemented
+
+# "I cost {2} less for each gear you control."
+- id: test:hoarder
+  name: Hoarder
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 6
+  might: 4
+  discounts:
+  - energy: 2
+    per: gear
+  status: implemented
+
+- id: test:old-guard
+  name: Old Guard
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 4
+  might: 4
+  discounts:
+  - energy: 2
+    condition:
+      is: legion
+  status: implemented
+
+- id: test:final-stand
+  name: Final Stand
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 4
+  keywords:
+  - action
+  effect:
+    do: draw
+    count: 2
+  discounts:
+  - energy: 2
+    condition:
+      is: opponent_near_victory
+      within: 3
+  status: implemented
+
+- id: test:gravedigger
+  name: Gravedigger
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 3
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: put
+      target: trash_unit
+      to: hand
+  status: implemented
+
+- id: test:recollect
+  name: Recollect
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: put
+    target: trash_spell
+    to: hand
+  status: implemented
+
+- id: test:standard-bearer
+  name: Standard Bearer
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 5
+  might: 3
+  triggers:
+  - when: hold
+    effect:
+      do: score
+      points: 1
+  status: implemented
+
+- id: test:grave-tide
+  name: Grave Tide
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: burn
+    count: 2
+  status: implemented
+
+- id: test:scavenger
+  name: Scavenger
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: move
+    effect:
+      do: draw
+      count: 1
+    condition:
+      is: count
+      count: runes
+      max: 4
+  status: implemented
+
+- id: test:twin-guard
+  name: Twin Guard
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: hold
+    effect:
+      do: draw
+      count: 1
+    condition:
+      is: count
+      count: other_units_here
+      min: 1
+      max: 1
+  status: implemented
+
+# "When I win a combat, draw 1." (I remain and no enemy does).
+- id: test:victor
+  name: Victor
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 4
+  triggers:
+  - when: win_combat
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "When you play your second card in a turn, draw 1."
+- id: test:cadence
+  name: Cadence
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when:
+      you_play: {}
+    effect:
+      do: draw
+      count: 1
+    condition:
+      is: count
+      count: cards_played
+      min: 2
+      max: 2
+  status: implemented
+
+# "When a combat that I was in ends, empower me." ([Empowered] > +2 Might).
+- id: test:survivor
+  name: Survivor
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: combat_end
+    effect:
+      do: empower
+  empowered:
+    might: 2
+  status: implemented
+
+- id: test:strategist
+  name: Strategist
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 3
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: times
+      count: mighty_units
+      effect:
+        do: draw
+        count: 1
+  status: implemented
+
+- id: test:lander
+  name: Lander
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: draw
+      count: 1
+    condition:
+      is: at_battlefield
+      who: me
+  status: implemented
+
+# Counted self-auras: "I have +1 Might for each friendly gear.", "My Might is increased by
+# your points."
+- id: test:cogmind
+  name: Cogmind
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 1
+  auras:
+  - to: me
+    grant:
+      might: 1
+    per: gear
+  status: implemented
+
+- id: test:glory-seeker
+  name: Glory Seeker
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 3
+  might: 2
+  auras:
+  - to: me
+    grant:
+      might: 1
+    per: points
+  status: implemented
+
+# XP as a cost: "Spend 2 XP, Exhaust: Draw 1."
+- id: test:mentor
+  name: Mentor
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  activated:
+  - energy: 0
+    exhaust: true
+    xp: 2
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# A keyword-led ability: "Exhaust: [Stun] an enemy unit."
+- id: test:jailer
+  name: Jailer
+  card_type: gear
+  domains:
+  - fury
+  energy_cost: 2
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: stun
+      target: enemy_unit
+  status: implemented
+
+- id: test:final-breath
+  name: Final Breath
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: double_might
+      target: friendly_unit
+    - do: give_keywords
+      keywords:
+      - temporary
+      target: it
+      lasting: true
+  status: implemented
+
+# "Give a gear [Temporary]."
+- id: test:dust
+  name: Dust
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  effect:
+    do: give_keywords
+    keywords:
+    - temporary
+    target: any_gear
+    lasting: true
+  status: implemented
+
+# "When you play me, you may kill a gear. If you do, buff me."
+- id: test:salvager
+  name: Salvager
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: if_you_do
+      action:
+        do: kill
+        target: any_gear
+      effect:
+        do: give_buff
+        target: me
+    optional: true
+  status: implemented
+
+- id: test:librarian
+  name: Librarian
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when:
+      you_play:
+        card_type: spell
+    effect:
+      do: draw
+      count: 1
+    once_per_turn: true
+  status: implemented
+
+# "When another friendly unit dies, give me +2 Might this turn."
+- id: test:mourner
+  name: Mourner
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: other_friendly_unit_dies
+    effect:
+      do: might
+      amount: 2
+      target: me
+  status: implemented
+
+# "When an enemy unit here dies, draw 1."
+- id: test:reaper
+  name: Reaper
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: enemy_unit_dies_here
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "When another friendly unit attacks, draw 1."
+- id: test:drummer
+  name: Drummer
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 1
+  triggers:
+  - when:
+      on: attack
+      who: other_friendly_unit
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "Units you play this turn enter ready. Draw 1."
+- id: test:muster
+  name: Muster
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: units_enter_ready
+    - do: draw
+      count: 1
+  status: implemented
+
+# "Opponents can't play spells this turn."
+- id: test:quiet-down
+  name: Quiet Down
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  effect:
+    do: cant_play
+    spells: true
+  status: implemented
+
+# "I can't move to base."
+- id: test:sentry
+  name: Sentry
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  prohibitions:
+  - cant: move_to_base
+  status: implemented
+
+# "Increase the points needed to win the game by 1."
+- id: test:battlefield-13
+  name: Summit
+  card_type: battlefield
+  keywords:
+  - raise-victory-score
+  status: implemented
+
+- id: test:innovator
+  name: Innovator
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: exhausted
+    effect:
+      do: choose
+      one:
+      - do: token
+        token:
+          name: Gold
+          card_type: gear
+        count: 1
+        ready: false
+      - do: pay
+        power:
+        - fury
+        effect:
+          do: draw
+          count: 1
+  status: implemented
+
+# "When an opponent plays a unit while I'm at a battlefield, [Stun] it. They can't move it
+# this turn."
+- id: test:apathist
+  name: Apathist
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 4
+  might: 4
+  triggers:
+  - when:
+      opponent_plays:
+        card_type: unit
+    effect:
+      do: then
+      steps:
+      - do: stun
+        target: it
+      - do: give_keywords
+        keywords: []
+        target: it
+        prohibitions:
+        - cant: move
+    condition:
+      is: at_battlefield
+      who: me
+  status: implemented
+
+# "Choose a friendly unit that's in combat with an enemy Fury unit or that's being chosen
+# by an enemy Fury spell. Give it +4 Might this turn."
+- id: test:focus
+  name: Focus
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - reaction
+  effect:
+    do: where
+    filter:
+      threatened_by: fury
+    effect:
+      do: might
+      amount: 4
+      target: friendly_unit
+  status: implemented
+
+# A Fury spell (the threat Focus answers).
+- id: test:flare
+  name: Flare
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  keywords:
+  - reaction
+  effect:
+    do: deal
+    amount: 3
+    target: enemy_unit
+  status: implemented
+
+# "When you play me, you may choose a friendly unit. Move me to its location and it to my
+# original location."
+- id: test:tidal
+  name: Tidal
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: swap_places
+      target: friendly_unit
+    optional: true
+  status: implemented
+
+# "When you play me, if you control 7 or more runes, choose an enemy gear. If it's
+# [Empowered], disempower it. Otherwise, kill it."
+- id: test:raider
+  name: Raider
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 4
+  might: 4
+  triggers:
+  - when: played
+    effect:
+      do: if
+      condition:
+        is: empowered
+        who: it
+      effect:
+        do: disempower
+        target: enemy_gear
+      otherwise:
+        do: kill
+        target: enemy_gear
+    condition:
+      is: count
+      count: runes
+      min: 7
+  status: implemented
+
+# A gear that Empowers itself ("Empower this.").
+- id: test:relic
+  name: Relic
+  card_type: gear
+  domains:
+  - fury
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: false
+    effect:
+      do: empower
+  status: implemented
+
+# "When you play me, return another unit at a battlefield to its owner's hand.": a target
+# with no name, written by its parts.
+- id: test:bouncer
+  name: Bouncer
+  card_type: unit
+  domains:
+  - fury
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: put
+      target:
+        what: unit
+        at: battlefield
+        other: true
+      to: hand
+  status: implemented
+
+- id: test:enchanter
+  name: Enchanter
+  card_type: unit
+  domains:
+  - calm
+  energy_cost: 2
+  might: 2
+  keywords:
+  - hidden
+  triggers:
+  - when: played_from_facedown
+    effect:
+      do: move
+      target:
+        what: unit
+        whose: enemy
+        at: elsewhere
+      to: here
+    optional: true
+    condition:
+      not:
+        is: not_your_turn
+  status: implemented
+
+# "[Hidden]" / "When you play this from face down, attach it to a unit you control here."
+- id: test:shroud
+  name: Shroud
+  card_type: gear
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - hidden
+  triggers:
+  - when: played_from_facedown
+    effect:
+      do: equip
+      target: friendly_unit_here
+  equipment:
+    might: 2
+  status: implemented
+
+# "Ignore [Deflect] while paying this spell's cost. Deal 1 to a unit."
+- id: test:pierce
+  name: Pierce
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  effect:
+    do: deal
+    amount: 1
+    target: any_unit
+  cost_changes:
+  - of: deflect
+    me: true
+  status: implemented
+
+# "Each player kills one of their units." (rules: effect.each-player)
+- id: test:culling
+  name: Culling
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 2
+  effect:
+    do: each_player
+    effect:
+      do: kill
+      target: friendly_unit
+  status: implemented
+
+# "Each player discards 1. Draw 1.": each discard waits for its player, the draw for both.
+- id: test:discord
+  name: Discord
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: each_player
+      effect:
+        do: discard
+        count: 1
+    - do: draw
+      count: 1
+  status: implemented
+
+# Buffs (rules: buff, buff.spend, trigger.buffed).
+- id: test:boon
+  name: Boon
+  card_type: spell
+  domains:
+  - calm
+  effect:
+    do: give_buff
+    target: friendly_unit
+  status: implemented
+
+# "Buff a friendly unit. Buffs give an additional +1 Might to friendly units this turn."
+- id: test:united
+  name: United
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: give_buff
+      target: friendly_unit
+    - do: buffs_give_more
+      amount: 1
+  status: implemented
+
+# "Other buffed friendly units at my battlefield have +2 Might."
+- id: test:centered
+  name: Centered
+  card_type: unit
+  energy_cost: 4
+  might: 4
+  auras:
+  - to:
+      what: unit
+      whose: friendly
+      at: here
+      other: true
+      where:
+        buffed: true
+    grant:
+      might: 2
+    conditions:
+    - is: at_battlefield
+      who: me
+  status: implemented

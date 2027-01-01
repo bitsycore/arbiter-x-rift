@@ -1,0 +1,24 @@
+id: meta/dorrin-doubles-shield-on-defend
+title: "rad-045-167: defending, it doubles its own [Shield] (1 -> 2): 6 Might, and it survives a 5 Might attacker"
+rules: [effect.double-keyword, keyword.shield]
+sources:
+  - { kind: card-text, ref: "[Shield] (+1 Might while I'm a defender.) When I attack or defend, double the [Shield] of a unit you control here this turn." }
+  - { kind: rule, ref: "814. Shield: the Shield Value of all granted Shield keywords is summed." }
+tags: [units, triggers, combat, shield]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:dorrin] } }
+  players:
+    P2: { base: [test:unit-5] }
+script:
+  - P2: { move: { units: [test:unit-5], to: "battlefield:0" } }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.cards.0.card: test:dorrin
+    players.P2.trash.count: 1

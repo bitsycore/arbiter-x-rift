@@ -1,0 +1,498 @@
+# Test cards: choices made as an effect resolves, any amount paid, reveals from decks, digs into
+# an opponent's deck, kills as costs that lower the price, and one-card wordings.
+
+# "Choose an enemy unit. Deal 6 to it unless its controller has you draw 2."
+- id: test:pat-down
+  name: Pat Down
+  card_type: spell
+  energy_cost: 1
+  keywords: [reaction]
+  effect:
+    do: picks
+    by: enemy
+    one:
+    - { do: deal, amount: 6, target: enemy_unit }
+    - { do: draw, count: 2 }
+  status: implemented
+
+# "Each other player chooses Cards or Runes. For each player that chooses Cards, you and that
+# player each draw 1. For each player that chooses Runes, you and that player each channel 1
+# rune exhausted."
+- id: test:feast-gifts
+  name: Feast Gifts
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: picks
+    by: enemy
+    one:
+    - { do: each_player, effect: { do: draw, count: 1 } }
+    - { do: each_player, effect: { do: channel, count: 1, exhausted: true } }
+  status: implemented
+
+# "{1}, Exhaust: Choose an opponent. They guess a card type. Reveal the top card of your Main
+# Deck. If it has that type, recycle it. Otherwise, draw it."
+- id: test:scope
+  name: Scope
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 1
+    exhaust: true
+    effect:
+      do: picks
+      by: enemy
+      one:
+      - { do: guess, what: unit }
+      - { do: guess, what: gear }
+      - { do: guess, what: spell }
+  status: implemented
+
+# "Pay any amount of [Rainbow] to deal that much damage to all enemy units at a battlefield."
+- id: test:bullet-rain
+  name: Bullet Rain
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect:
+    do: at_battlefield
+    effect:
+      do: pay_any
+      power: true
+      effect:
+        do: each
+        group: enemy_unit_here
+        effect: { do: deal, amount: paid, target: any_unit }
+  status: implemented
+
+# "Exhaust: [Reaction] — Pay any amount of [Rainbow] to [Add] that much Energy."
+- id: test:anomaly
+  name: Anomaly
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    reaction: true
+    effect:
+      do: pay_any
+      power: true
+      effect:
+        do: times
+        count: paid
+        effect: { do: add, energy: 1 }
+  status: implemented
+
+# "Exhaust: [Reaction] — Pay any amount of Energy to [Add] that much [Rainbow]."
+- id: test:henge
+  name: Henge
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    reaction: true
+    effect:
+      do: pay_any
+      effect:
+        do: times
+        count: paid
+        effect: { do: add, energy: 0, power: [any] }
+  status: implemented
+
+# "You may kill a friendly unit as an additional cost to play me. If you do, I cost {1} less
+# for each Energy it costs and [Order] less for each Power it costs. When I attack, the
+# defender must kill one of their units here."
+- id: test:demon-lord
+  name: Demon Lord
+  card_type: unit
+  domains: [fury]
+  energy_cost: 8
+  power_cost: 2
+  might: 7
+  cost_action:
+    action: { do: kill, target: friendly_unit }
+    optional: true
+  discounts:
+  - { energy: 1, per: cost_energy }
+  - { power: [fury], per: cost_power }
+  triggers:
+  - when: attack
+    effect:
+      do: each_player
+      opponents: true
+      effect: { do: kill, target: friendly_unit_here }
+  status: implemented
+
+# "As an additional cost to play me, kill a Bird, Cat, Dog, or Poro you control. You may play
+# me to its battlefield (even if you don't have other units there)."
+- id: test:pack-stalker
+  name: Pack Stalker
+  card_type: unit
+  energy_cost: 2
+  might: 6
+  keywords: [cost-first, play-to-cost-place]
+  cost_action:
+    action:
+      do: where
+      filter: { pet: true }
+      effect: { do: kill, target: friendly_unit }
+  status: implemented
+
+# "As an additional cost to play this, kill a friendly unit. Play a unit from your trash that
+# costs no more Energy and no more Power than the killed unit, ignoring its cost."
+- id: test:heedless
+  name: Heedless
+  card_type: spell
+  energy_cost: 1
+  keywords: [reaction, cost-first]
+  cost_action:
+    action: { do: kill, target: friendly_unit }
+  effect:
+    do: where
+    filter: { within_cost: true }
+    effect: { do: play, target: trash_unit, cost: ignore }
+  status: implemented
+
+# "When I defend or I'm played from [Hidden], reveal the top 5 cards of your Main Deck. Deal 1
+# to an enemy unit here for each card with [Hidden], then recycle them."
+- id: test:trap-scout
+  name: Trap Scout
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  keywords: [hidden]
+  triggers:
+  - when: defend
+    effect:
+      do: then
+      steps:
+      - { do: reveal_top, count: 5, filter: { keyword: hidden } }
+      - { do: deal, amount: revealed, target: enemy_unit_here }
+  - when: played_from_facedown
+    effect:
+      do: then
+      steps:
+      - { do: reveal_top, count: 5, filter: { keyword: hidden } }
+      - { do: deal, amount: revealed, target: enemy_unit_here }
+  status: implemented
+
+# "At the start of your Beginning Phase, each player reveals the top card of their Main Deck.
+# If you revealed a card with the lowest Energy cost, draw it. Recycle the rest."
+- id: test:bandit
+  name: Bandit
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: start_of_turn
+    effect: { do: reveal_contest }
+  status: implemented
+
+# "When I attack, reveal the top rune of your rune deck, then recycle it. Do one of the
+# following based on its domain: [Fury] — Deal 2 to an enemy unit here and 1 to all other
+# enemy units here. [Mind] — Draw 1. [Order] — Stun an enemy unit."
+- id: test:gambler
+  name: Gambler
+  card_type: unit
+  energy_cost: 4
+  might: 4
+  triggers:
+  - when: attack
+    effect:
+      do: reveal_rune
+      cases:
+      - domain: fury
+        effect:
+          do: choose_on_resolve
+          effect:
+            do: then
+            steps:
+            - { do: deal, amount: 2, target: enemy_unit_here }
+            - do: each
+              group: { what: unit, whose: enemy, at: here, other: true }
+              effect: { do: deal, amount: 1, target: any_unit }
+      - domain: mind
+        effect: { do: draw, count: 1 }
+      - domain: order
+        effect:
+          do: choose_on_resolve
+          effect: { do: stun, target: enemy_unit }
+  status: implemented
+
+# "When I attack, you may reveal the top 2 cards of your Main Deck. You may play one. Then
+# recycle the rest. If the played card is a unit, you may play it here."
+- id: test:swarm-queen
+  name: Swarm Queen
+  card_type: unit
+  energy_cost: 4
+  might: 5
+  triggers:
+  - when: attack
+    optional: true
+    effect: { do: dig, count: 2, reveal: true, may: true, take: play, rest: recycle, here: true }
+  status: implemented
+
+# "Look at the top 5 cards of your Main Deck. You may banish a unit or gear from among them
+# and play it, reducing its Energy cost by {5}. Recycle the rest. Then you may do this:
+# Empower it."
+- id: test:feral-claw
+  name: Feral Claw
+  card_type: spell
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - { do: dig, count: 5, what: unit_or_gear, may: true, take: play, rest: recycle, reduce: 5 }
+    - { do: do_this, optional: true, effect: { do: empower, target: it } }
+  status: implemented
+
+# "{1}, Exhaust: Kill a friendly unit. Look at the top 5 cards of your Main Deck. You may
+# banish a unit from among them that has Might up to 1 more than the killed unit and play it,
+# ignoring its cost. Then recycle the rest."
+- id: test:lured-hook
+  name: Lured Hook
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 1
+    exhaust: true
+    effect:
+      do: then
+      steps:
+      - { do: kill, target: friendly_unit }
+      - { do: dig, count: 5, what: unit, may: true, take: play_free, rest: recycle, might_over_it: 1 }
+  status: implemented
+
+# "Each opponent reveals the top card of their Main Deck. Choose one and banish it, then play
+# it, ignoring its cost. Then recycle the rest."
+- id: test:blind-rage
+  name: Blind Rage
+  card_type: spell
+  energy_cost: 2
+  keywords: [action]
+  effect: { do: dig, count: 1, reveal: true, take: play_free, rest: recycle, opponent: true, they_reveal: true }
+  status: implemented
+
+# "Reveal the top card of each opponent's Main Deck. Choose one and banish it, then play it,
+# ignoring its cost. Recycle the rest."
+- id: test:packmaster
+  name: Packmaster
+  card_type: spell
+  energy_cost: 1
+  effect: { do: dig, count: 1, reveal: true, take: play_free, rest: recycle, opponent: true }
+  status: implemented
+
+# "Deal 5 damage split among any number of enemy units."
+- id: test:thunder
+  name: Thunder
+  card_type: spell
+  energy_cost: 1
+  effect: { do: split, from: me, target: enemy_unit, amount: 5, or_none: true }
+  status: implemented
+
+# "When I attack, you may pay [Rainbow] to play a card with [Hidden] from your hand here,
+# ignoring its cost."
+- id: test:achiever
+  name: Achiever
+  card_type: unit
+  energy_cost: 3
+  might: 4
+  triggers:
+  - when: attack
+    optional: true
+    effect:
+      do: pay
+      power: [any]
+      effect:
+        do: choose_on_resolve
+        effect:
+          do: where
+          filter: { keyword: hidden }
+          effect:
+            do: play
+            target: { what: card, whose: friendly, at: hand }
+            cost: ignore
+            here: true
+  status: implemented
+
+# "When you play me, you and each opponent may play a Gold gear token exhausted. For each
+# opponent who did, you play a Gold gear token exhausted."
+- id: test:card-cheat
+  name: Card Cheat
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: played
+    effect:
+      do: then
+      steps:
+      - { do: token, token: { name: Gold, card_type: gear }, count: 1, ready: false }
+      - do: picks
+        by: enemy
+        one:
+        - do: then
+          steps:
+          - { do: each_player, opponents: true, effect: { do: token, token: { name: Gold, card_type: gear }, count: 1, ready: false } }
+          - { do: token, token: { name: Gold, card_type: gear }, count: 1, ready: false }
+        - { do: then, steps: [] }
+  status: implemented
+
+# "When you play this, banish all units from your trash. Exhaust: Play a unit banished with
+# this."
+- id: test:sarcophagus
+  name: Sarcophagus
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: played
+    effect:
+      do: each
+      group: { what: unit, whose: friendly, at: trash }
+      effect: { do: put, target: trash_unit, to: banishment_kept }
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: choose_on_resolve
+      effect: { do: play, target: chosen_card, cost: pay }
+  status: implemented
+
+# "When you play this or at the start of your Beginning Phase, [Burn 1]. When you burn a unit
+# this way, do this: Give a friendly unit +Might equal to the burned card's Might this turn."
+- id: test:burn-relic
+  name: Burn Relic
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: played
+    effect:
+      do: burn
+      count: 1
+      unit:
+        do: do_this
+        effect: { do: might_by, amount: burned_might, target: friendly_unit }
+  - when: start_of_turn
+    effect:
+      do: burn
+      count: 1
+      unit:
+        do: do_this
+        effect: { do: might_by, amount: burned_might, target: friendly_unit }
+  status: implemented
+
+# "You may return a friendly gear to its owner's hand as an additional cost to play me. When
+# you play me, if you paid the additional cost, ready me and give me +Might this turn equal to
+# the Energy cost of the gear you returned."
+- id: test:forge-spirit
+  name: Forge Spirit
+  card_type: unit
+  energy_cost: 3
+  might: 4
+  cost_action:
+    action: { do: put, target: friendly_gear, to: hand }
+    optional: true
+  triggers:
+  - when: played
+    condition: { is: paid_additional }
+    effect:
+      do: then
+      steps:
+      - { do: ready, target: me }
+      - { do: might_by, amount: cost_energy, target: me }
+  status: implemented
+
+# "[Rainbow], Exhaust: Return a friendly unit to its owner's hand. You may play a unit with
+# less Might than that unit had, ignoring its cost."
+- id: test:transposer
+  name: Transposer
+  card_type: unit
+  energy_cost: 3
+  might: 4
+  activated:
+  - energy: 0
+    power: [any]
+    exhaust: true
+    effect:
+      do: then
+      steps:
+      - { do: put, target: friendly_unit, to: hand }
+      - do: choose_on_resolve
+        effect:
+          do: may
+          effect:
+            do: play
+            target: { what: unit, whose: friendly, at: hand }
+            cost: ignore
+            under: returned_might
+  status: implemented
+
+# "Choose a unit and an Equipment with the same controller. Attach that Equipment to that unit
+# or detach that Equipment from that unit. Draw 1."
+- id: test:side-shot
+  name: Side Shot
+  card_type: spell
+  energy_cost: 1
+  keywords: [reaction]
+  effect:
+    do: then
+    steps:
+    - { do: attach, target: { what: equipment, whose: any }, to: any_unit, or_detach: true }
+    - { do: draw, count: 1 }
+  status: implemented
+
+# "[Rainbow]: [Action] — Choose a unit you control. Move me to its location and it to my
+# original location. If it's equipped, you may attach one of its Equipment to me. Use only
+# once per turn."
+- id: test:ascendant
+  name: Ascendant
+  card_type: unit
+  energy_cost: 3
+  might: 6
+  activated:
+  - energy: 0
+    power: [any]
+    exhaust: false
+    action: true
+    once_per_turn: true
+    effect:
+      do: then
+      steps:
+      - { do: swap_places, target: friendly_unit }
+      - { do: detach, target: it, may: true, to_me: true }
+  status: implemented
+
+# sfd-054-221, as errata'd: "Your Equipment everywhere have [Quick-Draw]."
+- id: test:arms-master
+  name: Arms Master
+  card_type: unit
+  energy_cost: 3
+  might: 5
+  auras:
+  - to: { what: equipment, whose: friendly, at: everywhere }
+    grant: { keywords: [quick-draw] }
+  status: implemented
+
+# "Kill a unit at a battlefield. Then, if it had 3 Might or less, you may play this from your
+# trash for [Rainbow]."
+- id: test:from-below
+  name: From Below
+  card_type: spell
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - { do: kill, target: any_unit_at_battlefield }
+    - do: if
+      condition: { is: passes, who: it, filter: { max_might: 3 } }
+      effect: { do: replay, cost: any }
+  status: implemented
+
+- id: test:mind-bolt
+  name: Mind Bolt
+  card_type: spell
+  domains: [mind]
+  energy_cost: 1
+  power_cost: 1
+  effect: { do: deal, amount: 1, target: any_unit }
+  status: implemented

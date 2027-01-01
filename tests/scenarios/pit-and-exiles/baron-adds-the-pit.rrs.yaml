@@ -1,0 +1,21 @@
+id: pit-and-exiles/baron-adds-the-pit
+title: "Baron adds the unl-t01 battlefield token and enters there"
+rules: [play.adds-battlefield]
+sources:
+  - { kind: card-text, ref: "As you play me, add the unl-t01 battlefield token to the board if it's not there already. If you do, I enter there." }
+tags: [battlefield, token]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:baron], runes: 6 }
+script:
+  - P1: { play: test:baron }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.2.units.count: 1
+    battlefields.2.units.cards.0.card: test:baron

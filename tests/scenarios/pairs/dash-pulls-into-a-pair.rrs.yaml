@@ -1,0 +1,26 @@
+id: pairs/dash-pulls-into-a-pair
+title: '"Move an enemy unit to a battlefield where you have units. If you have exactly two units there, they each get +1 Might this turn."'
+rules: [effect.move, pair]
+sources:
+  - { kind: card-text, ref: "Move an enemy unit to a battlefield where you have units. If you have exactly two units there, they each get +1 Might this turn." }
+tags: [spells, move, pair]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1, test:unit-3] } }
+  players:
+    P1: { hand: [test:dash] }
+    P2: { base: [test:unit-5] }
+script:
+  # Only a battlefield where P1 has units.
+  - P1: { play: { card: test:dash, target: "test:unit-5@P2", to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:dash, target: "test:unit-5@P2", to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }

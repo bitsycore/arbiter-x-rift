@@ -1,0 +1,18 @@
+id: engine/tabletop-set-turn-runs-automation
+title: Jumping to a phase by hand lets the engine run the automatic steps from there
+rules: [engine.tabletop, turn.channel, turn.draw]
+tags: [engine, tabletop]
+ruleset: core-2026-10-09
+seed: 12
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - switch: tabletop
+  - table: { by: P1, op: set_turn, player: P2, phase: channel }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    engine.enforcement: tabletop
+    players.P2.base.count: 2
+    players.P2.hand.count: 5

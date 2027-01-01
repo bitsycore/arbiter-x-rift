@@ -1,0 +1,27 @@
+id: play-places-and-gains/assault-equal-to-its-might
+title: '"Give a unit [Assault] this turn equal to its Might."'
+rules: [keyword.assault, effect.give-keywords]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:scuffle], base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:scuffle, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    # 3 Might and [Assault 3] beat 5.
+    battlefields.0.controller: P1
+    players.P2.trash.count: 1

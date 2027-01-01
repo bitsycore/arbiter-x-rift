@@ -1,0 +1,30 @@
+id: effects/conquer-readies-me
+title: '"When I conquer, ready me" readies the unit that moved in'
+rules: [trigger.conquer, effect.ready, target.me]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383.4.c Conquer effects; Ready" }
+tags: [trigger, effect]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:skirmisher] }
+script:
+  - P1: { move: { units: [test:skirmisher], to: "battlefield:0" } }
+  - expect:
+      state:
+        battlefields.0.units.cards.0.exhausted: true
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        chain.0.card: test:skirmisher
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.cards.0.exhausted: false

@@ -1,0 +1,295 @@
+# Test cards: more places to play a unit, abilities a card gives its legend, Equipment that
+# reach the units around them, costs changed for Repeat, gear abilities and Flow, optional
+# costs with a condition, and triggers on what its player chose, used or saw move.
+
+# "You may play me to an open battlefield. Friendly units may be played to open battlefields."
+- id: test:buccaneer
+  name: Buccaneer
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  keywords: [play-to-open, units-play-to-open]
+  status: implemented
+
+# "I can be played to an occupied battlefield if an enemy unit is alone there. Friendly units
+# can be played to an occupied battlefield if an enemy unit is alone there."
+- id: test:arachnoid
+  name: Arachnoid
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  keywords: [play-to-lone-enemy, units-play-to-lone-enemy]
+  status: implemented
+
+# "Play me only to a battlefield you conquered this turn."
+- id: test:grimwyrm
+  name: Grimwyrm
+  card_type: unit
+  energy_cost: 1
+  might: 5
+  keywords: [only-to-conquered]
+  status: implemented
+
+# "Friendly legends have "Exhaust: Give a unit +3 Might this turn.""
+- id: test:heartener
+  name: Heartener
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  legend_abilities:
+  - energy: 0
+    exhaust: true
+    effect: { do: might, amount: 3, target: any_unit }
+  status: implemented
+
+# An Equipment: "Your spells and abilities deal 3 Bonus Damage."
+- id: test:deathcrown
+  name: Deathcrown
+  card_type: gear
+  energy_cost: 1
+  tags: [Equipment]
+  activated:
+  - energy: 0
+    exhaust: false
+    effect: { do: equip, target: friendly_unit }
+  equipment:
+    might: 3
+    keywords: ['bonus-damage:3']
+  status: implemented
+
+# An Equipment: "Your units here have [Ganking]."
+- id: test:requiem
+  name: Requiem
+  card_type: gear
+  energy_cost: 1
+  tags: [Equipment]
+  activated:
+  - energy: 0
+    exhaust: false
+    effect: { do: equip, target: friendly_unit }
+  equipment:
+    might: 2
+  auras:
+  - to: { what: unit, whose: friendly, at: here }
+    grant: { keywords: [ganking] }
+  status: implemented
+
+# "While you control this battlefield, friendly [Repeat] costs cost {1} less."
+- id: test:spire
+  name: Spire
+  card_type: battlefield
+  cost_changes:
+  - { of: optional, repeat: true, energy: -1 }
+  status: implemented
+
+# "While you control this battlefield, the first friendly gear activated ability played each
+# turn costs {1} less."
+- id: test:forge-works
+  name: Forge Works
+  card_type: battlefield
+  cost_changes:
+  - { of: activate, what: gear, first: true, energy: -1 }
+  status: implemented
+
+# "Spells with [Flow] you play from your trash cost {2} less, to a minimum of {1}."
+- id: test:skywatcher
+  name: Skywatcher
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  cost_changes:
+  - { what: spell, from_trash: true, energy: -2, minimum: 1 }
+  status: implemented
+
+# "If you've played a spell this turn, you may pay [Calm] as an additional cost to play me. If
+# you do, I enter ready."
+- id: test:crescent
+  name: Crescent
+  card_type: unit
+  domains: [calm]
+  energy_cost: 1
+  might: 4
+  additional:
+    power: [calm]
+  additional_if: { is: played_this_turn, what: spell }
+  auras:
+  - to: me
+    grant: { keywords: [enters-ready] }
+    conditions:
+    - { is: paid_additional }
+  status: implemented
+
+# "You may have me enter ready. If you do, I can't move this turn."
+- id: test:boar
+  name: Boar
+  card_type: unit
+  energy_cost: 1
+  might: 2
+  additional: {}
+  auras:
+  - to: me
+    grant: { keywords: [enters-ready] }
+    conditions:
+    - { is: paid_additional }
+  triggers:
+  - when: played
+    condition: { is: paid_additional }
+    effect:
+      do: give_keywords
+      keywords: []
+      target: me
+      prohibitions:
+      - { cant: move }
+  status: implemented
+
+# "When you choose me with a spell, draw 1."
+- id: test:medarda
+  name: Medarda
+  card_type: unit
+  energy_cost: 2
+  might: 5
+  triggers:
+  - when: chosen_by_spell
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "When you use an activated ability of a gear, give me +1 Might this turn."
+- id: test:prize
+  name: Prize
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: you_use_gear
+    effect: { do: might, amount: 1, target: me }
+  status: implemented
+
+# "When an opponent moves to a battlefield other than mine, draw 1."
+- id: test:imposing
+  name: Imposing
+  card_type: unit
+  energy_cost: 3
+  might: 6
+  triggers:
+  - when:
+      on: move_together
+      who: { what: unit, whose: enemy, at: elsewhere }
+      together: 1
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "When a friendly unit dies, you may exhaust me to draw 1, then put a card from your hand on
+# the top or bottom of your Main Deck."
+- id: test:memory-altar
+  name: Memory Altar
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: { on: dies, who: friendly_unit }
+    optional: true
+    effect:
+      do: pay
+      exhaust: true
+      effect:
+        do: then
+        steps:
+        - { do: draw, count: 1 }
+        - do: choose_on_resolve
+          effect:
+            do: put
+            target: { what: card, whose: friendly, at: hand }
+            to: deck_top_or_bottom
+  status: implemented
+
+# "When you play a unit with Might greater than each other unit on the board, exhaust me to
+# draw 1."
+- id: test:titan-shrine
+  name: Titan Shrine
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when:
+      you_play: { card_type: unit }
+    condition: { is: mightiest, who: it }
+    effect:
+      do: pay
+      exhaust: true
+      effect: { do: draw, count: 1 }
+  status: implemented
+
+# "Deal 5 to a unit. When you conquer, you may discard 1 to return this from your trash to
+# your hand."
+- id: test:death-rocket
+  name: Death Rocket
+  card_type: spell
+  energy_cost: 1
+  effect: { do: deal, amount: 5, target: any_unit }
+  trash_triggers:
+  - when: conquer
+    optional: true
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: discard_card
+        target: { what: card, whose: friendly, at: hand }
+      effect: { do: put, target: me, to: hand }
+  status: implemented
+
+# "Give a unit [Assault] this turn equal to its Might."
+- id: test:scuffle
+  name: Scuffle
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect:
+    do: give_keywords
+    keywords: [assault]
+    target: any_unit
+    amount: { might_of: it }
+  status: implemented
+
+# "Counter a spell if an opponent has played another spell this turn."
+- id: test:crumble
+  name: Crumble
+  card_type: spell
+  energy_cost: 1
+  keywords: [reaction]
+  effect:
+    do: if
+    condition: { is: played_this_turn, what: spell, opponent: true, min: 2 }
+    effect: { do: counter, target: any_spell }
+  status: implemented
+
+# "This turn, double a unit's Might and give it "[Rainbow][Rainbow]: Ready me.""
+- id: test:overlord
+  name: Overlord
+  card_type: spell
+  energy_cost: 1
+  keywords: [action]
+  effect:
+    do: then
+    steps:
+    - { do: double_might, target: any_unit }
+    - do: give_keywords
+      keywords: []
+      target: it
+      activated:
+      - power: [any, any]
+        effect: { do: ready, target: me }
+  status: implemented
+
+# "Move a unit you control to a battlefield you control. Then, choose an opponent. They move a
+# unit they control to the same battlefield."
+- id: test:muster-call
+  name: Muster Call
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: move, target: friendly_unit, to: your_battlefield }
+    - do: each_player
+      opponents: true
+      effect: { do: move, target: friendly_unit, to: there }
+  status: implemented

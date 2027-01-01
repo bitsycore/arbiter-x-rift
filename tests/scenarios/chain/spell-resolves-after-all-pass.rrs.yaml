@@ -1,0 +1,35 @@
+id: chain/spell-resolves-after-all-pass
+title: A spell waits on the chain until every player passes priority in a row, then resolves
+rules: [chain.finalize, chain.priority, chain.resolve]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Chain, priority and resolution" }
+tags: [chain, priority, spell]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike] }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.@len: 1
+        chain.0.card: test:strike
+        priority: P1
+  - P1: pass
+  - expect:
+      decision: { player: P2, kind: priority }
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    chain: null
+    players.P2.base.cards.0.damage: 2
+    players.P1.trash.count: 1
+    # Strike costs 1: one of P1's two runes is exhausted.
+    players.P1.base.cards.0.exhausted: true
+    players.P1.base.cards.1.exhausted: false

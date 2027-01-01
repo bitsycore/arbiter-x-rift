@@ -1,0 +1,22 @@
+id: show-off/not-shown
+title: '"[Show Off]" is optional: shown off nothing, "if you showed off" does not hold'
+rules: [keyword.show-off]
+sources:
+  - { kind: card-text, ref: "When you play me, if you showed off a card, [Predict] equal to its Power cost, then draw 2." }
+tags: [keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:showman, test:inferno], runes: 0 }
+script:
+  - P1: { start_play: test:showman }
+  - expect:
+      decision: { player: P1, kind: play, step: { step: show_off } }
+  - P1: no_target
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2

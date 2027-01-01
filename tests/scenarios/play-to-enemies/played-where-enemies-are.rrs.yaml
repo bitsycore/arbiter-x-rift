@@ -1,0 +1,26 @@
+id: play-to-enemies/played-where-enemies-are
+title: '"I can be played to a battlefield where there are enemy units": played where only an enemy unit is (a plain Ambush unit is refused there), it starts a combat'
+rules: [keyword.ambush]
+sources:
+  - { kind: card-text, ref: "I can be played to a battlefield where there are enemy units (even if you don't have units there)." }
+  - { kind: core-rules, version: 2026-10-09, ref: "822" }
+tags: [play, keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:lurker, test:haunt], runes: 4 }
+  battlefield_controllers: { 0: P2 }
+  battlefield_units:
+    0: { P2: [test:unit-1] }
+script:
+  - P1: { play: { card: test:lurker, to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:haunt, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.cards.@len: 1

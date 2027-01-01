@@ -1,0 +1,31 @@
+id: next-plays-and-spares/the-next-spell-deals-more
+title: '"Exhaust: The next spell you play this turn deals 1 Bonus Damage."'
+rules: [effect.next-has, damage.bonus]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:strike, test:strike], base: [test:spell-primer], runes: 2 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { activate: { card: test:spell-primer, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.cards.0.damage: 3
+  - P1: { play: { card: test:strike, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P2.trash.count: 1

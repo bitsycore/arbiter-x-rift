@@ -1,0 +1,40 @@
+id: chosen-groups/a-narrowed-group-keeps-the-most-it-can
+title: '"Kill any number of units at a battlefield with total Might 4 or less": the total is raised, and its controller keeps as many units as a legal group can hold, not fewer (rule 355.11.b)'
+rules: [target.total-might]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.11.b" }
+tags: [spell, target]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-1, test:unit-1, test:unit-1] } }
+  players:
+    P1: { hand: [test:fox-flame], runes: 3 }
+    P2: { hand: [test:experience, test:experience], runes: 2 }
+script:
+  - P1: { play: { card: test:fox-flame, targets: ["test:unit-1@P2", "test:unit-1@P2#1", "test:unit-1@P2#2", "test:unit-1@P2#3"] } }
+  - P1: pass
+  - P2: { play: { card: test:experience, target: "test:unit-1@P2" } }
+  - P2: pass
+  - P1: pass
+  - P1: pass
+  - P2: { play: { card: test:experience, target: "test:unit-1@P2" } }
+  - until: { decision: { player: P1, kind: choose_target } }
+  # 3, 1, 1 and 1: over 4. The largest legal group is the three of 1 Might: the unit of 3
+  # would leave room for one more only, and stopping before the group is full is refused.
+  - P1: { target: "test:unit-1@P2" }
+  - expect_error: { kind: illegal }
+  - P1: no_target
+  - expect_error: { kind: illegal }
+  - P1: { target: "test:unit-1@P2#1" }
+  - P1: no_target
+  - expect_error: { kind: illegal }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.might: 3

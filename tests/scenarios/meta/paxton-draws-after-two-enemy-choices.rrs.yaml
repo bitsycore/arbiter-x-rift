@@ -1,0 +1,25 @@
+id: meta/paxton-draws-after-two-enemy-choices
+title: 'sfd-199-221: two spells that chose an enemy unit this turn, then the legend draws 1'
+rules: [count.chose-enemies, ability.activated]
+sources:
+  - { kind: card-text, ref: "Exhaust: [Reaction] — Draw 1. Use only if you've chosen enemy units and/or gear twice this turn with spells or unit abilities." }
+tags: [legend, abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:paxton, hand: [test:dampen, test:dampen], runes: 4 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:dampen, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:dampen, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: test:paxton }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2   # 2 + 1 draw phase - 2 played + 1 from the legend
+    players.P1.legend.cards.0.exhausted: true

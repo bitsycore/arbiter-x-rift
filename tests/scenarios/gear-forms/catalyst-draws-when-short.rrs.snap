@@ -1,0 +1,40 @@
+scenario: gear-forms/catalyst-draws-when-short
+ruleset: core-2026-10-09
+state_hash: ec20f0e9f63aedaf
+enforcement: Strict
+journal_len: 3
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":97,"card":"test:battlefield-3"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":98,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":99,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":100,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":101,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":102,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":103,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":104,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":105,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":106,"card":"test:filler-unit"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":108,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":109,"card":"test:rune-fury"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P1","object":110,"card":"test:filler-unit"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}
+  - {"event":"paid","player":"P1","energy":1}
+  - {"event":"played","player":"P1","object":111,"card":"test:catalyst","to":null,"target":null}
+  - {"event":"priority_passed","player":"P1"}
+  - {"event":"priority_passed","player":"P2"}
+  - {"event":"channeled","player":"P1","object":112,"card":"test:rune-calm","exhausted":true}
+  - {"event":"drew","player":"P1","object":113,"card":"test:filler-unit"}
+  - {"event":"resolved","object":111,"card":"test:catalyst","ignored":false}

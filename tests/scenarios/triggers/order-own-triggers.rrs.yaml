@@ -1,0 +1,43 @@
+id: triggers/order-own-triggers
+title: When several of your abilities trigger at once you choose their order
+rules: [trigger.order]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Triggered abilities: ordering" }
+tags: [trigger, decision]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:berserker, test:cleaver] }
+script:
+  - P1: { move: { units: [test:berserker, test:cleaver], to: "battlefield:0" } }
+  - expect:
+      decision: { player: P1, kind: order_triggers }
+  - P1: { order: test:berserker }
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.@len: 2
+  # Two pings resolve (2 damage on Brute), then the Focus passes of the combat showdown.
+  - P1: pass
+  - P2: pass
+  - P1: pass
+  - P2: pass
+  - P1: pass
+  - P2: pass
+  # P1's 6 damage needs only 3 on Brute (automatic). P2's 5 damage: P2 picks which attacker
+  # dies (3 lethal); the other takes the last 2 and survives.
+  - expect:
+      decision: { player: P2, kind: assign_damage, remaining: 5 }
+  - P2: { assign: "test:berserker@P1" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1
+    players.P1.trash.count: 1
+    battlefields.0.controller: P1
+    players.P1.points: 1

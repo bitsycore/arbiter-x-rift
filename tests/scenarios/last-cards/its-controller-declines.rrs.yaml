@@ -1,0 +1,25 @@
+id: last-cards/its-controller-declines
+title: '"Deal 2 to a unit. Its controller may play this spell again for [Rainbow]. If they do, this deals 1 additional Bonus Damage for each time this spell has dealt damage this turn.": declined'
+rules: [effect.replay]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:grenade], base: [test:unit-5] }
+    P2: { base: [test:unit-3], runes: 2 }
+script:
+  - P1: { play: { card: test:grenade, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - P2: { mode: 1 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 1
+    players.P1.base.cards.0.damage: 0

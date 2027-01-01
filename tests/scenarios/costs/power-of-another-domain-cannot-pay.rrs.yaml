@@ -1,0 +1,20 @@
+id: costs/power-of-another-domain-cannot-pay
+title: An ability that costs Calm power can't be activated with only Fury runes
+rules: [cost.power, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Power has a domain" }
+tags: [cost, rune]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:shrine] }
+script:
+  - P1: { activate: { card: test:shrine } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 10

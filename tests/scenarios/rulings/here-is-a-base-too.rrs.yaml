@@ -1,0 +1,23 @@
+id: rulings/here-is-a-base-too
+title: '"Other friendly units have +1 Might here.": in a base, the other friendly units of that base get it; a unit at a battlefield does not'
+rules: [target.here-base]
+sources:
+  - { kind: core-rules, ref: "146.1" }
+  - { kind: card-text, ref: "Other friendly units have +1 Might here." }
+tags: [auras, base]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { base: [test:commander, test:unit-1] }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 3
+    players.P1.base.cards.1.might: 2
+    battlefields.0.units.cards.0.might: 3

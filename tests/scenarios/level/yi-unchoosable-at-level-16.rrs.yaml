@@ -1,0 +1,24 @@
+id: level/yi-unchoosable-at-level-16
+title: 'unl-059-219: "[Level 16][>] I can''t be chosen by enemy spells and abilities."'
+rules: [keyword.level]
+sources:
+  - { kind: card-text, ref: "[Level 16][>] I can't be chosen by enemy spells and abilities." }
+tags: [units, level, targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  players:
+    P1: { base: [test:yi, test:unit-1], xp: 16 }
+    P2: { hand: [test:jab], runes: 1 }
+script:
+  - P2: { play: { card: test:jab, target: "test:yi@P1" } }
+  - expect_error: { kind: illegal }
+  - P2: { play: { card: test:jab, target: "test:unit-1@P1" } }
+  - P2: pass
+  - P1: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.trash.count: 1

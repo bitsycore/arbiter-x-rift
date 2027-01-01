@@ -1,0 +1,24 @@
+id: turn-rules-and-deeds/weaker-units-here-cant-be-chosen
+title: '"Your units here with less Might than me can''t be chosen by enemy spells and abilities."'
+rules: [prohibition]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:pack-alpha, test:unit-3] } }
+  players:
+    P1: { hand: [test:jab] }
+script:
+  - P1: { play: { card: test:jab, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:jab, target: "test:pack-alpha@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.cards.0.damage: 2

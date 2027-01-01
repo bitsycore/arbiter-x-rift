@@ -1,0 +1,25 @@
+id: mighty-and-equipment/play-to-occupied-enemy
+title: '"You may play me to an occupied enemy battlefield.": not to an empty one; to the enemy one, a combat follows and it conquers'
+rules: [keyword.play-to-open]
+sources:
+  - { kind: card-text, ref: "You may play me to an occupied enemy battlefield." }
+tags: [play, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:intruder] }
+script:
+  - P1: { play: { card: test:intruder, to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:intruder, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    players.P2.trash.count: 1

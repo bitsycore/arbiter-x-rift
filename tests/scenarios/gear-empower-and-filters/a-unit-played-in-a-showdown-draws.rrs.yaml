@@ -1,0 +1,32 @@
+id: gear-empower-and-filters/a-unit-played-in-a-showdown-draws
+title: '"When you play a unit during a showdown, you may exhaust this to draw 1."'
+rules: [trigger.you-play, keyword.ambush, trigger.paid]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:beans, test:unit-3], hand: [test:unit-1, test:lurker], runes: 3 }
+script:
+  # Outside a showdown: nothing.
+  - P1: { play: { card: test:unit-1, to: base } }
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        players.P1.base.cards.0.exhausted: false
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  # Lurker has [Ambush]: played to the showdown.
+  - P1: { play: { card: test:lurker, to: "battlefield:0" } }
+  - P1: use
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.card: test:beans
+        players.P1.base.cards.0.exhausted: true

@@ -1,0 +1,27 @@
+id: twister/each-may-decline
+title: '"each player may": a player who declines does nothing, and the next player is still asked, even with one unit to choose'
+rules: [effect.each-player]
+sources:
+  - { kind: card-text, ref: "Starting with the next player, each player may return a unit to its owner's hand." }
+tags: [effects, choices]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:twister] }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:twister } }
+  - P1: pass
+  - P2: pass
+  - expect: { decision: { player: P2, kind: choose_target } }
+  - P2: no_target
+  - expect: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-1@P2" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.hand.count: 5           # 4 drawn, plus Scout back
+    players.P2.base.count: 0

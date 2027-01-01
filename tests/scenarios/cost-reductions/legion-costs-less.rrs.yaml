@@ -1,0 +1,24 @@
+id: cost-reductions/legion-costs-less
+title: '"[Legion] — I cost {2} less": only once another card was played this turn'
+rules: [cost.discount, keyword.legion]
+sources:
+  - { kind: card-text, ref: "[Legion] — I cost {2} less. (Get the effect if you've played another card this turn.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "355" }
+tags: [cost, keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:old-guard, test:unit-1], runes: 1 }
+script:
+  # Three runes: Old Guard's 4 is too much before any other card.
+  - P1: { play: { card: test:old-guard, to: base } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - P1: { play: { card: test:old-guard, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 5   # three runes, Scout, Old Guard

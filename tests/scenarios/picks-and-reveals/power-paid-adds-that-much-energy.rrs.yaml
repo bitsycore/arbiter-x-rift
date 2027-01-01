@@ -1,0 +1,25 @@
+id: picks-and-reveals/power-paid-adds-that-much-energy
+title: '"Exhaust: [Reaction] — Pay any amount of [Rainbow] to [Add] that much Energy."'
+rules: [cost.any-amount, rune.gives-both]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:anomaly], hand: [], runes: 2 }
+script:
+  - P1: { activate: { card: test:anomaly, ability: 0 } }
+  - expect:
+      decision: { player: P1, kind: choose_mode }
+  - P1: { mode: 2 }
+  - P1: { pay: [fury, calm] }
+expect:
+  state:
+    # 2 added, and the 2 the recycled runes give, exhausted first.
+    players.P1.rune_pool.energy: 4
+    players.P1.rune_deck.count: 10

@@ -1,0 +1,24 @@
+id: again-here-and-wards/play-a-unit-from-the-top-five-for-less
+title: '"You may banish a unit from among them, then play it, reducing its cost by {5}."'
+rules: [effect.dig, cost.discount]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:summons], deck_top: [test:strike, test:unit-5, test:unit-1] }
+script:
+  - P1: { play: { card: test:summons } }
+  - P1: pass
+  - P2: pass
+  - P1: { take: test:unit-5 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 3
+    players.P1.base.cards.2.card: test:unit-5

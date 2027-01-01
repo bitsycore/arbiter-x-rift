@@ -1,0 +1,34 @@
+id: would-die/one-ward-two-deaths-its-controller-chooses
+title: '"If a friendly unit would die, kill this instead.": two friendly units die at once; its controller chooses the one it saves'
+rules: [replacement.which]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "373" }
+tags: [replacement, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P2 }
+  battlefield_units: { 0: { P1: [test:unit-5] }, 1: { P2: [test:unit-1, test:unit-3] } }
+  players:
+    P1: { hand: [test:alpha], runes: 2 }
+    P2: { base: [test:ward] }
+script:
+  - P1: { play: { card: test:alpha, targets: ["test:unit-5@P1", "test:unit-1@P2", "test:unit-3@P2"] } }
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-1@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  # Both would die: the Ward is asked for the first, declined, and saves the other.
+  - expect:
+      decision: { player: P2, kind: use_replacement }
+  - P2: decline
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.count: 0
+    players.P2.trash.count: 2
+    players.P2.base.cards.0.card: test:unit-3

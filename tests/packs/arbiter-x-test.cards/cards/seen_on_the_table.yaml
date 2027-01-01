@@ -1,0 +1,193 @@
+# Test cards for what playing every card on the table brought to light: hidden spells that keep
+# to their battlefield, plays as an effect resolves, repeats with a place of their own, cards
+# that died and are named as "it", and groups done at once.
+
+# "[Hidden] Play a ready 3 Might Sprite unit token."
+- id: test:hidden-call
+  name: Hidden Call
+  card_type: spell
+  energy_cost: 3
+  keywords: [hidden, action]
+  effect:
+    do: token
+    token: { name: Sprite, card_type: unit, might: 3 }
+    count: 1
+    choose: true
+    ready: true
+  status: implemented
+
+# "[Hidden] Choose a battlefield. Give enemy units there -1 Might this turn."
+- id: test:hidden-chill
+  name: Hidden Chill
+  card_type: spell
+  energy_cost: 1
+  keywords: [hidden, reaction]
+  effect:
+    do: at_battlefield
+    effect:
+      do: each
+      group: enemy_unit_here
+      effect: { do: might, amount: -1, target: any_unit }
+  status: implemented
+
+# "[Hidden] Choose a battlefield you control and a unit you control at a different location.
+# Move that unit to that battlefield and give it +2 Might this turn."
+- id: test:hidden-summons
+  name: Hidden Summons
+  card_type: spell
+  energy_cost: 2
+  keywords: [hidden, reaction]
+  effect:
+    do: then
+    steps:
+    - do: move
+      target: { what: unit, whose: friendly, at: elsewhere }
+      to: your_battlefield
+    - { do: might, amount: 2, target: it }
+  status: implemented
+
+# "[Hidden] Choose a unit you control and another unit you control at a different location. If
+# at least one of them has [Temporary], move each to the other's location. Draw 1."
+- id: test:hidden-mirrors
+  name: Hidden Mirrors
+  card_type: spell
+  energy_cost: 2
+  keywords: [hidden, action]
+  effect:
+    do: then
+    steps:
+    - { do: swap_places, target: friendly_unit, other: friendly_unit, either: temporary }
+    - { do: draw, count: 1 }
+  status: implemented
+
+# "[Hidden] You may play a unit from your hand to a battlefield you control, reducing its cost
+# by {3}."
+- id: test:hidden-help
+  name: Hidden Help
+  card_type: spell
+  energy_cost: 2
+  keywords: [hidden, action]
+  effect:
+    do: choose_on_resolve
+    effect:
+      do: may
+      effect:
+        do: play
+        target: { what: unit, whose: friendly, at: hand }
+        reduce: 3
+        to_yours: true
+  status: implemented
+
+# "[Repeat] {1}. Move an enemy unit to a location where there's a unit with the same controller."
+- id: test:tempter
+  name: Tempter
+  card_type: spell
+  energy_cost: 1
+  keywords: [repeat]
+  effect: { do: move, target: enemy_unit, to: with_allies }
+  repeat:
+  - { energy: 1 }
+  status: implemented
+
+# "[Predict 3]."
+- id: test:deep-augur
+  name: Deep Augur
+  card_type: spell
+  energy_cost: 1
+  effect: { do: predict, count: 3 }
+  status: implemented
+
+# "As you play me, choose Bird, Cat, Dog, or Poro. I gain that tag. When you play me, draw 1 if
+# your units have one of the tags among them."
+- id: test:pet-friend
+  name: Pet Friend
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  gains_tag: [Bird, Cat, Dog, Poro]
+  triggers:
+  - when: played
+    effect:
+      do: if
+      condition: { is: count, count: pet_tags, min: 1 }
+      effect: { do: draw, count: 1 }
+  status: implemented
+
+# "[Deathknell] Play a unit from your hand to your base, ignoring its Energy cost.", the unit
+# chosen as it resolves.
+- id: test:late-herald
+  name: Late Herald
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: dies
+    effect:
+      do: choose_on_resolve
+      effect:
+        do: play
+        target: { what: unit, whose: friendly, at: hand }
+        cost: ignore_energy
+        to_base: true
+  status: implemented
+
+# "When a friendly gear at a battlefield dies, you may pay {1} to return it to its owner's hand."
+- id: test:mender
+  name: Mender
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when:
+      on: dies
+      who: { what: gear, whose: friendly, at: battlefield }
+    optional: true
+    effect:
+      do: pay
+      energy: 1
+      effect: { do: put, target: it, to: hand }
+  status: implemented
+
+# "[Deploy]" and nothing else.
+- id: test:banner-post
+  name: Banner Post
+  card_type: gear
+  energy_cost: 1
+  keywords: [deploy]
+  status: implemented
+
+# "Exhaust all friendly units."
+- id: test:stand-down
+  name: Stand Down
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: each
+    group: friendly_unit
+    effect: { do: exhaust, target: any_unit }
+  status: implemented
+
+# "Exhaust: Play a unit from your trash. (You must pay its costs.)", the unit chosen as it
+# resolves.
+- id: test:tomb
+  name: Tomb
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: choose_on_resolve
+      effect: { do: play, target: trash_unit }
+  status: implemented
+
+# "Other units enter ready."
+- id: test:war-crier
+  name: War Crier
+  card_type: unit
+  energy_cost: 1
+  might: 1
+  auras:
+  - to: { what: unit, whose: any, other: true }
+    grant: { keywords: [enters-ready] }
+  status: implemented

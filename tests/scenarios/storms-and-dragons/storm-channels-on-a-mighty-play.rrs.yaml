@@ -1,0 +1,21 @@
+id: storms-and-dragons/storm-channels-on-a-mighty-play
+title: 'ogn-249-298: playing a unit with 5 Might, the legend may be exhausted to channel 1 rune exhausted'
+rules: [trigger.you-play, trigger.mighty]
+sources:
+  - { kind: card-text, ref: "When you play a [Mighty] unit, you may exhaust me to channel 1 rune exhausted." }
+tags: [legend, trigger, runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:storm-legend, hand: [test:drake], runes: 0 }
+script:
+  - P1: { play: { card: test:drake } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 4          # two runes of the turn, the Drake, the rune channeled

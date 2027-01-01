@@ -1,0 +1,17 @@
+id: puzzles/02-fights/attack-when-stronger
+title: 'A 5 Might unit against a 3 Might defender: attack and conquer'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [], base: [test:unit-5] }
+script:
+  - bot: P1
+expect:
+  state:
+    battlefields.0.controller: P1

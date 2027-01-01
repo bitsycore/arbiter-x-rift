@@ -1,0 +1,21 @@
+id: cost-reductions/less-for-each-gear
+title: '"I cost {1} less for each gear you control": two gear make a 4-cost unit cost 2'
+rules: [cost.discount, cost.pay]
+sources:
+  - { kind: card-text, ref: "I cost {1} less for each gear you control." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355" }
+tags: [cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:tinkerer], base: [test:seal, test:seal], runes: 0 }
+script:
+  - P1: { play: { card: test:tinkerer, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.4.card: test:tinkerer   # two Seals, two runes, then Tinkerer
+    players.P1.rune_deck.count: 10                # no rune recycled

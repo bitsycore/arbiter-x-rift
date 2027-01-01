@@ -1,0 +1,25 @@
+id: last-cards/no-unit-chosen
+title: '"An opponent reveals their hand. You may choose a unit from it. They play that unit to that battlefield, ignoring any and all costs. When they do, [Stun] it.": none chosen'
+rules: [effect.owner-plays, effect.reveal-hand]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:skewer] }
+    P2: { hand: [test:unit-5, test:strike] }
+script:
+  - P1: { play: { card: test:skewer, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - P1: take_none
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 0
+    players.P2.hand.count: 2

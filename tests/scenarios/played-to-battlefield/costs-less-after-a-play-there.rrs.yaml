@@ -1,0 +1,26 @@
+id: played-to-battlefield/costs-less-after-a-play-there
+title: '"This costs {2} less if you''ve played a unit or gear to a battlefield this turn.": too dear first; after a unit is played to a battlefield it costs {1}'
+rules: [condition.played-to-battlefield, cost.discount]
+sources:
+  - { kind: card-text, ref: "This costs {2} less if you've played a unit or gear to a battlefield this turn." }
+tags: [costs, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:momentum, test:unit-1], runes: 0 }
+script:
+  - P1: { play: { card: test:momentum, target: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:unit-1, to: "battlefield:0" } }
+  - P1: { play: { card: test:momentum, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.might: 6

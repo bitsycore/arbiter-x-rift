@@ -1,0 +1,19 @@
+id: turn-rules-and-deeds/a-token-unit-played-gives-might
+title: '"When you play a token unit, give me +1 Might this turn.": once for each token'
+rules: [trigger.you-play-token, token]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:token-fan], hand: [test:recruiter] }
+script:
+  - P1: { play: { card: test:recruiter, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 4

@@ -1,0 +1,21 @@
+id: stun-and-later/experience-level-instead
+title: '"Give a unit +1 Might this turn. [Level 6][>] Give it +3 Might this turn instead." with 6 XP'
+rules: [keyword.level]
+sources:
+  - { kind: card-text, ref: "[Level 6][>] Give it +3 Might this turn instead." }
+tags: [spells, level]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:experience], base: [test:unit-1], xp: 6 }
+script:
+  - P1: { play: { card: test:experience, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 4

@@ -1,0 +1,29 @@
+id: combat/assault-and-shield
+title: Assault adds Might when attacking, Shield when defending; if both sides die nobody controls it
+rules: [keyword.assault, keyword.shield, combat.cleanup]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Assault, Shield" }
+tags: [combat, keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:shield-2] } }
+  players:
+    P1: { base: [test:assault-2] }
+script:
+  - P1: { move: { units: [test:assault-2], to: "battlefield:0" } }
+  - expect:
+      state:
+        battlefields.0.units.cards.0.might: 4
+        battlefields.0.units.cards.1.might: 4
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.controller: null
+    battlefields.0.units.count: 0
+    players.P1.trash.count: 1
+    players.P2.trash.count: 1

@@ -1,0 +1,28 @@
+id: additional-costs/paid-cost-triggers
+title: '"You may pay {1} as an additional cost to play me." with "When you play me, if you paid the additional cost, …"'
+rules: [cost.additional.optional, trigger.condition]
+sources:
+  - { kind: card-text, ref: "You may pay {1} as an additional cost to play me. When you play me, if you paid the additional cost, deal 2 to a unit." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.1.a, 356.2.b" }
+tags: [costs, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:zealot, test:zealot], runes: 1 }
+    P2: { base: [test:unit-3] }
+script:
+  # Not paid: no trigger.
+  - P1: { play: test:zealot }
+  - expect:
+      decision: { player: P1, kind: main_action }
+  # Paid ({1} + {1}): the trigger deals 2 to the only enemy unit.
+  - P1: { play: { card: test:zealot, additional: true } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 2

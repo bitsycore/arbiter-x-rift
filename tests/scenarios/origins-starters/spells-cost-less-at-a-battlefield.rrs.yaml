@@ -1,0 +1,27 @@
+id: origins-starters/spells-cost-less-at-a-battlefield
+title: '"While I''m at a battlefield, the Energy costs for spells you play is reduced by {1}, to a minimum of {1}.": two 2-cost spells on 2 Energy'
+rules: [cost.discount]
+sources:
+  - { kind: card-text, ref: "While I'm at a battlefield, the Energy costs for spells you play is reduced by {1}, to a minimum of {1}." }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:apprentice] } }
+  players:
+    P1: { hand: [test:echo, test:echo], runes: 0 }
+script:
+  # Echo costs {2}: {1} with Apprentice at a battlefield, so both are paid with 2 runes.
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 3          # two Echoes and the turn's draw, both played, 2 drawn

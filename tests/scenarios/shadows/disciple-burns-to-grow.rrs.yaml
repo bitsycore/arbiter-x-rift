@@ -1,0 +1,23 @@
+id: shadows/disciple-burns-to-grow
+title: '"When I move, you may [Burn 1] to give me +1 Might this turn."'
+rules: [effect.burn, trigger.move, trigger.optional]
+sources:
+  - { kind: card-text, ref: "When I move, you may [Burn 1] to give me +1 Might this turn." }
+tags: [triggers, burn]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:sodisciple] }
+script:
+  - P1: { move: { units: [test:sodisciple], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.might: 3
+    players.P1.trash.count: 1

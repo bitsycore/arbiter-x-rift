@@ -1,0 +1,31 @@
+id: discard/played-discarded-or-killed
+title: '"When this is played, discarded, or killed, draw 1.": played draws 1; a second copy discarded draws 1 too'
+rules: [trigger.discarded]
+sources:
+  - { kind: card-text, ref: "When this is played, discarded, or killed, draw 1." }
+tags: [triggers, discard, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:junkpile, test:excited, test:junkpile] }
+script:
+  - P1: { play: { card: test:junkpile } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.hand.count: 4     # 3, the card drawn this turn, played 1, drew 1
+  - P1: { play: { card: test:excited, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { discard: test:junkpile }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 3
+    battlefields.0.units.cards.0.damage: 1

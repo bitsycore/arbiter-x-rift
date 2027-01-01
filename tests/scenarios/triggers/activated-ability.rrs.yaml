@@ -1,0 +1,29 @@
+id: triggers/activated-ability
+title: An activated ability pays its cost (exhaust + energy), uses the chain, and can't be used again while exhausted
+rules: [ability.activated, chain.resolve]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "377.3 Activated Abilities use the chain; 381" }
+tags: [ability, activated]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:catapult] }
+    P2: { base: [test:unit-1, test:unit-3] }
+script:
+  - P1: { activate: { card: test:catapult, target: "test:unit-1@P2" } }
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.0.card: test:catapult
+  - P1: pass
+  - P2: pass
+  # Exhausted: the ability is no longer offered.
+  - P1: { activate: { card: test:catapult, target: "test:unit-3@P2" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1

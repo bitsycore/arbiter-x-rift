@@ -1,0 +1,23 @@
+id: do-times/same-unit-twice
+title: '"Do this 2 times: Deal 3 to a unit": both times may choose the same unit'
+rules: [effect.do-times]
+sources:
+  - { kind: card-text, ref: "Do this 2 times: Deal 3 to a unit. (You can choose different units)." }
+tags: [targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:star], runes: 2 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:star, target: "test:unit-5@P2", target2: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.count: 0
+    players.P2.trash.count: 1

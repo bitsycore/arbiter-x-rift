@@ -1,0 +1,24 @@
+id: mighty-and-equipment/one-on-one-doubles-this-combat
+title: '"When I attack or defend one on one, double my Might this combat.": a 3-Might attacker alone against one 5-Might unit fights with 6 and wins; after the combat it has 3 again'
+rules: [combat.one-on-one, effect.this-combat]
+sources:
+  - { kind: card-text, ref: "When I attack or defend one on one, double my Might this combat." }
+tags: [triggers, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:peerless] }
+script:
+  - P1: { move: { units: [test:peerless], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.cards.0.might: 3
+    players.P2.trash.count: 1

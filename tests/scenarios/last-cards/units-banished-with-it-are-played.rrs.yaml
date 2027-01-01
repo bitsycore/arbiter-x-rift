@@ -1,0 +1,34 @@
+id: last-cards/units-banished-with-it-are-played
+title: '"[Deathknell] — Banish me.", "Banish this: Play all units banished with this, ignoring their costs."'
+rules: [effect.banish-kept, cost.banish-self]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:strike, test:strike], base: [test:zero-drive, test:unit-1], runes: 2 }
+script:
+  - P1: { activate: { card: test:zero-drive, ability: 0, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:zero-drive, ability: 1 } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 1
+    players.P1.trash.count: 2
+    players.P2.banishment.count: 0

@@ -1,0 +1,22 @@
+id: repeats-and-control/no-move-without-the-legend
+title: '"… if you paid the additional cost": not otherwise'
+rules: [cost.action]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { legend: test:gold-baron, hand: [test:olmo], base: [test:unit-3, test:unit-1] }
+script:
+  - P1: { play: { card: test:olmo, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.legend.cards.0.exhausted: false
+    battlefields.0.units.count: 0
+    players.P1.base.count: 5

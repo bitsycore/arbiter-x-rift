@@ -1,0 +1,25 @@
+id: activated-choices/one-line-targets
+title: 'An activation with two targets in one step: `targets: [a, b]`'
+rules: [ability.activated, effect.up-to]
+sources:
+  - { kind: card-text, ref: "Deal 1 to each of up to two units." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.13, 378" }
+tags: [gear, targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:sling] }
+    P2: { base: [test:unit-3, test:unit-5] }
+script:
+  - P1: { activate: { card: test:sling, targets: ["test:unit-3@P2", "test:unit-5@P2"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.exhausted: true
+    players.P2.base.cards.0.damage: 1
+    players.P2.base.cards.1.damage: 1

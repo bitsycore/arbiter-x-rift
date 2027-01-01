@@ -1,0 +1,26 @@
+id: turn-rules-and-deeds/units-played-this-turn-are-buffed
+title: '"When a friendly unit is played this turn, buff it.": every unit, until the turn ends'
+rules: [effect.later, buff]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:troop-rally, test:unit-1, test:unit-1], runes: 1 }
+script:
+  - P1: { play: test:troop-rally }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.3.buffed: true
+    players.P1.base.cards.4.buffed: true
+    players.P1.base.cards.4.might: 2

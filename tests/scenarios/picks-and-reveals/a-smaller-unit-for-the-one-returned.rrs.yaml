@@ -1,0 +1,24 @@
+id: picks-and-reveals/a-smaller-unit-for-the-one-returned
+title: '"[Rainbow], Exhaust: Return a friendly unit to its owner''s hand. You may play a unit with less Might than that unit had, ignoring its cost."'
+rules: [play.by-effect]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:unit-5, test:unit-1], base: [test:transposer, test:unit-3] }
+script:
+  - P1: { activate: { card: test:transposer, ability: 0, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:unit-5@P1" }
+  - expect_error: { kind: illegal }
+  - P1: { target: "test:unit-1@P1" }
+expect:
+  state:
+    players.P1.hand.count: 3

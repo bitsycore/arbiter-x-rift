@@ -1,0 +1,21 @@
+id: lab/lab-asks-only-its-controller
+title: "A battlefield's \"your Beginning Phase\" is its controller's (rule 190.6): nothing on the other player's turn"
+rules: [trigger.each-turn]
+sources:
+  - { kind: card-text, ref: "At the start of your Beginning Phase, you may kill a unit you control here to draw 1." }
+tags: [battlefields, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-1] } }
+  players:
+    P2: { battlefield: test:battlefield-40 }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.1.units.count: 1

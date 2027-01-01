@@ -1,0 +1,1142 @@
+# Test cards: cards named in the trash, Shadow Clones, banishing, face-down plays, waiting instructions
+
+# "I enter ready if you have a card with my name in your trash."
+- id: test:assassin
+  name: Assassin
+  card_type: unit
+  energy_cost: 5
+  might: 5
+  auras:
+  - to: me
+    grant:
+      keywords:
+      - enters-ready
+    conditions:
+    - is: count
+      count: named_in_trash
+      min: 1
+  status: implemented
+
+# "I cost {2} less for each card with my name in your trash."
+- id: test:shadowblade
+  name: Shadowblade
+  card_type: unit
+  energy_cost: 5
+  might: 5
+  discounts:
+  - energy: 2
+    per: named_in_trash
+  status: implemented
+
+# "[Ambush]" / "When you play me, deal damage to a unit equal to the damage marked on it."
+- id: test:nerys
+  name: Nerys
+  card_type: unit
+  energy_cost: 5
+  might: 5
+  keywords:
+  - ambush
+  triggers:
+  - when: played
+    effect:
+      do: deal
+      amount:
+        damage_on: it
+      target: any_unit
+  status: implemented
+
+# "You may discard 1 as an additional cost to play me." / "When you play me, if you paid
+# the additional cost, play a 0 Might Shadow Clone unit token."
+- id: test:shadows
+  name: Shadows
+  card_type: unit
+  energy_cost: 4
+  might: 4
+  triggers:
+  - when: played
+    effect:
+      do: token
+      token:
+        name: Shadow Clone
+        card_type: unit
+        triggers:
+        - when: attack
+          effect:
+            do: if_you_do
+            action:
+              do: put
+              target: trash_unit
+              to: banishment
+            effect:
+              do: give_keywords
+              keywords:
+              - assault:4
+              target: me
+          optional: true
+      count: 1
+      choose: true
+    condition:
+      is: paid_additional
+  cost_action:
+    action:
+      do: discard_card
+      target:
+        what: card
+        whose: friendly
+        at: hand
+    optional: true
+  status: implemented
+
+# "When I move, you may [Burn 1] to give me +1 Might this turn."
+- id: test:sodisciple
+  name: Shadow Disciple
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: move
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: burn
+        count: 1
+      effect:
+        do: might
+        amount: 1
+        target: me
+    optional: true
+  status: implemented
+
+# "You may pay {1} as an additional cost to play me." / "When you play me, if you paid
+# the additional cost, banish a card from any trash to give a unit [Assault 2] this turn."
+- id: test:monk
+  name: Monk
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: put
+        target:
+          what: card
+          at: trash
+        to: banishment
+      effect:
+        do: give_keywords
+        keywords:
+        - assault:2
+        target: any_unit
+    condition:
+      is: paid_additional
+  additional:
+    energy: 1
+  status: implemented
+
+# "When an opponent plays a gear, you may banish me to banish it."
+- id: test:prefect
+  name: Prefect
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when:
+      opponent_plays:
+        card_type: gear
+    effect:
+      do: if_you_do
+      cost: true
+      action:
+        do: put
+        target: me
+        to: banishment
+      effect:
+        do: put
+        target: it
+        to: banishment
+    optional: true
+  status: implemented
+
+# "[Empower] — Discard a spell" / "When I become [Empowered], banish an enemy unit at a
+# battlefield with 3 Might or less."
+- id: test:isolde
+  name: Isolde
+  card_type: unit
+  energy_cost: 5
+  might: 4
+  triggers:
+  - when: becomes_empowered
+    effect:
+      do: where
+      filter:
+        max_might: 3
+      effect:
+        do: put
+        target: enemy_unit_at_battlefield
+        to: banishment
+  activated:
+  - energy: 0
+    exhaust: false
+    discard: 1
+    discard_what: spell
+    effect:
+      do: empower
+  status: implemented
+
+# "When I conquer, play a 0 Might Shadow Clone unit token to your base." / "[Action][>]
+# {1}[Chaos]: Move me and a Shadow Clone you control to each other's locations." ([Calm]
+# here: the test runes are Fury and Calm).
+- id: test:silent
+  name: Silent
+  card_type: unit
+  energy_cost: 5
+  might: 5
+  triggers:
+  - when: conquer
+    effect:
+      do: token
+      token:
+        name: Shadow Clone
+        card_type: unit
+        triggers:
+        - when: attack
+          effect:
+            do: if_you_do
+            action:
+              do: put
+              target: trash_unit
+              to: banishment
+            effect:
+              do: give_keywords
+              keywords:
+              - assault:4
+              target: me
+          optional: true
+      count: 1
+      choose: true
+  activated:
+  - energy: 1
+    power:
+    - calm
+    exhaust: false
+    effect:
+      do: where
+      filter:
+        tag: Shadow Clone
+      effect:
+        do: swap_places
+        target: other_friendly_unit
+    action: true
+  status: implemented
+
+- id: test:shade-legend
+  name: Shade Legend
+  card_type: legend
+  domains:
+  - calm
+  - chaos
+  keywords:
+  - champion-tag:test
+  triggers:
+  - when: you_banish
+    effect:
+      do: empower
+  activated:
+  - energy: 0
+    exhaust: true
+    disempower: true
+    effect:
+      do: then
+      steps:
+      - do: discard
+        count: 1
+      - do: draw
+        count: 1
+    action: true
+  status: implemented
+
+# "[Burn 3]. Play a 0 Might Shadow Clone unit token. [Flow] {1}[Rainbow][Rainbow]"
+- id: test:mark
+  name: Mark
+  card_type: spell
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - do: burn
+      count: 3
+    - do: token
+      token:
+        name: Shadow Clone
+        card_type: unit
+        triggers:
+        - when: attack
+          effect:
+            do: if_you_do
+            action:
+              do: put
+              target: trash_unit
+              to: banishment
+            effect:
+              do: give_keywords
+              keywords:
+              - assault:4
+              target: me
+          optional: true
+      count: 1
+      choose: true
+  flow:
+    energy: 1
+    power:
+    - any
+    - any
+  status: implemented
+
+# "You may hide an additional card here."
+- id: test:battlefield-30
+  name: Tree
+  card_type: battlefield
+  keywords:
+  - extra-hide
+  status: implemented
+
+# "[Deploy]" / "While you or an ally control this battlefield, that player may hide an
+# additional card here."
+- id: test:trap
+  name: Trap
+  card_type: gear
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - deploy
+  - extra-hide
+  status: implemented
+
+# "[Hidden]" / "Choose a friendly unit, then choose one — • Move it to an open
+# battlefield. • Give it [Ganking] this turn if there are no open battlefields."
+- id: test:demon
+  name: Demon
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 3
+  keywords:
+  - hidden
+  effect:
+    do: choose
+    one:
+    - do: move
+      target: friendly_unit
+      to: open
+    - do: if
+      condition:
+        is: count
+        count: open_battlefields
+        min: 0
+        max: 0
+      effect:
+        do: give_keywords
+        keywords:
+        - ganking
+        target: friendly_unit
+  status: implemented
+
+# "[Hidden]" / "When you play me, give another friendly unit +3 Might this turn, then
+# recycle me if I was played from face down."
+- id: test:elnuk
+  name: Elnuk
+  card_type: unit
+  energy_cost: 6
+  might: 5
+  keywords:
+  - hidden
+  triggers:
+  - when: played
+    effect:
+      do: then
+      steps:
+      - do: might
+        amount: 3
+        target: other_friendly_unit
+      - do: if
+        condition:
+          is: played_from_facedown
+        effect:
+          do: put
+          target: me
+          to: deck_bottom
+  status: implemented
+
+# "[Reaction]" / "The next unit you play this turn (even from face down) can be played to
+# any battlefield. When you play it, [Buff] it."
+- id: test:caress
+  name: Caress
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 2
+  keywords:
+  - reaction
+  effect:
+    do: then
+    steps:
+    - do: play_anywhere
+    - do: later
+      at: you_play
+      play:
+        card_type: unit
+      effect:
+        do: give_buff
+        target: it
+  status: implemented
+
+# "For each player, the first time they play a unit or gear here each turn, they
+# [Predict]."
+- id: test:battlefield-31
+  name: Rakel
+  card_type: battlefield
+  triggers:
+  - when:
+      on: played_here
+      who:
+        what: unit_or_gear
+        at: here
+    effect:
+      do: predict
+    once_per_turn: true
+  status: implemented
+
+# "[Reaction]" / "Move an enemy unit that moved this turn."
+- id: test:siren
+  name: Siren
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 2
+  keywords:
+  - reaction
+  effect:
+    do: where
+    filter:
+      moved: true
+    effect:
+      do: move
+      target: enemy_unit
+  status: implemented
+
+# "[Hidden]" / "Play a Gold gear token exhausted. If it's your turn and you played this
+# from face down, play three ready Gold gear tokens instead."
+- id: test:wage
+  name: Wage
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - hidden
+  effect:
+    do: if
+    condition:
+      all:
+      - not:
+          is: not_your_turn
+      - is: played_from_facedown
+    effect:
+      do: token
+      token:
+        name: Gold
+        card_type: gear
+      count: 3
+      ready: true
+    otherwise:
+      do: token
+      token:
+        name: Gold
+        card_type: gear
+      count: 1
+      ready: false
+  status: implemented
+
+# "For each player, the first time each turn a non-token unit they control dies here,
+# they play a 1 Might Recruit unit token to their base."
+- id: test:battlefield-32
+  name: Sanctum
+  card_type: battlefield
+  triggers:
+  - when:
+      on: dies_here
+      who: any_unit_here
+      where:
+        non_token: true
+    effect:
+      do: token
+      token:
+        name: Recruit
+        card_type: unit
+        might: 1
+      count: 1
+    once_per_turn: true
+  status: implemented
+
+- id: test:burnaway
+  name: Burnaway
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 3
+  effect:
+    do: then
+    steps:
+    - do: where
+      filter:
+        max_might: 3
+      effect:
+        do: put
+        target: any_unit_or_gear
+        to: banishment
+    - do: burn
+      count: 2
+  status: implemented
+
+# "Choose two — • Deal 2 to a unit. • Play two 1 Might Recruit unit tokens. • Give up to
+# two units each +1 Might this turn. • Look at the top 2 cards of your Main Deck, draw 1
+# and recycle the other."
+- id: test:second-show
+  name: Second Show
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 3
+  effect:
+    do: choose
+    one:
+    - do: deal
+      amount: 2
+      target: any_unit
+    - do: token
+      token:
+        name: Recruit
+        card_type: unit
+        might: 1
+      count: 2
+    - do: up_to
+      count: 2
+      effect:
+        do: might
+        amount: 1
+        target: any_unit
+    - do: dig
+      count: 2
+    count: 2
+  status: implemented
+
+# "The next three times you play a unit this turn, draw 1."
+- id: test:trumpets
+  name: Trumpets
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 3
+  effect:
+    do: later
+    at: you_play
+    play:
+      card_type: unit
+    times: 3
+    effect:
+      do: draw
+      count: 1
+  status: implemented
+
+# "[Reaction]" / "Choose a battlefield. Give friendly units there [Shield 2] this turn."
+- id: test:demacia
+  name: Demacia
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 3
+  keywords:
+  - reaction
+  effect:
+    do: at_battlefield
+    effect:
+      do: each
+      group: friendly_unit_here
+      effect:
+        do: give_keywords
+        keywords:
+        - shield:2
+        target: it
+  status: implemented
+
+# "If you would play a unit token to a location while I'm at a battlefield, you may play
+# a 3 Might Mech unit token to that same location instead."
+- id: test:gadgeteer
+  name: Gadgeteer
+  card_type: unit
+  energy_cost: 6
+  might: 5
+  token_instead:
+    name: Mech
+    card_type: unit
+    might: 3
+  status: implemented
+
+- id: test:highnote
+  name: Top Note
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 3
+  keywords:
+  - reaction
+  effect:
+    do: times
+    count:
+      objects:
+        what: unit
+        whose: friendly
+        where:
+          exhausted: true
+    effect:
+      do: might
+      amount: -1
+      target: any_unit
+  status: implemented
+
+# "When you play a card with Energy cost {7} or more, you may play me from your trash for
+# [Calm]."
+- id: test:restorer
+  name: Restorer
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  trash_triggers:
+  - when:
+      you_play:
+        min_energy: 7
+    effect:
+      do: play
+      target: me
+      cost: calm
+    optional: true
+  status: implemented
+
+# "When you play a card, you may have my base Might become equal to that card's Energy
+# cost this turn."
+- id: test:guidebot
+  name: Guidebot
+  card_type: unit
+  energy_cost: 4
+  might: 3
+  triggers:
+  - when:
+      you_play: {}
+    effect:
+      do: base_might
+      amount:
+        energy_cost: it
+      target: me
+    optional: true
+  status: implemented
+
+# "Ready your units and give them +3 Might this turn."
+- id: test:anthem
+  name: Anthem
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 7
+  effect:
+    do: each
+    group: friendly_unit
+    effect:
+      do: then
+      steps:
+      - do: ready
+        target: it
+      - do: might
+        amount: 3
+        target: it
+  status: implemented
+
+# "[Show Off] a card with Energy cost {7} or more." / "Play two 1 Might Recruit unit
+# tokens to your base. If you showed off, play four to your base instead."
+- id: test:display
+  name: Display
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 5
+  effect:
+    do: if
+    condition:
+      is: showed_off
+    effect:
+      do: token
+      token:
+        name: Recruit
+        card_type: unit
+        might: 1
+      count: 4
+    otherwise:
+      do: token
+      token:
+        name: Recruit
+        card_type: unit
+        might: 1
+      count: 2
+  show_off:
+    filter:
+      min_energy: 7
+  status: implemented
+
+# "[Disarm 2]" / "Once each turn, when you exhaust three or more friendly units at the
+# same time, you may draw 1."
+- id: test:inspiring
+  name: Inspiring
+  card_type: unit
+  energy_cost: 4
+  might: 3
+  keywords:
+  - disarm:2
+  triggers:
+  - when:
+      on: exhausted
+      who: friendly_unit
+      together: 3
+    effect:
+      do: draw
+      count: 1
+    optional: true
+    once_per_turn: true
+  status: implemented
+
+- id: test:songstress
+  name: Songstress
+  card_type: legend
+  domains:
+  - calm
+  - fury
+  keywords:
+  - champion-tag:test
+  spell_exhaust:
+    units: 3
+    reduce: 2
+  status: implemented
+
+# "[Tank]" / "While there are 2 or more other friendly units and/or gear at my
+# battlefield, I have +2 Might."
+- id: test:outrider
+  name: Outrider
+  card_type: unit
+  energy_cost: 4
+  might: 3
+  keywords:
+  - tank
+  auras:
+  - to: me
+    grant:
+      might: 2
+    conditions:
+    - is: count
+      count:
+        objects:
+          what: unit_or_gear
+          whose: friendly
+          at: here
+          other: true
+      min: 2
+  status: implemented
+
+# A battlefield: "When a unit moves from here, give it +1 Might this turn."
+- id: test:battlefield-33
+  name: Bar
+  card_type: battlefield
+  triggers:
+  - when: moves_from_here
+    effect:
+      do: might
+      amount: 1
+      target: it
+  status: implemented
+
+# A battlefield: "When you conquer here, you may pay {1} and return a unit you control
+# here to its owner's hand. If you do, play a 2 Might Sand Soldier unit token here."
+- id: test:battlefield-34
+  name: Dais
+  card_type: battlefield
+  triggers:
+  - when: conquer
+    effect:
+      do: pay
+      energy: 1
+      effect:
+        do: then
+        steps:
+        - do: put
+          target: friendly_unit_here
+          to: hand
+        - do: token
+          token:
+            name: Sand Soldier
+            card_type: unit
+            might: 2
+          count: 1
+          here: true
+    optional: true
+  status: implemented
+
+# "When you play me, you may kill a gear with Energy cost {4} or less."
+- id: test:goatherd
+  name: Goatherd
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when: played
+    effect:
+      do: where
+      filter:
+        max_energy: 4
+      effect:
+        do: kill
+        target: any_gear
+    optional: true
+  status: implemented
+
+# "When I conquer, you may kill a gear with Energy cost no more than my Might."
+- id: test:demolisher
+  name: Demolisher
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: conquer
+    effect:
+      do: where
+      filter:
+        max_energy_my_might: true
+      effect:
+        do: kill
+        target: any_gear
+    optional: true
+  status: implemented
+
+# "Optional additional costs you pay cost {1} or [Rainbow] less."
+- id: test:savant
+  name: Savant
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  cost_changes:
+  - of: optional
+    energy: -1
+    power: -1
+    either: true
+  status: implemented
+
+- id: test:unyielding
+  name: Unyielding
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - reaction
+  effect:
+    do: prevent_spell_damage
+  status: implemented
+
+# "Banish a friendly unit, then its owner plays it to any battlefield, ignoring its
+# cost."
+- id: test:thrill
+  name: Thrill
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - do: put
+      target: friendly_unit
+      to: banishment
+    - do: play
+      target: it
+      cost: ignore
+      anywhere: true
+  status: implemented
+
+# "Exhaust: Give a unit +2 Might this turn. If this is [Empowered], give that unit +4
+# Might this turn instead." (and a free "Empower this." as ability 1).
+- id: test:tools
+  name: Tools
+  card_type: gear
+  energy_cost: 4
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: then
+      steps:
+      - do: might
+        amount: 2
+        target: any_unit
+      - do: if
+        condition:
+          is: empowered
+          who: me
+        effect:
+          do: might
+          amount: 2
+          target: it
+  - energy: 0
+    exhaust: false
+    effect:
+      do: empower
+  status: implemented
+
+# "When I become ready, choose one to give me this turn — • [Assault 2] • [Deflect 2]
+# • [Ganking]"
+- id: test:hammerhand
+  name: Hammerhand
+  card_type: unit
+  energy_cost: 5
+  might: 5
+  triggers:
+  - when: becomes_ready
+    effect:
+      do: choose
+      one:
+      - do: give_keywords
+        keywords:
+        - assault:2
+        target: me
+      - do: give_keywords
+        keywords:
+        - deflect:2
+        target: me
+      - do: give_keywords
+        keywords:
+        - ganking
+        target: me
+  status: implemented
+
+- id: test:legend-defender
+  name: Defender
+  card_type: legend
+  domains:
+  - calm
+  - fury
+  activated:
+  - energy: 1
+    exhaust: true
+    effect:
+      do: then
+      steps:
+      - do: ready
+        target: any_gear
+      - do: ready
+        target: any_gear
+    condition:
+      is: empowered
+      who: me
+  - energy: 0
+    exhaust: false
+    effect:
+      do: empower
+  status: implemented
+
+- id: test:legend-assassin
+  name: Assassin
+  card_type: legend
+  domains:
+  - calm
+  - fury
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: if
+      condition:
+        not:
+          is: not_your_turn
+      effect:
+        do: then
+        steps:
+        - do: where
+          filter:
+            in_showdown: true
+          effect:
+            do: move
+            target: friendly_unit
+            to: base
+        - do: if
+          condition:
+            is: empowered
+            who: me
+          effect:
+            do: ready
+            target: it
+    action: true
+  - energy: 0
+    exhaust: false
+    effect:
+      do: empower
+  status: implemented
+
+- id: test:unchecked
+  name: Unchecked
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 3
+  effect:
+    do: then
+    steps:
+    - do: each
+      group: friendly_unit
+      effect:
+        do: exhaust
+        target: any_unit
+    - do: each
+      group: any_unit_at_battlefield
+      effect:
+        do: deal
+        amount: 12
+        target: any_unit
+  status: implemented
+
+# A battlefield: "When you conquer here, recycle one of your runes."
+- id: test:battlefield-35
+  name: Sigil
+  card_type: battlefield
+  triggers:
+  - when: conquer
+    effect:
+      do: recycle_runes
+      one: true
+  status: implemented
+
+# A battlefield: "For each player, the first unit or gear they play here on their turn
+# costs {1} less."
+- id: test:battlefield-36
+  name: Circle
+  card_type: battlefield
+  cost_changes:
+  - whose: any
+    what: unit_or_gear
+    here: true
+    first: true
+    your_turn: true
+    energy: -1
+  status: implemented
+
+- id: test:battlefield-37
+  name: Monument
+  card_type: battlefield
+  prohibitions:
+  - cant: score
+    whose: any
+    here: true
+    before_turn: 3
+  status: implemented
+
+- id: test:battlefield-38
+  name: Rockfall
+  card_type: battlefield
+  prohibitions:
+  - cant: play_units
+    whose: any
+    here: true
+  status: implemented
+
+# A battlefield: "When a player plays a spell, they may give a unit they control here +1
+# Might this turn."
+- id: test:battlefield-39
+  name: Hall
+  card_type: battlefield
+  triggers:
+  - when:
+      player_plays:
+        card_type: spell
+    effect:
+      do: might
+      amount: 1
+      target: friendly_unit_here
+    optional: true
+  status: implemented
+
+# "Give a friendly unit at a battlefield +2 Might this turn for each enemy unit there."
+- id: test:odds
+  name: Odds
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 2
+  keywords:
+  - reaction
+  effect:
+    do: times
+    count:
+      objects:
+        what: unit
+        whose: enemy
+        at: there
+    effect:
+      do: might
+      amount: 2
+      target: friendly_unit_at_battlefield
+  status: implemented
+
+# "[Equip] {1}" (+1 Might). "If this was attached to me this turn, I have an additional
+# +2 Might."
+- id: test:basher
+  name: Basher
+  card_type: gear
+  energy_cost: 2
+  activated:
+  - energy: 1
+    exhaust: false
+    effect:
+      do: equip
+      target: friendly_unit
+  equipment:
+    might: 1
+  tags:
+  - Equipment
+  auras:
+  - to: me
+    grant:
+      might: 2
+    conditions:
+    - is: attached_this_turn
+  status: implemented
+
+# "[Repeat] {1}" / "Deal 1 to up to three units at the same location."
+- id: test:bellows
+  name: Bellows
+  card_type: spell
+  domains:
+  - calm
+  energy_cost: 1
+  keywords:
+  - action
+  - repeat
+  effect:
+    do: up_to
+    count: 3
+    same_location: true
+    effect:
+      do: deal
+      amount: 1
+      target: any_unit
+  repeat:
+  - energy: 1
+  status: implemented

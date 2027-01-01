@@ -1,0 +1,32 @@
+id: costs/choose-which-runes-pay
+title: When runes of different domains can pay a Power cost, the player chooses which to recycle
+rules: [cost.pay, cost.power, rune.recycle]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "A card with multiple Domains: [C] is any power of those Domains" }
+tags: [cost, rune, decision]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    # Two Fury and two Calm runes in base.
+    P1: { hand: [test:colossus], runes: 2 }
+script:
+  # Colossus (Fury/Calm): 2 energy + 2 power. Fury+Fury, Fury+Calm or Calm+Calm can pay.
+  - P1: { play: { card: test:colossus, to: base } }
+  # A domain P1 has no rune of is not a way to pay.
+  - P1: { pay: [chaos, chaos] }
+  - expect_error: { kind: illegal }
+  - P1: { pay: [calm, calm] }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # The Calm runes paid the Energy too, so both Fury runes stay ready.
+    players.P1.base.cards.@len: 3
+    players.P1.base.cards.0.card: test:rune-fury
+    players.P1.base.cards.0.exhausted: false
+    players.P1.base.cards.1.card: test:rune-fury
+    players.P1.base.cards.1.exhausted: false
+    players.P1.base.cards.2.card: test:colossus
+    players.P1.rune_deck.count: 10

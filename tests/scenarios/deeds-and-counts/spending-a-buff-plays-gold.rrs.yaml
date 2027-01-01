@@ -1,0 +1,27 @@
+id: deeds-and-counts/spending-a-buff-plays-gold
+title: "When you spend a buff, play a Gold gear token exhausted."
+rules: [trigger.you-spend-buff, buff.spend, token]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { base: [test:fae, test:wildman], hand: [test:boon] }
+script:
+  - P1: { play: { card: test:boon, target: "test:wildman@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  # Wildman: "Spend my buff: Deal 2 to a unit."
+  - P1: { activate: { card: test:wildman, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.cards.0.damage: 2
+    players.P1.base.cards.1.buffed: null
+    players.P1.base.count: 5
+    players.P1.base.cards.4.exhausted: true

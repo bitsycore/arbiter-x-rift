@@ -1,0 +1,26 @@
+id: lab/riftherald-plays-from-hand
+title: "\"[Deathknell] Play a unit from your hand to your base, ignoring its Energy cost.\""
+rules: [trigger.unit-dies, play.by-effect]
+sources:
+  - { kind: card-text, ref: "[Deathknell] Play a unit from your hand to your base, ignoring its Energy cost." }
+tags: [triggers, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:riftherald] } }
+  players:
+    P1: { hand: [test:unit-5] }
+    P2: { hand: [test:execute] }
+script:
+  - P2: { play: { card: test:execute, target: "test:riftherald@P1" } }
+  - P2: pass
+  - P1: pass
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.hand.count: 0
+    players.P1.trash.count: 1

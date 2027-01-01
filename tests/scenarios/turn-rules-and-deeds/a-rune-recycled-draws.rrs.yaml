@@ -1,0 +1,19 @@
+id: turn-rules-and-deeds/a-rune-recycled-draws
+title: '"When you recycle a rune, draw 1.": once for each rune recycled for Power'
+rules: [trigger.you-recycle-rune, rune.recycle]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:rune-miser], hand: [test:colossus], runes: 2 }
+script:
+  - P1: { play: { card: test:colossus, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 3

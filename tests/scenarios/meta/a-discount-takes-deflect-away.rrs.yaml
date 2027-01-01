@@ -1,0 +1,27 @@
+id: meta/a-discount-takes-deflect-away
+title: 'Deflect is an additional cost, added before the discounts: "your spells cost {1}[Rainbow] less" takes its Power away'
+rules: [keyword.deflect, cost.change]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "356.2, 356.4" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:researchers], hand: [test:strike], runes: 4 }
+    P2: { base: [test:warden] }
+script:
+  # 4 runes: 3 for Empower, 1 for Strike ({1}, its minimum). Deflect's Power is discounted:
+  # no rune is recycled.
+  - P1: { activate: { card: test:researchers, ability: 0 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:strike, target: "test:warden@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 2
+    players.P1.rune_deck.count: 6     # 12, less the 4 in play and the 2 of the turn: none recycled

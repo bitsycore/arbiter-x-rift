@@ -1,0 +1,28 @@
+id: second-show/trumpets-draws-three-times
+title: 'The next three times you play a unit this turn, draw 1.: the fourth unit draws nothing'
+rules: [effect.later]
+sources:
+  - { kind: card-text, ref: 'The next three times you play a unit this turn, draw 1.' }
+tags: [draw]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:trumpets, test:unit-1, test:unit-1, test:unit-1, test:unit-1], runes: 5 }
+script:
+  - P1: { play: { card: test:trumpets } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 4

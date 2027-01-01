@@ -1,0 +1,26 @@
+id: second-show/gadgeteer-mech-where-the-token-was
+title: '"… to that same location instead": where the token replaced was to enter ("here", the base), not where the replacement is'
+rules: [token.instead, token]
+sources:
+  - { kind: card-text, ref: 'If you would play a unit token to a location while I''m at a battlefield, you may play a 3 Might Mech unit token to that same location instead.' }
+tags: [tokens, replacement]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:gadgeteer] } }
+  players:
+    P1: { hand: [test:recruiter], runes: 2 }
+script:
+  - P1: { play: { card: test:recruiter, to: base } }
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:gadgeteer@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 7
+    players.P1.base.cards.5.card: token:mech:3
+    players.P1.base.cards.5.might: 3

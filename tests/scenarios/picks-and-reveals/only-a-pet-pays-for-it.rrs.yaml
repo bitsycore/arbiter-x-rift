@@ -1,0 +1,21 @@
+id: picks-and-reveals/only-a-pet-pays-for-it
+title: '"As an additional cost to play me, kill a Bird, Cat, Dog, or Poro you control.": no pet, not offered'
+rules: [play.to-cost-place]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:pack-stalker], base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:pack-stalker, to: base, cost: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P1.trash.count: 0

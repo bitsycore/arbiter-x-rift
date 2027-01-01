@@ -1,0 +1,54 @@
+scenario: play-to-enemies/played-where-enemies-are
+ruleset: core-2026-10-09
+state_hash: c97c72ef6aa26051
+enforcement: Strict
+journal_len: 4
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":106,"card":"test:battlefield-3"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":107,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":108,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":109,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":110,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":111,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":112,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":113,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":114,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":115,"card":"test:filler-unit"}
+  - {"event":"channeled","player":"P1","object":118,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":119,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":120,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P1","object":121,"card":"test:rune-calm"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":123,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P1","object":124,"card":"test:rune-fury"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P1","object":125,"card":"test:filler-unit"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}
+  - {"event":"paid","player":"P1","energy":1}
+  - {"event":"played","player":"P1","object":126,"card":"test:haunt","to":{"battlefield":0},"target":null}
+  - {"event":"contested","battlefield":0,"player":"P1"}
+  - {"event":"showdown_started","battlefield":0,"focus":"P1"}
+  - {"event":"combat_started","battlefield":0,"attacker":"P1","defender":"P2"}
+  - {"event":"focus_passed","player":"P1","to":"P2"}
+  - {"event":"damage_assigned","by":"P1","unit":122,"amount":1}
+  - {"event":"damage_assigned","by":"P1","unit":122,"amount":1}
+  - {"event":"damage_assigned","by":"P2","unit":126,"amount":1}
+  - {"event":"damage_dealt","unit":122,"amount":2,"total":2}
+  - {"event":"damage_dealt","unit":126,"amount":1,"total":1}
+  - {"event":"unit_killed","unit":122,"card":"test:unit-1"}
+  - {"event":"units_healed"}
+  - {"event":"control_changed","battlefield":0,"controller":"P1"}
+  - {"event":"conquered","battlefield":0,"player":"P1"}
+  - {"event":"points_gained","player":"P1","amount":1,"reason":"conquer","total":1}
+  - {"event":"showdown_ended","battlefield":0}

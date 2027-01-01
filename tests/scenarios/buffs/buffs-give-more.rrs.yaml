@@ -1,0 +1,25 @@
+id: buffs/buffs-give-more
+title: '"Buffs give an additional +1 Might to friendly units this turn": every buff on its controller''s units gives +2'
+rules: [buff]
+sources:
+  - { kind: card-text, ref: "Buff a friendly unit. Buffs give an additional +1 Might to friendly units this turn." }
+tags: [buff, might]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:boon, test:united], base: [test:unit-3, test:unit-1] }
+script:
+  - P1: { play: { card: test:boon, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:united, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 5     # Soldier: 3, its buff 1 + 1
+    players.P1.base.cards.1.might: 3     # Scout: 1, its buff 1 + 1

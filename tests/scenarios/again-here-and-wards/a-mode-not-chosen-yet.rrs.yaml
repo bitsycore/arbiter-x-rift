@@ -1,0 +1,34 @@
+id: again-here-and-wards/a-mode-not-chosen-yet
+title: '"Choose one that hasn''t been chosen this turn": the second Equipment offers the two modes left'
+rules: [effect.modes.fresh, trigger.equipped, effect.modes]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:fitter, test:hexplate, test:cutlass] }
+script:
+  - P1: { activate: { card: test:hexplate, target: "test:fitter@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { mode: 1 }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.count: 6
+  - P1: { activate: { card: test:cutlass, target: "test:fitter@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { mode: 1 }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.buffed: true
+    players.P1.base.count: 6

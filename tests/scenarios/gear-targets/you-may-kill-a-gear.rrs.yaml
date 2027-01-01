@@ -1,0 +1,33 @@
+id: gear-targets/you-may-kill-a-gear
+title: '"You may kill a gear. Draw 1." can be played with no target: only the draw happens'
+rules: [effect.may, target.gear]
+sources:
+  - { kind: card-text, ref: "You may kill a gear. Draw 1." }
+tags: [targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:salvage, test:salvage], runes: 4 }
+    P2: { base: [test:catapult] }
+script:
+  # No target: the gear stays, P1 draws.
+  - P1: { play: { card: test:salvage } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.count: 1
+        players.P1.hand.count: 3         # 2 Strip Down + the turn-1 draw, -1 played, +1 drawn
+  # With the gear as target: it dies, P1 draws.
+  - P1: { play: { card: test:salvage, target: "test:catapult@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.count: 0
+    players.P2.trash.count: 1
+    players.P1.hand.count: 3

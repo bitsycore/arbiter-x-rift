@@ -1,0 +1,24 @@
+id: gear-empower-and-filters/kill-a-unit-with-less-might-than-me
+title: '"When I attack, kill an enemy unit here with less Might than me."'
+rules: [filter.less-might, target.filter, trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5, test:unit-3] } }
+  players:
+    P1: { base: [test:feared] }
+script:
+  # Feared has 4 Might: only the 3 Might unit can be chosen.
+  - P1: { move: { units: [test:feared], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.trash.count: 1
+        players.P2.trash.cards.0.card: test:unit-3

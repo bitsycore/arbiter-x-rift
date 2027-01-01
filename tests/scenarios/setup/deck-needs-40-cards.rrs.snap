@@ -1,0 +1,2 @@
+scenario: setup/deck-needs-40-cards
+setup error: invalid deck for P1: main deck has 11 cards, at least 40 required

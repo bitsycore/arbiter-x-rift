@@ -1,0 +1,27 @@
+id: moves/move-a-friendly-unit-and-ready-it
+title: '"Move a friendly unit and ready it.": from one battlefield to another without Ganking'
+rules: [effect.move, effect.move.destination, target.it]
+sources:
+  - { kind: card-text, ref: "Move a friendly unit and ready it." }
+tags: [move]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:gale], runes: 1 }
+script:
+  # A Standard Move can't go from battlefield to battlefield without Ganking.
+  - P1: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:gale, target: "test:unit-3@P1", to: "battlefield:1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.1.units.cards.0.card: test:unit-3
+    battlefields.1.units.cards.0.exhausted: false
+    battlefields.0.units.count: 0

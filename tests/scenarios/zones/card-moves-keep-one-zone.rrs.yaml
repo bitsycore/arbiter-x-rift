@@ -1,0 +1,28 @@
+id: zones/card-moves-keep-one-zone
+title: A spell and the unit it kills each end up in exactly one zone (hand → chain → trash, base → trash)
+rules: [zones.consistency, cleanup.lethal]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "106, 124" }
+tags: [zones]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:zap], runes: 1 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:zap, target: "test:unit-1@P2" } }
+  - expect:
+      state:
+        chain.@len: 1
+        players.P1.trash.count: 0
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 1
+    players.P2.trash.count: 1
+    players.P2.base.count: 0

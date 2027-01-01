@@ -1,0 +1,22 @@
+id: gear-empower-and-filters/empowered-units-have-more-might
+title: '"[Empowered][>] Your units that are [Empowered] have +2 Might (including me)."'
+rules: [keyword.empowered, aura, target.filter]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:general, test:unit-3] }
+script:
+  - P1: { activate: { card: test:general } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.empowered: true
+    players.P1.base.cards.0.might: 5
+    players.P1.base.cards.1.might: 3

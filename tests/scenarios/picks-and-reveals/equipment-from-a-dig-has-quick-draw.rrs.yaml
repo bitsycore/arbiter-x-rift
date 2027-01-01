@@ -1,0 +1,24 @@
+id: picks-and-reveals/equipment-from-a-dig-has-quick-draw
+title: '"Your Equipment everywhere have [Quick-Draw].": one played from the banishment by an effect is attached as it is played'
+rules: [keyword.quick-draw]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+  - { kind: errata, ref: "Your Equipment everywhere have [Quick-Draw]." }
+tags: [abilities, equipment]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:feral-claw], base: [test:arms-master], deck_top: [test:unit-1, test:blade, test:zap], runes: 3 }
+script:
+  - P1: { play: { card: test:feral-claw } }
+  - P1: pass
+  - P2: pass
+  - P1: { take: test:blade }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 7

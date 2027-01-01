@@ -1,0 +1,24 @@
+id: mechs/conquer-mills-two
+title: '"When you conquer here, put the top 2 cards of your Main Deck into your trash."'
+rules: [trigger.battlefield, effect.burn]
+sources:
+  - { kind: card-text, ref: "When you conquer here, put the top 2 cards of your Main Deck into your trash." }
+tags: [triggers, battlefields, deck]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { battlefield: test:battlefield-23, base: [test:unit-3], deck_top: [test:unit-1, test:zap, test:unit-5, test:unit-3] }
+script:
+  # The turn's draw takes the top card (Recruit).
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    players.P1.trash.count: 2
+    players.P1.trash.cards.0.card: test:zap
+    players.P1.trash.cards.1.card: test:unit-5

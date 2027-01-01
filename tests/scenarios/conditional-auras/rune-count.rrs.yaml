@@ -1,0 +1,26 @@
+id: conditional-auras/rune-count
+title: '"While you have 4+ runes, I have +3 Might": runes on the board'
+rules: [aura, aura.condition]
+sources:
+  - { kind: card-text, ref: "While you have 8+ runes, I have +4 Might." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [auras, runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:rune-giant] }
+    P2: { base: [test:rune-giant], runes: 2 }
+script:
+  # P1 channels 2 runes in its first turn: 2 runes, no bonus. P2 had 2 and channels 2: 4.
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 2
+  - P1: end_turn
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P2.base.cards.0.might: 5
+    players.P1.base.cards.0.might: 2

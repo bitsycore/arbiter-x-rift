@@ -1,0 +1,21 @@
+id: cost-changes/granted-by-an-aura
+title: 'A cost change granted by an aura: while a friendly unit has "Opponents'' spells cost {1} more", the opponent''s 2-cost spell costs 3, more than its two runes'
+rules: [cost.change, aura]
+sources:
+  - { kind: card-text, ref: "Friendly units have \"Opponents' spells cost {1} more.\" (test card)" }
+tags: [costs, auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  players:
+    P1: { base: [test:toll-banner, test:unit-1] }
+    P2: { hand: [test:echo], runes: 0 }
+script:
+  - P2: { play: { card: test:echo } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P2.hand.count: 2

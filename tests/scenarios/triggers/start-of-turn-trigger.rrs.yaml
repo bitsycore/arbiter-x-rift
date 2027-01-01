@@ -1,0 +1,34 @@
+id: triggers/start-of-turn-trigger
+title: An "at the start of your turn" ability resolves in the Beginning Phase, before Scoring
+rules: [trigger.turn, turn.beginning]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Beginning Phase; Triggered abilities" }
+tags: [trigger, phase]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:herald] }
+script:
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        turn: 1
+        phase: beginning
+        chain.0.card: test:herald
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        # 4 opening + 1 from Herald + 1 draw phase
+        players.P1.hand.count: 6
+  - P1: end_turn
+  # P2's turn: Herald is not theirs, nothing triggers.
+  - expect:
+      decision: { player: P2, kind: main_action }
+expect:
+  state:
+    players.P2.hand.count: 5

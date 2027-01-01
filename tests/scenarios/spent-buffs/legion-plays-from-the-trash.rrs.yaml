@@ -1,0 +1,23 @@
+id: spent-buffs/legion-plays-from-the-trash
+title: '"[Legion] You may play me from your trash for {3}[Fury].": only once another card was played this turn'
+rules: [play.from-trash, keyword.legion]
+sources:
+  - { kind: card-text, ref: "[Legion] You may play me from your trash for {3}[Fury]." }
+tags: [trash, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unit-1], trash: [test:legion], runes: 2 }
+script:
+  - P1: { play: { card: test:legion, to: base } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - P1: { play: { card: test:legion, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 0
+    players.P1.base.count: 6     # four runes, Unit 1 and Legion

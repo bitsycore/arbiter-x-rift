@@ -1,0 +1,27 @@
+id: entering-ready/ready-if-no-other-units
+title: '"I enter ready if you control no other units": checked as it enters'
+rules: [aura, aura.condition, unit.enters-ready]
+sources:
+  - { kind: card-text, ref: "I enter ready if you control no other units." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [auras, units]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:loyalist, test:loyalist], runes: 4 }
+script:
+  - P1: { play: { card: test:loyalist, to: base } }
+  - expect:
+      state:
+        players.P1.base.cards.6.card: test:loyalist
+        players.P1.base.cards.6.exhausted: false   # ready
+  # The second one sees the first: it enters exhausted, and the first stays ready.
+  - P1: { play: { card: test:loyalist, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.6.exhausted: false
+    players.P1.base.cards.7.exhausted: true

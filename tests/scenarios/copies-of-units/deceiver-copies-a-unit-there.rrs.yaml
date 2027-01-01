@@ -1,0 +1,26 @@
+id: copies-of-units/deceiver-copies-a-unit-there
+title: 'A legend''s "When you conquer or hold, you may discard 1 and exhaust me to play a ready Reflection unit token there. It becomes a copy of another unit there. Give it [Temporary]."'
+rules: [trigger.legend-there, effect.copy, trigger.paid]
+sources:
+  - { kind: card-text, ref: "When you conquer or hold, you may discard 1 and exhaust me to play a ready Reflection unit token there. It becomes a copy of another unit there. Give it [Temporary]." }
+tags: [triggers, legend, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 1: P1 }
+  battlefield_units: { 1: { P1: [test:unit-3] } }
+  players:
+    P1: { legend: test:legend-deceiver, hand: [test:zap] }
+script:
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.legend.cards.0.exhausted: true
+    battlefields.1.units.count: 2
+    battlefields.1.units.cards.1.might: 3
+    players.P1.trash.cards.0.card: test:zap

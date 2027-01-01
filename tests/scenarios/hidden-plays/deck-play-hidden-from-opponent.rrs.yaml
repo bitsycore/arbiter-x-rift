@@ -1,0 +1,28 @@
+id: hidden-plays/deck-play-hidden-from-opponent
+title: 'A card a dig plays is banished first (errata): while its player chooses where, both players'' views of the question name the banished card'
+rules: [effect.dig, play.by-effect, play.steps]
+sources:
+  - { kind: card-text, ref: "Reveal the top 2 cards of your Main Deck. You may banish one, then play it. Recycle the rest." }
+tags: [deck, plays, views]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:showcase], runes: 2, deck_top: [test:unit-1, test:unit-3] }
+script:
+  - P1: { play: test:showcase }
+  - P1: pass
+  - P2: pass
+  - P1: { take: test:unit-3 }
+  # Where the unit goes: base or the battlefield P1 controls. It is in banishment, which is public.
+  - expect:
+      decision: { player: P1, kind: play }
+      views:
+        P1:
+          pending.card: 128
+        P2:
+          pending.card: 128

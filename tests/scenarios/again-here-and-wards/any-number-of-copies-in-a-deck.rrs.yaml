@@ -1,0 +1,17 @@
+id: again-here-and-wards/any-number-of-copies-in-a-deck
+title: '"Your deck can have any number of cards named ven-097-166.": a deck with 12 copies is legal'
+rules: [deck.any-number, deck.construction]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [setup]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  validate_decks: true
+  players:
+    P2: { main_deck: { test:spinling: 12, test:unit-1: 3, test:unit-3: 3, test:unit-5: 3, test:strike: 3, test:daze: 3, test:tank-3: 3, test:loan: 3, test:knell: 3, test:drifter: 3 } }
+    P1: { main_deck: { test:spinling: 12, test:unit-1: 3, test:unit-3: 3, test:unit-5: 3, test:strike: 3, test:daze: 3, test:tank-3: 3, test:loan: 3, test:knell: 3, test:drifter: 3 } }
+expect:
+  decision: { player: P1, kind: main_action }

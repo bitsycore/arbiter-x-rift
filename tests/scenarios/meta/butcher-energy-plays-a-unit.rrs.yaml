@@ -1,0 +1,25 @@
+id: meta/butcher-energy-plays-a-unit
+title: '"[Add] {2}. Spend this Energy only to play units or activated abilities of units.": it pays for a unit costing 4 with two runes'
+rules: [add.units-only]
+sources:
+  - { kind: card-text, ref: "[Reaction][>] [Rainbow][Rainbow], Exhaust: [Add] {2}. Spend this Energy only to play units or activated abilities of units." }
+tags: [legend, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-butcher, hand: [test:hero] }
+script:
+  - P1: { activate: { card: test:legend-butcher } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.rune_pool.unit_energy: 2
+  - P1: { play: test:hero }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 3     # two runes and the Hero
+    players.P1.base.cards.2.card: test:hero

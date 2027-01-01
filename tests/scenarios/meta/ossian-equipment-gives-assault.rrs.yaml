@@ -1,0 +1,25 @@
+id: meta/ossian-equipment-gives-assault
+title: 'sfd-183-221: an equipped 3 Might unit attacks with [Assault] (4 Might), kills a 3 Might defender and survives its 3 damage'
+rules: [keyword.equip, keyword.assault]
+sources:
+  - { kind: card-text, ref: "Your Equipment each give [Assault]. (+1 Might while equipped unit is an attacker.)" }
+tags: [legend, equipment, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { legend: test:ossian, base: [test:unit-3, test:hammer], runes: 4 }
+script:
+  - P1: { activate: { card: test:hammer, target: "test:unit-3@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.count: 1
+    players.P2.trash.count: 1

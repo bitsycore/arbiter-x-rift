@@ -1,0 +1,14 @@
+id: puzzles/03-points/the-winning-point
+title: 'One point from winning, an empty battlefield and a unit: win'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:unit-3, test:unit-1], points: 7 }
+script:
+  - bot: P1
+expect:
+  winner: P1

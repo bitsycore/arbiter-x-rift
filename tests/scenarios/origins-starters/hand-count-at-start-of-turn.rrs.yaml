@@ -1,0 +1,20 @@
+id: origins-starters/hand-count-at-start-of-turn
+title: '"At start of your Beginning Phase, draw 1 if you have one or fewer cards in your hand." on a legend'
+rules: [trigger.turn]
+sources:
+  - { kind: card-text, ref: "At start of your Beginning Phase, draw 1 if you have one or fewer cards in your hand." }
+tags: [triggers, legends]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:cannon-legend, hand: [test:unit-1] }
+script:
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 3          # one card, 1 from the legend, the turn's draw

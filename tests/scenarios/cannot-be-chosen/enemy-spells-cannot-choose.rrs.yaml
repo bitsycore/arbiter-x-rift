@@ -1,0 +1,32 @@
+id: cannot-be-chosen/enemy-spells-cannot-choose
+title: '"I can''t be chosen by enemy spells and abilities": enemies can''t choose it, its controller can'
+rules: [target.unchoosable]
+sources:
+  - { kind: card-text, ref: "I can't be chosen by enemy spells and abilities." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.9.b" }
+tags: [targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike, test:warcry], base: [test:warded], runes: 4 }
+    P2: { base: [test:warded, test:unit-3] }
+script:
+  - P1: { play: { card: test:strike, target: "test:warded@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  # Its own controller may choose it.
+  - P1: { play: { card: test:warcry, target: "test:warded@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.card: test:warded
+    players.P2.base.cards.0.damage: 0
+    players.P2.base.cards.1.damage: 2
+    players.P1.trash.count: 2

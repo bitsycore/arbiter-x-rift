@@ -1,0 +1,28 @@
+id: legend-gear/arise-chooses-each-place
+title: '"Play a 2 Might Sand Soldier unit token for each Equipment you control. Then ready two of them.": no place named, so each one''s is chosen'
+rules: [token.per, token.place]
+sources:
+  - { kind: card-text, ref: 'Play a 2 Might Sand Soldier unit token for each Equipment you control. Then ready two of them.' }
+tags: [spell, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:arise], base: [test:blade, test:blade, test:blade], runes: 0 }
+script:
+  - P1: { play: test:arise }
+  - P1: pass
+  - P2: pass
+  - P1: { destination: "battlefield:0" }
+  - P1: { destination: "base:P1" }
+  - P1: { destination: "battlefield:0" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 3
+    battlefields.0.units.cards.1.exhausted: false
+    battlefields.0.units.cards.2.exhausted: true

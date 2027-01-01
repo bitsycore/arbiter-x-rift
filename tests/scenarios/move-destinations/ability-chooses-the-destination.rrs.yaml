@@ -1,0 +1,27 @@
+id: move-destinations/ability-chooses-the-destination
+title: '"{1}, exhaust: Move a friendly unit.": the destination is chosen as the ability goes on the chain'
+rules: [effect.move, effect.move.destination, ability.activated]
+sources:
+  - { kind: card-text, ref: "Move a friendly unit." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.4" }
+tags: [move, ability]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:sled, test:unit-3] }
+script:
+  - P1: { activate: { card: test:sled, target: "test:unit-3@P1" } }
+  - expect:
+      decision: { player: P1, kind: choose_destination }
+  - P1: { destination: "battlefield:1" }
+  - expect:
+      decision: { player: P1, kind: priority }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.1.units.cards.0.card: test:unit-3
+    battlefields.1.units.cards.0.exhausted: false

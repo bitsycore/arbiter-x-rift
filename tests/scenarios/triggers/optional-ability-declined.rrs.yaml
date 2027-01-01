@@ -1,0 +1,23 @@
+id: triggers/optional-ability-declined
+title: A declined "you may" trigger never goes on the chain and is considered not triggered
+rules: [trigger.optional]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383.3.a" }
+tags: [trigger, optional]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:firebrand], runes: 1 }
+script:
+  # Declined before targeting: Firebrand would otherwise have to hit itself.
+  - P1: { play: test:firebrand }
+  - expect:
+      decision: { player: P1, kind: use_ability }
+  - P1: decline
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 0

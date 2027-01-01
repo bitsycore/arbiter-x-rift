@@ -1,0 +1,25 @@
+id: turn-rules-and-deeds/empowered-deathknell
+title: '"[Empowered][Deathknell] Channel 1 rune exhausted.": it is still Empowered as it dies'
+rules: [keyword.empower, trigger.deathknell-timing, trigger.condition]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:witherclaw], hand: [test:strike] }
+script:
+  - P1: { activate: { card: test:witherclaw } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:witherclaw@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 2
+    players.P1.base.count: 3

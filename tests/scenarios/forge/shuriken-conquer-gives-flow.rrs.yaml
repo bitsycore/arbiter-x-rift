@@ -1,0 +1,31 @@
+id: forge/shuriken-conquer-gives-flow
+title: "On conquer, a spell in the trash gains Flow at its own cost this turn: played from there, then banished"
+rules: [keyword.flow, trigger.conquer]
+sources:
+  - { kind: card-text, ref: "When I conquer, give a spell in your trash [Flow] equal to its cost this turn." }
+tags: [flow, trash, conquer]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { base: [test:shuriken], trash: [test:zap], runes: 1 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { move: { units: [test:shuriken], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:zap, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    players.P1.trash.count: 0
+    players.P1.banishment.count: 1
+    players.P2.trash.count: 1

@@ -1,0 +1,29 @@
+id: take-spell/retort-declined-counters
+title: 'ven-152-166, not paid: "Otherwise, counter it."'
+rules: [cost.pay-or, effect.counter]
+sources:
+  - { kind: card-text, ref: "Choose a spell with Energy cost no more than {4}. You may pay [Rainbow]. If you do, gain control of it and you may make new choices for it. Otherwise, counter it." }
+tags: [chain, spells, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:jab], base: [test:unit-3], runes: 1 }
+    P2: { hand: [test:retort], base: [test:unit-5], runes: 2 }
+script:
+  - P1: { play: { card: test:jab, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:retort, target: "test:jab@P1" } }
+  - P2: pass
+  - P1: pass
+  - expect: { decision: { player: P2, kind: use_ability } }
+  - P2: decline
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 1          # Jab, countered
+    players.P1.base.cards.0.damage: 0
+    players.P2.base.cards.0.damage: 0

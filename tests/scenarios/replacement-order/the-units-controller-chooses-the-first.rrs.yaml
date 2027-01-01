@@ -1,0 +1,30 @@
+id: replacement-order/the-units-controller-chooses-the-first
+title: 'Two replacements of one death: the dying unit''s controller chooses which applies, and the other is not used'
+rules: [replacement.order, replacement.die]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "372" }
+tags: [replacement, decision]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:angel, test:ward, test:unit-1], hand: [test:strike], runes: 2 }
+script:
+  - P1: { activate: { card: test:angel, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  # Unit-1 has 2 Might with Angel: Strike deals 2. Its Equipment and the Ward both replace
+  # its death.
+  - P1: { play: { card: test:strike, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: order_replacements }
+  - P1: { first: test:ward }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.cards.@len: 2      # Strike and the Ward: the Angel stays
+    players.P1.trash.cards.1.card: test:ward

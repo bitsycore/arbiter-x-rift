@@ -1,0 +1,23 @@
+id: keyword-values/damage-equal-to-its-shield
+title: 'rad-148-167: [Shield 2] this turn, then damage equal to the unit''s whole Shield (its own and the new)'
+rules: [keyword.value, keyword.shield, effect.give-keywords]
+sources:
+  - { kind: card-text, ref: "Give a friendly unit [Shield 2] this turn, then deal damage equal to its [Shield] to an enemy unit." }
+tags: [spells, keywords, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:shield-strikes], base: [test:shield-2], runes: 2 }
+script:
+  - P1: { play: { card: test:shield-strikes, targets: ["test:shield-2@P1", "test:unit-5@P2"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.damage: 4   # Shield 2 printed + Shield 2 this turn

@@ -1,0 +1,29 @@
+id: repeats-and-control/hidden-cards-back-and-free-hides
+title: '"Return up to two cards with [Hidden] from your trash to your hand. You can hide ignoring costs this turn."'
+rules: [effect.free-hides, keyword.hidden]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:burrow-map, test:unit-1], trash: [test:prowler, test:unit-3] }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:burrow-map, targets: ["test:prowler@P1"] } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { hide: { card: test:prowler, battlefield: 0 } }
+expect:
+  state:
+    players.P1.trash.count: 2
+    battlefields.0.facedown.count: 1

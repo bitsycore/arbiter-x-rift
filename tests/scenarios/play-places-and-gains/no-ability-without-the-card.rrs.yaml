@@ -1,0 +1,20 @@
+id: play-places-and-gains/no-ability-without-the-card
+title: 'Without the card that gives it, the legend has no ability'
+rules: [ability.legend-gains]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:unit-1] }
+script:
+  - P1: { activate: { card: test:legend, target: "test:unit-1@P1" } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    players.P1.base.cards.0.might: 1

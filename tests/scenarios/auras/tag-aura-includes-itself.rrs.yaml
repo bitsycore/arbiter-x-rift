@@ -1,0 +1,20 @@
+id: auras/tag-aura-includes-itself
+title: '"Your Mechs have +1 Might and [Shield]" applies to every Mech you control, its source included, and not to others'
+rules: [aura, keyword.shield]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "363, 185.2.c" }
+tags: [aura, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:chief, test:unit-3] }
+script:
+  - P1: end_turn
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 3
+    players.P1.base.cards.1.might: 3

@@ -1,0 +1,23 @@
+id: meta/list-weakens-the-named-tag
+title: '"As you play this, name a tag. Exhaust: Give a unit with the named tag -2 Might this turn.": Mech named, a Mech loses 2 Might'
+rules: [play.name-tag, effect.might-this-turn]
+sources:
+  - { kind: card-text, ref: "As you play this, name a tag. (For example, Miss Tide, Demacia, and Poro are tags.) Exhaust: Give a unit with the named tag -2 Might this turn." }
+  - { kind: rule, ref: "763. When instructed to name a tag, a player cannot choose to name a tag that does not exist on cards or tokens in Riftbound." }
+tags: [gear, abilities, tags]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:list] }
+    P2: { base: [test:chief] }
+script:
+  - P1: { play: { card: test:list, tag: Mech } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:list, target: "test:chief@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.base.cards.0.might: 1

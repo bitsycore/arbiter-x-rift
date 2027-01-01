@@ -1,0 +1,25 @@
+id: turn-rules-and-deeds/an-enemy-gear-is-no-enemy-unit
+title: '"Use only if you''ve chosen an enemy unit this turn": an enemy gear chosen is not one'
+rules: [count.chose-enemy-units]
+sources:
+  - { kind: card-text, ref: 'Use only if you''ve chosen an enemy unit this turn and only once each turn.' }
+tags: [abilities, conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:starved-wolf], hand: [test:shatter], runes: 2 }
+    P2: { base: [test:blade] }
+script:
+  - P1: { play: { card: test:shatter, target: "test:blade@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:starved-wolf } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 2

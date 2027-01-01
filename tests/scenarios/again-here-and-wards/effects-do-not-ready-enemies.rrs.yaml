@@ -1,0 +1,35 @@
+id: again-here-and-wards/effects-do-not-ready-enemies
+title: '"While I''m at a battlefield, spells and abilities can''t ready enemy units and gear.": the Awaken Phase still does'
+rules: [prohibition.ready]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:lockdown] } }
+  players:
+    P1: { hand: [] }
+    P2: { hand: [test:loan], base: [test:unit-3] }
+script:
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { play: { card: test:loan, target: "test:unit-3@P2" } }
+  - P2: pass
+  - P1: pass
+  - expect:
+      state:
+        battlefields.1.units.cards.0.exhausted: true
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 2

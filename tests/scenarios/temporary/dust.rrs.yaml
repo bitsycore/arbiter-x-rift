@@ -1,0 +1,30 @@
+id: temporary/dust
+title: '"Give a gear [Temporary].": the enemy gear dies at the start of its controller''s turn'
+rules: [keyword.temporary]
+sources:
+  - { kind: card-text, ref: "Give a gear [Temporary]. (Kill it at the start of its controller's Beginning Phase, before scoring.)" }
+tags: [spell, gear, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:dust], runes: 1 }
+    P2: { base: [test:seal] }
+script:
+  - P1: { play: { card: test:dust, target: "test:seal@P2" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.cards.0.card: test:seal
+  - P1: end_turn
+  # The Temporary trigger is on the chain.
+  - P2: pass
+  - P1: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P2.base.cards.0.card: test:rune-fury
+    players.P2.trash.count: 1

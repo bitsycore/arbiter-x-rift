@@ -1,0 +1,20 @@
+id: mutation/raises-to-another-units-might
+title: 'ogn-108-298: a 1 Might unit becomes 5 Might this turn, like the other friendly unit'
+rules: [effect.might-to]
+sources:
+  - { kind: card-text, ref: "Choose a friendly unit. This turn, increase its Might to the Might of another friendly unit." }
+tags: [spells, might]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:mutation], base: [test:unit-1, test:unit-5] }
+script:
+  - P1: { play: { card: test:mutation, targets: ["test:unit-1@P1", "test:unit-5@P1"] } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 5
+    players.P1.base.cards.1.might: 5

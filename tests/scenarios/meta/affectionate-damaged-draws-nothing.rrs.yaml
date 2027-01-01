@@ -1,0 +1,22 @@
+id: meta/affectionate-damaged-draws-nothing
+title: 'ven-024-166: dealt damage in the combat (removed as it ends), so it draws nothing'
+rules: [trigger.combat-end, damage.this-turn]
+sources:
+  - { kind: card-text, ref: "When a combat that I was in ends, if I haven't been dealt damage this turn, draw 1." }
+tags: [units, triggers, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [], base: [test:affectionate] }
+script:
+  - P1: { move: { units: [test:affectionate], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 1   # the draw phase only
+    battlefields.0.controller: P1

@@ -1,0 +1,31 @@
+id: pay-with-abilities/a-cost-raised-by-its-payment-is-given-up
+title: 'Killing a Gold while paying a cost the runes alone could pay raises a cost counted by gear: nothing pays it anymore, the play is given up'
+rules: [cost.pay-with-abilities, cost.pay]
+sources:
+  - { kind: card-text, ref: "I cost {2} less for each gear you control." }
+  - { kind: card-text, ref: "[Reaction][>] Kill this, Exhaust: [Add] [Rainbow]." }
+  - { kind: core-rules, version: 2026-10-09, ref: "430.2" }
+tags: [cost, gear, token]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    # Gold Baron: a Gold also adds {1} within 3 points of the Victory Score.
+    P1: { legend: test:gold-baron, points: 6, hand: [test:hoarder], base: ["token:gold:0"], runes: 2 }
+script:
+  # Hoarder costs {6}, {4} with the Gold: the four runes pay it, and the Gold could add {1}.
+  - P1: { play: { card: test:hoarder, to: base } }
+  - expect:
+      decision: { player: P1, kind: pay_power }
+  # The Gold is killed for {1}: the card costs {6} again, and five Energy are left.
+  - P1: { activate: { card: "token:gold:0" } }
+  - P1: cancel_play
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2   # Hoarder and the card drawn
+    players.P1.rune_pool.energy: 1
+    players.P1.rune_pool.any: 1
+    players.P1.base.count: 4

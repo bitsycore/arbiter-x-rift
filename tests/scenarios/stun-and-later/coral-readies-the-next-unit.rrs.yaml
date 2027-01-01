@@ -1,0 +1,29 @@
+id: stun-and-later/coral-readies-the-next-unit
+title: '"When I hold, the next time you play a unit this turn, ready it and [Buff] it."'
+rules: [effect.later, trigger.hold, buff]
+sources:
+  - { kind: card-text, ref: "When I hold, the next time you play a unit this turn, ready it and [Buff] it." }
+tags: [triggers, delayed, buffs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P1 }
+  battlefield_units: { 1: { P1: [test:coral] } }
+  players:
+    P1: { hand: [test:unit-1, test:unit-3], runes: 4 }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:unit-1 }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:unit-3 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.6.card: test:unit-1
+    players.P1.base.cards.6.exhausted: false
+    players.P1.base.cards.6.buffed: true
+    players.P1.base.cards.7.card: test:unit-3
+    players.P1.base.cards.7.exhausted: true

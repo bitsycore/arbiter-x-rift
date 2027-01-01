@@ -1,0 +1,21 @@
+id: meta/brawler-buffed-when-it-conquers
+title: 'ogn-164-298: already on the board without a buff, it conquers an open battlefield and is buffed'
+rules: [trigger.conquer, buff]
+sources:
+  - { kind: card-text, ref: "When I'm played and when I conquer, buff me." }
+tags: [units, triggers, buffs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:brawler] }
+script:
+  - P1: { move: { units: [test:brawler], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.cards.0.buffed: true
+    battlefields.0.units.cards.0.might: 3

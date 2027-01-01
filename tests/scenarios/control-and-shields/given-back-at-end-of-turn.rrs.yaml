@@ -1,0 +1,27 @@
+id: control-and-shields/given-back-at-end-of-turn
+title: '"Lose control of that unit and recall it at end of turn."'
+rules: [control.take-here, effect.end-of-turn]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:takeover], runes: 2 }
+script:
+  - P1: { play: { card: test:takeover, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 0
+    players.P2.base.cards.0.card: test:unit-3

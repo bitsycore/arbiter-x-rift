@@ -1,0 +1,27 @@
+id: repeats-and-control/take-control-and-recall
+title: '"Choose an enemy unit at a battlefield. Take control of it and recall it."'
+rules: [control.take]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:turncoat-call] }
+script:
+  - P1: { play: { card: test:turncoat-call, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.controller: P1

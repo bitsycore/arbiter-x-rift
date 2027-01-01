@@ -1,0 +1,23 @@
+id: paid-triggers/not-asked-when-it-cant-be-paid
+title: '"You may pay {1} to …": not asked when it can''t be paid'
+rules: [trigger.paid, trigger.optional]
+sources:
+  - { kind: card-text, ref: "When I conquer, you may pay {1} to return me to my owner's hand." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [trigger, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:courier], hand: [test:spellslinger] }
+script:
+  # A 2 Energy unit spends both channeled runes first.
+  - P1: { play: { card: test:spellslinger, to: base } }
+  - P1: { move: { units: [test:courier], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P1
+    players.P1.hand.count: 1          # the turn's draw only

@@ -1,0 +1,19 @@
+id: shadows/shadowblade-cheaper-per-name
+title: '"I cost {2} less for each card with my name in your trash.": {1} with two of them'
+rules: [cost.discount]
+sources:
+  - { kind: card-text, ref: "I cost {2} less for each card with my name in your trash." }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:shadowblade], runes: 0, trash: [test:shadowblade, test:shadowblade, test:assassin] }
+script:
+  - P1: { play: { card: test:shadowblade, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.2.card: test:shadowblade

@@ -1,0 +1,26 @@
+id: deflect-and-attach/ignore-deflect
+title: '"Ignore [Deflect] while paying this spell''s cost": choosing a unit with Deflect costs nothing more'
+rules: [keyword.deflect, cost.pay]
+sources:
+  - { kind: card-text, ref: "Ignore [Deflect] while paying this spell's cost." }
+  - { kind: core-rules, version: 2026-10-09, ref: "809.1.c" }
+tags: [keyword, cost, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:pierce] }
+    P2: { base: [test:warden] }
+script:
+  # Pierce costs 1 energy, and no [A] for Warden's Deflect: no rune is recycled.
+  - P1: { play: { card: test:pierce, target: "test:warden@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 10
+    players.P1.base.cards.@len: 2
+    players.P2.base.cards.0.damage: 1

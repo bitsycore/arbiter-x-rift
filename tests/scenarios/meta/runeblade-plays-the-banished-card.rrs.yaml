@@ -1,0 +1,24 @@
+id: meta/runeblade-plays-the-banished-card
+title: '"When you play this …, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card.": the banished unit is played, its cost paid'
+rules: [play.permit, effect.dig-banish]
+sources:
+  - { kind: card-text, ref: "When you play this or when this leaves the board, banish the top card of your Main Deck. Until your next Ending Phase, you may play that card. (You still pay its costs.)" }
+tags: [gear, deck, banishment]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:runeblade], runes: 4, deck_top: [test:unit-3, test:bubble, test:unit-3] }
+script:
+  - P1: { play: test:runeblade }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.banishment.cards.0.card: test:bubble
+  - P1: { play: test:bubble }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 0

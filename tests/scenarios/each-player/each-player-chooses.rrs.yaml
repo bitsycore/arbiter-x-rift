@@ -1,0 +1,32 @@
+id: each-player/each-player-chooses
+title: '"Each player kills one of their units.": the turn player chooses first, then each other player, as it resolves'
+rules: [effect.each-player]
+sources:
+  - { kind: card-text, ref: "Each player kills one of their units." }
+  - { kind: core-rules, version: 2026-10-09, ref: "303.2.a" }
+tags: [effects, choices]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:culling], base: [test:unit-1, test:unit-3] }
+    P2: { base: [test:unit-1, test:unit-3] }
+script:
+  # Nothing is chosen as it is played.
+  - P1: { play: { card: test:culling } }
+  - P1: pass
+  - P2: pass
+  # Only P1's own units are offered (an enemy unit is refused).
+  - expect: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-1@P2" }
+  - expect_error: { kind: illegal }
+  - P1: { target: "test:unit-1@P1" }
+  - expect: { decision: { player: P2, kind: choose_target } }
+  - P2: { target: "test:unit-3@P2" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 2          # Culling and Scout
+    players.P2.trash.count: 1          # Soldier

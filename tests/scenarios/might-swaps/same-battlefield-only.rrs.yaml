@@ -1,0 +1,24 @@
+id: might-swaps/same-battlefield-only
+title: '"… two units at the same battlefield": units at different battlefields, or in a base, can''t be chosen together'
+rules: [effect.swap-might]
+sources:
+  - { kind: card-text, ref: "Swap the Mights of two units at the same battlefield this turn." }
+tags: [might]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units: { 0: { P1: [test:unit-1] }, 1: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:switch], base: [test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:switch, target: "test:unit-1@P1", target2: "test:unit-5@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:switch, target: "test:unit-1@P1", target2: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:switch, target: "test:unit-1@P1" } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    players.P1.trash.count: 0

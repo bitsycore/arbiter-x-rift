@@ -1,0 +1,23 @@
+id: unit-dies/mourner-grows
+title: '"When another friendly unit dies, give me +2 Might this turn.": a friendly unit killed by a spell'
+rules: [trigger.unit-dies, effect.kill]
+sources:
+  - { kind: card-text, ref: "When another friendly unit dies, give me +2 Might this turn." }
+tags: [trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:inferno], base: [test:mourner, test:unit-1], runes: 1 }
+script:
+  - P1: { play: { card: test:inferno, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.card: test:mourner
+    players.P1.base.cards.0.might: 4
+    players.P1.trash.count: 2

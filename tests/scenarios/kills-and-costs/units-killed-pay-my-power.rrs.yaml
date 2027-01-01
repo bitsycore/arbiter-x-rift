@@ -1,0 +1,20 @@
+id: kills-and-costs/units-killed-pay-my-power
+title: '"As you play me, you may kill any number of friendly units as an additional cost. Reduce my cost by [Fury] for each killed this way."'
+rules: [cost.any-number]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:ledros], base: [test:unit-1, test:unit-3, test:unit-5] }
+script:
+  - P1: { play: { card: test:ledros, to: base, costs: ["test:unit-1@P1", "test:unit-3@P1"] } }
+expect:
+  state:
+    players.P1.trash.count: 2
+    players.P1.rune_deck.count: 11

@@ -1,0 +1,28 @@
+id: seen-on-the-table/a-hidden-swap-reaches-another-location
+title: '"Another unit you control at a different location": hidden, the first unit is at its battlefield and the second elsewhere'
+rules: [hidden.plays-there, move.swap]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.d" }
+tags: [hidden-info, moves]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:hidden-mirrors, test:spirit], runes: 4 }
+script:
+  - P1: { hide: { card: test:hidden-mirrors, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:spirit, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:hidden-mirrors, target: "test:unit-3@P1", target2: "test:spirit@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.cards.0.card: test:spirit

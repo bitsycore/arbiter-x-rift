@@ -1,0 +1,22 @@
+id: chosen-groups/fox-flame-kills-within-total-might
+title: 'ogn-256-298 kills units at one battlefield while their total Might is 4 or less: a third unit that would pass 4 is not offered'
+rules: [target.total-might, target.any-number]
+sources:
+  - { kind: card-text, ref: "Kill any number of units at a battlefield with total Might 4 or less." }
+tags: [spell, targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-3, test:ganker-2] } }
+  players:
+    P1: { hand: [test:fox-flame], runes: 3 }
+script:
+  - P1: { play: { card: test:fox-flame, targets: ["test:unit-1@P2", "test:unit-3@P2"] } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.might: 2

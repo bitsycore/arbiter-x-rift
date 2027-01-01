@@ -1,0 +1,23 @@
+id: ability-only-at-battlefield/used-at-a-battlefield
+title: '"Use this ability only while I''m at a battlefield.": used while the unit is at a battlefield'
+rules: [ability.activated]
+sources:
+  - { kind: card-text, ref: "Exhaust: Deal 3 to a unit. Use this ability only while I'm at a battlefield." }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:lookout] } }
+  players:
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { activate: { card: test:lookout, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 1

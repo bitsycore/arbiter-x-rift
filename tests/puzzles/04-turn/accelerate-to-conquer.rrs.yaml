@@ -1,0 +1,17 @@
+id: puzzles/04-turn/accelerate-to-conquer
+title: '[Accelerate]: pay for it, the unit enters ready and takes the empty battlefield'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:bruiser], runes: 5 }
+script:
+  - bot: P1
+expect:
+  state:
+    battlefields.0.controller: P1

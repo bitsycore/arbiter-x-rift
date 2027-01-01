@@ -1,0 +1,46 @@
+id: repeat-modes-and-fourth-spell/silvan-fourth-spell-pays-off
+title: 'unl-181-219: as the fourth spell is banished with Silvan, the four go to the trash, then 4 runes are channeled and 1 card drawn'
+rules: [effect.banish-with-me, count.spent]
+sources:
+  - { kind: card-text, ref: "When you play a spell, if you spent {4} or more, you may banish it. Then, if there are four spells banished with me, put each in its trash, channel 4 runes, and draw 1." }
+  - { kind: community, ref: "https://app.riftjudge.com/questions/10730; https://hextechanalytics.com/legends/silvan (no official ruling)" }
+tags: [triggers, legend, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-virtuoso, hand: [test:study, test:study, test:study, test:study], runes: 12, rune_deck: 22 }
+script:
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.banishment.count: 3
+        players.P1.trash.count: 0
+  # The spells stay banished with Silvan across turns.
+  - expect: { state: { players.P1.rune_deck.count: 8 } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 0
+    players.P1.trash.count: 4
+    players.P1.rune_deck.count: 2      # 2 channeled in each Channel Phase, then 4 by Silvan

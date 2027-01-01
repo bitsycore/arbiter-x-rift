@@ -1,0 +1,35 @@
+id: triggers/showdown-start-trigger
+title: Start-of-showdown abilities of both sides trigger as the combat opens, before attack and defend triggers
+rules: [trigger.showdown-start, trigger.order, combat.triggers]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "466.2.b" }
+tags: [trigger, combat, showdown]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:tactician] } }
+  players:
+    P1: { base: [test:tactician] }
+script:
+  - P1: { move: { units: [test:tactician], to: "battlefield:0" } }
+  - expect:
+      # Turn player's trigger first, so the defender's is on top and resolves first.
+      decision: { player: P2, kind: priority }
+      state:
+        chain.@len: 2
+        chain.0.controller: P1
+        chain.1.controller: P2
+  - P2: pass
+  - P1: pass
+  - expect:
+      state:
+        players.P2.hand.count: 5  # 4 drawn at setup + 1
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: focus }
+      state:
+        players.P1.hand.count: 6  # 4 at setup + the turn draw + 1

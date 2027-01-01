@@ -1,0 +1,26 @@
+id: origins-starters/defend-here-gives-shield
+title: '"When you defend here, choose a unit. It gains [Shield 2] this combat.": the defender chooses its unit, which survives a 3-Might attacker with 5 Might'
+rules: [trigger.defend-here, keyword.shield]
+sources:
+  - { kind: card-text, ref: "When you defend here, choose a unit. It gains [Shield 2] this combat. (+2 Might while it's a defender.)" }
+tags: [triggers, battlefields, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { battlefield: test:battlefield-19 }
+    P2: { base: [test:unit-3] }
+script:
+  - P2: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-3@P1" }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.cards.0.damage: 0
+    players.P2.trash.count: 1

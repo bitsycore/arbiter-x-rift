@@ -1,0 +1,25 @@
+id: damaged-units/headsman-kills-the-damaged
+title: '"When I attack, kill all damaged enemy units here.": only the damaged defender dies; the other one fights'
+rules: [effect.group, effect.kill]
+sources:
+  - { kind: card-text, ref: "When I attack, kill all damaged enemy units here." }
+tags: [trigger, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5, test:unit-3] } }
+  players:
+    P1: { hand: [test:inferno], base: [test:headsman], runes: 1 }
+script:
+  - P1: { play: { card: test:inferno, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:headsman], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 1   # the damaged Brute only
+    battlefields.0.units.cards.0.card: test:unit-3

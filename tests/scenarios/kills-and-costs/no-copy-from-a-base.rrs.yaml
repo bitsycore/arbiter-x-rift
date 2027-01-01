@@ -1,0 +1,21 @@
+id: kills-and-costs/no-copy-from-a-base
+title: '"… while I''m at a battlefield …": in its base'
+rules: [token.double]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:enlist], base: [test:time-mage], runes: 2 }
+script:
+  - P1: { play: { card: test:enlist } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.trash.count: 1

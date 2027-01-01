@@ -1,0 +1,28 @@
+id: expiry-and-places/still-attacking-as-the-combat-ends
+title: '"When I win a combat, if I''m attacking, draw 1.": the designation lasts until the combat ends'
+rules: [combat.designations]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:laureate] }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { move: { units: [test:unit-1], to: "battlefield:0" } }
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:laureate], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 3
+    battlefields.0.units.count: 1

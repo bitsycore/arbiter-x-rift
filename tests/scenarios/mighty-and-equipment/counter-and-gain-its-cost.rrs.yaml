@@ -1,0 +1,27 @@
+id: mighty-and-equipment/counter-and-gain-its-cost
+title: '"Choose a friendly unit and a spell. Counter that spell and give that unit +Might equal to that spell''s Energy cost this turn.": a {1} spell countered gives +1, and its own buff never happens'
+rules: [effect.counter, effect.might-of]
+sources:
+  - { kind: card-text, ref: "Choose a friendly unit and a spell. Counter that spell and give that unit +Might equal to that spell's Energy cost this turn." }
+tags: [counter, reaction]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:parry], base: [test:unit-3], runes: 2 }
+    P2: { hand: [test:united], base: [test:unit-1] }
+script:
+  - P2: { play: { card: test:united, target: "test:unit-1@P2" } }
+  - P2: pass
+  - P1: { play: { card: test:parry, targets: ["test:united@P2", "test:unit-3@P1"] } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 4
+    players.P2.trash.count: 1
+    players.P2.base.cards.0.might: 1

@@ -1,0 +1,24 @@
+id: auras/tokens-enter-ready-aura
+title: '"Your tokens enter ready": tokens you play enter ready, other units still enter exhausted'
+rules: [aura, token]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "363, 184.1" }
+tags: [aura, token]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:drillmaster], hand: [test:recruiter], runes: 2 }
+script:
+  - P1: { play: { card: test:recruiter, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.5.card: test:recruiter
+    players.P1.base.cards.5.exhausted: true
+    players.P1.base.cards.6.card: token:recruit:1
+    players.P1.base.cards.6.exhausted: false

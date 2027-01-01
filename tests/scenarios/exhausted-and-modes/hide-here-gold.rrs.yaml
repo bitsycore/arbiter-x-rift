@@ -1,0 +1,25 @@
+id: exhausted-and-modes/hide-here-gold
+title: '"When you hide a card here, play a Gold gear token exhausted.": the battlefield''s ability belongs to the player who hid'
+rules: [trigger.hide-here, keyword.hidden, token]
+sources:
+  - { kind: card-text, ref: "When you hide a card here, play a Gold gear token exhausted." }
+tags: [trigger, battlefield, tokens, hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { battlefield: test:battlefield-14, hand: [test:prowler], runes: 1 }
+script:
+  - P1: { hide: { card: test:prowler, battlefield: 0 } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.card: test:battlefield-14
+    battlefields.0.facedown.count: 1
+    players.P1.base.count: 3            # two runes and the token
+    players.P1.base.cards.2.card: token:gold:0
+    players.P1.base.cards.2.exhausted: true

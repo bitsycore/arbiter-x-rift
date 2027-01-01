@@ -1,0 +1,29 @@
+id: counters/a-countered-flow-spell-is-banished
+title: 'A spell played for its Flow cost is banished when it leaves the chain, countered too'
+rules: [keyword.flow, effect.counter]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "829.1.b.1" }
+tags: [keywords, regression]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:echo], runes: 3 }
+    P2: { hand: [test:negate], runes: 3 }
+script:
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+  # From the trash, for its Flow cost.
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: { play: { card: test:negate, target: "test:echo@P1" } }
+  - P2: pass
+  - P1: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 0
+    players.P1.banishment.count: 1

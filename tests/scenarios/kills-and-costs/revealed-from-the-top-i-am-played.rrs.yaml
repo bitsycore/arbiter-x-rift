@@ -1,0 +1,30 @@
+id: kills-and-costs/revealed-from-the-top-i-am-played
+title: '"As you look at or reveal me from the top of your deck, you may banish me.": a reveal counts as a look does'
+rules: [trigger.seen]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+  - { kind: errata, ref: "As you look at or reveal me from the top of your deck, you may banish me. If you do, you may play me for [Rainbow]." }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:census], deck_top: [test:unit-1, test:night-terror, test:zap, test:unit-5], runes: 2 }
+script:
+  - P1: { play: { card: test:census } }
+  - P1: pass
+  - P2: pass
+  - P1: use
+  - P1: { mode: 0 }
+  - P1: pass
+  - P2: pass
+  - P1: { pay: [fury] }
+expect:
+  state:
+    # Three runes are left, and the unit.
+    players.P1.base.count: 4
+    players.P1.banishment.count: 0
+    players.P1.hand.count: 2

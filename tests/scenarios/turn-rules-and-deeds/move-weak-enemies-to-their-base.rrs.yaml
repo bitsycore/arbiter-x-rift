@@ -1,0 +1,26 @@
+id: turn-rules-and-deeds/move-weak-enemies-to-their-base
+title: '"When I attack, you may move any number of enemy units here each with 2 Might or less to their base."'
+rules: [effect.up-to, target.filter, effect.move]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:poro, test:unit-5] } }
+  players:
+    P1: { base: [test:dragon-roar] }
+script:
+  - P1: { move: { units: [test:dragon-roar], to: "battlefield:0" } }
+  - P1: use
+  - P1: { target: "test:unit-1@P2" }
+  - P1: { target: "test:poro@P2" }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.count: 2
+        battlefields.0.units.count: 2

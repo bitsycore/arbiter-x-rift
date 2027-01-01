@@ -1,0 +1,28 @@
+id: units-from-the-trash/matron-plays-a-cheap-unit-from-trash
+title: 'ogn-226-298: "you may play a unit costing no more than {3} and no more than [Rainbow] from your trash, ignoring its cost"'
+rules: [play.by-effect]
+sources:
+  - { kind: card-text, ref: "When you play me, you may play a unit costing no more than {3} and no more than [Rainbow] from your trash, ignoring its cost." }
+tags: [units, trash, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:matron], runes: 2, trash: [test:unit-5, test:unit-3] }
+script:
+  # Brute costs {5}: only Soldier can be played.
+  - P1: { play: { card: test:matron, to: base } }
+  - expect: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-5@P1" }
+  - expect_error: { kind: illegal }
+  - P1: { target: "test:unit-3@P1" }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 1
+    players.P1.trash.cards.0.card: test:unit-5
+    players.P1.base.cards.5.card: test:unit-3

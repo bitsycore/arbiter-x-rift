@@ -1,0 +1,24 @@
+id: keyword-values/assault-equal-to-shield
+title: 'rad-147-167: "I have [Assault] equal to my [Shield]" adds its Shield while it attacks'
+rules: [keyword.assault, keyword.shield, ability.activated]
+sources:
+  - { kind: card-text, ref: "{1}, Exhaust: Give a friendly unit \"I have [Assault] equal to my [Shield]\" this turn." }
+tags: [keywords, combat, legends]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { legend: test:dorrin-legend, base: [test:shield-2], runes: 1 }
+script:
+  - P1: { activate: { card: test:dorrin-legend, target: "test:shield-2@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:shield-2], to: "battlefield:0" } }
+  # Attacking: 2 printed + 2 as Assault (its Shield counts only when defending).
+  - expect:
+      state:
+        battlefields.0.units.cards.1.might: 4

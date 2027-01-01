@@ -1,0 +1,21 @@
+id: pets-and-brush/nurturer-no-buff-without-a-pet
+title: 'unl-051-219: the dig draws a unit with none of the four tags, so no unit is buffed'
+rules: [condition.dug, effect.dig]
+sources:
+  - { kind: card-text, ref: "Then if you revealed a Bird, Cat, Dog, or Poro, do this: [Buff] a friendly unit." }
+tags: [dig, trigger, tags]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:nurturer], runes: 0, deck_top: [test:insight, test:pet-dog, test:unit-1] }
+script:
+  - P1: { play: { card: test:nurturer } }
+  - until: { decision: { player: P1, kind: dig } }
+  - P1: { take: test:unit-1 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.2.might: 4

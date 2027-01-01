@@ -1,0 +1,33 @@
+id: pets-and-brush/lockup-plays-the-banished-unit-on-a-hold
+title: 'rad-136-167 banishes a unit here as it is played; on the next hold it is killed and the banished unit is played again, ignoring its cost'
+rules: [effect.banish-kept, keyword.deploy, trigger.hold, play.by-effect]
+sources:
+  - { kind: card-text, ref: "When you play this, banish a unit here. When you hold here, kill this to play the banished card, ignoring its cost." }
+tags: [gear, banishment, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1, test:unit-5] } }
+  players:
+    P1: { hand: [test:lockup], runes: 0 }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:lockup, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-5@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        battlefields.0.units.count: 2       # Scout and the Lock-Up
+        players.P1.banishment.count: 1
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 0
+    players.P1.trash.count: 1              # the Lock-Up

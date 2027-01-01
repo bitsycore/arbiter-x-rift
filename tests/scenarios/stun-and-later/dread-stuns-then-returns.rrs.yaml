@@ -1,0 +1,27 @@
+id: stun-and-later/dread-stuns-then-returns
+title: '"[Stun] an attacking enemy unit. If its already stunned, return it to its owners hand instead.", repeated, for 2 Energy with Cheerless defending'
+rules: [stun, keyword.repeat, cost.discount]
+sources:
+  - { kind: card-text, ref: "[Stun] an attacking enemy unit. If it's already stunned, return it to its owner's hand instead." }
+tags: [spells, stun, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:cheerless] } }
+  players:
+    P1: { hand: [test:dread], runes: 2 }
+    P2: { base: [test:unit-3] }
+script:
+  - P2: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: focus } }
+  # {1} plus Repeat {2}: {3}, {1} less while Cheerless is in combat.
+  - P1: { play: { card: test:dread, target: "test:unit-3@P2", repeat: true, repeat_target: "test:unit-3@P2" } }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.count: 1

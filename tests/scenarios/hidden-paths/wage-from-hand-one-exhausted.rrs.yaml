@@ -1,0 +1,21 @@
+id: hidden-paths/wage-from-hand-one-exhausted
+title: 'Play a Gold gear token exhausted. If it''s your turn and you played this from face down, play three ready Gold gear tokens instead.: from hand, one exhausted Gold'
+rules: [hidden.played, token]
+sources:
+  - { kind: card-text, ref: 'Play a Gold gear token exhausted. If it''s your turn and you played this from face down, play three ready Gold gear tokens instead.' }
+tags: [hidden, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:wage] }
+script:
+  - P1: { play: { card: test:wage } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 3
+    players.P1.base.cards.2.exhausted: true

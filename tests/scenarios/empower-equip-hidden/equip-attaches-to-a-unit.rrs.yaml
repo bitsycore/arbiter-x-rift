@@ -1,0 +1,31 @@
+id: empower-equip-hidden/equip-attaches-to-a-unit
+title: Equip attaches the gear to a unit you control (not an enemy), and the unit gains its Might bonus
+rules: [keyword.equip, attachment, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "818.1.c.2, 718.4" }
+tags: [keyword, ability, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:blade, test:unit-3] }
+    P2: { base: [test:unit-1] }
+script:
+  # An enemy unit is not a legal Equip target.
+  - P1: { activate: { card: test:blade, target: "test:unit-1@P2" } }
+  - expect_error: { kind: illegal }
+  # Blade: Equip {1}; the unit gets +2 Might.
+  - P1: { activate: { card: test:blade, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.1.card: test:unit-3
+        players.P1.base.cards.1.might: 5
+        players.P1.base.cards.0.attached_to: 117
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.card: test:blade

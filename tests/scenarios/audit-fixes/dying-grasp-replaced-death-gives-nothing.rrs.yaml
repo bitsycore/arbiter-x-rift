@@ -1,0 +1,26 @@
+id: audit-fixes/dying-grasp-replaced-death-gives-nothing
+title: 'sfd-163-221 (errata): "Kill a friendly unit. If you do, …": its death replaced, no Might is given; the card is still drawn'
+rules: [effect.if-you-do, replacement.die]
+sources:
+  - { kind: card-text, ref: "Kill a friendly unit. If you do, give +Might equal to its Might to another friendly unit this turn. Draw 1." }
+tags: [targets, might, errata, replacement]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:ward], hand: [test:grip], runes: 1 }
+  battlefield_controllers: { 0: P1 }
+  battlefield_units:
+    0: { P1: [test:unit-5, test:unit-1] }
+script:
+  - P1: { play: { card: test:grip, targets: ["test:unit-5@P1", "test:unit-1@P1"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.@len: 1
+    battlefields.0.units.cards.0.might: 1
+    players.P1.hand.count: 2

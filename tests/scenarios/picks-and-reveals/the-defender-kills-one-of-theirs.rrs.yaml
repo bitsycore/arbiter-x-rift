@@ -1,0 +1,26 @@
+id: picks-and-reveals/the-defender-kills-one-of-theirs
+title: '"When I attack, the defender must kill one of their units here."'
+rules: [effect.each-player]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-3] } }
+  players:
+    P1: { hand: [], base: [test:demon-lord] }
+script:
+  - P1: { move: { units: [test:demon-lord], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P2, kind: choose_target }
+  - P2: { target: "test:unit-3@P2" }
+expect:
+  state:
+    players.P2.trash.count: 1

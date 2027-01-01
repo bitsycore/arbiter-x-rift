@@ -1,0 +1,30 @@
+id: auras/level-aura-turns-on-with-xp
+title: '"[Level 2] I have +2 Might and [Ganking]" is active only while its controller has 2+ XP'
+rules: [aura, keyword.level, keyword.hunt]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "364.3, 824" }
+tags: [aura, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:tracker, test:tracker] } }
+  players:
+    P1: { base: [test:prodigy] }
+script:
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 1
+  - P2: end_turn
+  # P1 holds: both Trackers hunt (1 XP each).
+  - P1: pass
+  - P2: pass
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.xp: 2
+    players.P1.base.cards.0.might: 3

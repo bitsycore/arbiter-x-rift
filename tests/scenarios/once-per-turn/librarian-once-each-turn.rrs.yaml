@@ -1,0 +1,32 @@
+id: once-per-turn/librarian-once-each-turn
+title: '"Once each turn, when you play a spell, draw 1.": the second spell of the turn draws nothing; the next turn it triggers again'
+rules: [trigger.once, trigger.you-play]
+sources:
+  - { kind: card-text, ref: "Once each turn, when you play a spell, draw 1." }
+tags: [trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:insight, test:insight, test:insight], base: [test:librarian], runes: 2 }
+script:
+  - P1: { play: test:insight }
+  - until: { decision: { player: P1, kind: main_action } }
+  # 3 - 1 played + 1 turn draw + 1 trigger + 1 Insight
+  - expect:
+      state:
+        players.P1.hand.count: 5
+  - P1: { play: test:insight }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.hand.count: 5
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: test:insight }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 7

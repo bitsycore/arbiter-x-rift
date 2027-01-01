@@ -1,0 +1,24 @@
+id: cost-reductions/less-if-opponent-near-victory
+title: '"If an opponent''s score is within 3 points of the Victory Score, this costs {2} less."'
+rules: [cost.discount, aura.condition]
+sources:
+  - { kind: card-text, ref: "If an opponent's score is within 3 points of the Victory Score, this costs {2} less." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355" }
+tags: [cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:final-stand], runes: 0 }
+    P2: { points: 6 }
+script:
+  - P1: { play: { card: test:final-stand } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 3   # the turn's draw and ogn-069-298's 2
+    players.P1.rune_deck.count: 10

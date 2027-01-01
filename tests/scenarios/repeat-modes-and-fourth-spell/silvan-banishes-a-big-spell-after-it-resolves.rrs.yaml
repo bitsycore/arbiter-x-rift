@@ -1,0 +1,29 @@
+id: repeat-modes-and-fourth-spell/silvan-banishes-a-big-spell-after-it-resolves
+title: 'unl-181-219: a spell that cost {4} still resolves, then is banished with Silvan instead of the trash; a {1} spell does not trigger'
+rules: [effect.banish-with-me, count.spent]
+sources:
+  - { kind: card-text, ref: "When you play a spell, if you spent {4} or more, you may banish it. Then, if there are four spells banished with me, put each in its trash, channel 4 runes, and draw 1." }
+  - { kind: community, ref: "https://app.riftjudge.com/questions/10730; https://hextechanalytics.com/legends/silvan (no official ruling)" }
+tags: [triggers, legend, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-virtuoso, hand: [test:study, test:glance], runes: 5 }
+script:
+  - P1: { play: test:study }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.banishment.count: 1
+        players.P1.trash.count: 0
+  - P1: { play: test:glance }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.banishment.count: 1
+    players.P1.trash.count: 1

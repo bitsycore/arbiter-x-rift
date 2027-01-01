@@ -1,0 +1,28 @@
+id: meta/researchers-empowered-spells-cost-less
+title: 'ven-055-166: once Empowered ({3}), "Your spells cost {1}[Rainbow] less, to a minimum of {1}.": two 2-cost spells on the 2 Energy left'
+rules: [cost.discount, keyword.empower]
+sources:
+  - { kind: card-text, ref: "[Empower] {3} (Empower me. Use only if not Empowered.) [Empowered][>] Your spells cost {1}[Rainbow] less, to a minimum of {1}." }
+tags: [units, costs, empower]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:researchers], hand: [test:echo, test:echo], runes: 3 }
+script:
+  # 5 runes: 3 for Empower, then each Echo costs {1} instead of {2}.
+  - P1: { activate: { card: test:researchers, ability: 0 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.empowered: true
+    players.P1.hand.count: 3          # two Echoes and the turn's draw, both played, 2 drawn

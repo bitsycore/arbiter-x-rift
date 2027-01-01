@@ -1,0 +1,25 @@
+id: audit-fixes/second-card-sees-itself
+title: '"When you play your second card in a turn": a unit played as the second card triggers itself (ogn-027-298)'
+rules: [trigger.you-play]
+sources:
+  - { kind: faq, ref: "ogn-027-298: played as your second card in a turn, he readies and gains 2 Might; played as the third, he does not." }
+tags: [triggers, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unit-1, test:cadence], runes: 3 }
+script:
+  - P1: { play: { card: test:unit-1, to: base } }
+  - expect:
+      state:
+        players.P1.hand.count: 2          # Cadence and the turn's draw
+  - P1: { play: { card: test:cadence, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2              # Cadence played; its own trigger drew 1

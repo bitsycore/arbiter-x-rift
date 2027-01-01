@@ -1,0 +1,37 @@
+id: triggers/hunt-gives-xp-level-unlocks
+title: Hunt gains XP when its unit holds; a Level 2 ability works once its controller has 2 XP
+rules: [keyword.hunt, keyword.level, trigger.hold]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "823, 824, 729" }
+tags: [trigger, keyword, xp]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:tracker, test:tracker] } }
+  players:
+    P1: { hand: [test:veteran], runes: 3 }
+script:
+  # Scoring step: P1 holds BF1, both Trackers hunt.
+  - P1: pass
+  - P2: pass
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        players.P1.xp: 2
+        players.P1.points: 1
+        players.P1.hand.count: 2  # Veteran + the turn draw
+  - P1: { play: test:veteran }
+  - expect:
+      # Level 2 is reached: "when played, draw a card" triggers.
+      decision: { player: P1, kind: priority }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2  # 1 left + 1 drawn

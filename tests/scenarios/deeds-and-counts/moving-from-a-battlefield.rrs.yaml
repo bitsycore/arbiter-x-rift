@@ -1,0 +1,28 @@
+id: deeds-and-counts/moving-from-a-battlefield
+title: "When I move from a battlefield, give me +2 Might this turn."
+rules: [condition.left-battlefield, trigger.move, trigger.condition]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:harpoon] }
+script:
+  # From the base: nothing.
+  - P1: { move: { units: [test:harpoon], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        battlefields.0.units.cards.0.might: 2
+  - P1: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  # [Ganking]: from a battlefield to another.
+  - P1: { move: { units: [test:harpoon], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.cards.0.might: 4

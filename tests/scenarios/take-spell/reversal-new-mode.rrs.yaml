@@ -1,0 +1,28 @@
+id: take-spell/reversal-new-mode
+title: '"Gain control of a spell. You may make new choices for it.": the mode of a "Choose one —" spell is chosen again by its new controller'
+rules: [control.spell]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "752.1" }
+tags: [spells, control]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:grave-sweep], runes: 1 }
+    P2: { hand: [test:reversal], runes: 2 }
+script:
+  - P1: { play: { card: test:grave-sweep, mode: 1 } }
+  - P1: pass
+  - P2: { play: { card: test:reversal, target: "test:grave-sweep@P1" } }
+  - P2: pass
+  - P1: pass
+  - expect: { decision: { player: P2, kind: choose_mode } }
+  - P2: { mode: 1 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.hand.count: 1
+    players.P1.hand.count: 1          # the card of its Draw Phase

@@ -1,0 +1,25 @@
+id: hidden-paths/rakel-predicts-once-per-turn
+title: 'For each player, the first time they play a unit or gear here each turn, they [Predict].: once for the player this turn'
+rules: [trigger.played-here, trigger.once, keyword.predict]
+sources:
+  - { kind: card-text, ref: 'For each player, the first time they play a unit or gear here each turn, they [Predict].' }
+tags: [battlefields, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { battlefield: test:battlefield-31, hand: [test:unit-1, test:unit-1] }
+script:
+  - P1: { play: { card: test:unit-1, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - P1: recycle
+  - P1: { play: { card: test:unit-1, to: "battlefield:0" } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 3

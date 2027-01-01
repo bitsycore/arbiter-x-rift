@@ -1,0 +1,22 @@
+id: counts-and-places/played-to-base-does-not-draw
+title: '"When you play me to a battlefield, draw 1": played to its base: nothing'
+rules: [trigger.condition, trigger.target]
+sources:
+  - { kind: card-text, ref: "When you play me to a battlefield, deal 2 to an enemy unit here." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383.2.a.1" }
+tags: [trigger, conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:lander], runes: 0 }
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+script:
+  - P1: { play: { card: test:lander, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 1

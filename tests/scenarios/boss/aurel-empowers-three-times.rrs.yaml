@@ -1,0 +1,33 @@
+id: boss/aurel-empowers-three-times
+title: '"I can be [Empowered] up to three times. I have +2 Might for each time I''m [Empowered]."'
+rules: [keyword.empower-thrice, keyword.empower]
+sources:
+  - { kind: card-text, ref: "I can be [Empowered] up to three times. I have +2 Might for each time I'm [Empowered]. While I'm [Empowered] three times, I have [Deflect 3] and [Ganking]." }
+tags: [keyword, auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:aurel], runes: 2 }
+script:
+  - P1: { activate: { card: test:aurel } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 5
+  - P1: { activate: { card: test:aurel } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:aurel } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:aurel } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.empowered: true
+    players.P1.base.cards.0.might: 9

@@ -1,0 +1,21 @@
+id: pairs/dragon-sets-base-might
+title: '"Choose a unit. Its base Might becomes 5 this turn."'
+rules: [effect.base-might]
+sources:
+  - { kind: card-text, ref: "Choose a unit. Its base Might becomes 5 this turn." }
+tags: [spells, might]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:dragon], base: [test:unit-1], runes: 1 }
+script:
+  - P1: { play: { card: test:dragon, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 5

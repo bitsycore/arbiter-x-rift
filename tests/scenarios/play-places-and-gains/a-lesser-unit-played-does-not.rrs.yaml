@@ -1,0 +1,21 @@
+id: play-places-and-gains/a-lesser-unit-played-does-not
+title: '"… with Might greater than each other unit on the board": a unit with as much Might as another draws nothing'
+rules: [condition.mightiest]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:unit-3], base: [test:titan-shrine, test:unit-3], runes: 3 }
+script:
+  - P1: { play: { card: test:unit-3, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.exhausted: false
+    players.P1.hand.count: 1

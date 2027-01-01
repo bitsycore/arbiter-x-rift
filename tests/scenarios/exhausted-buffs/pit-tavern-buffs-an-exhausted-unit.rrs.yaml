@@ -1,0 +1,26 @@
+id: exhausted-buffs/pit-tavern-buffs-an-exhausted-unit
+title: 'ogn-124-298: "Exhaust: Buff an exhausted friendly unit.": only exhausted units are offered'
+rules: [buff, target.filter]
+sources:
+  - { kind: card-text, ref: "Exhaust: Buff an exhausted friendly unit. (If it doesn't have a buff, it gets a +1 Might buff.)" }
+tags: [gear, buffs, abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:pit-tavern, test:unit-3], hand: [test:unit-1], runes: 1 }
+script:
+  # Scout enters exhausted; Soldier is ready.
+  - P1: { play: { card: test:unit-1, to: base } }
+  - P1: { activate: { card: test:pit-tavern, ability: 0, target: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { activate: { card: test:pit-tavern, ability: 0, target: "test:unit-1@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.1.might: 3
+    players.P1.base.cards.5.card: test:unit-1
+    players.P1.base.cards.5.buffed: true

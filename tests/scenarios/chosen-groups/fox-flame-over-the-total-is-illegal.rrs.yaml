@@ -1,0 +1,18 @@
+id: chosen-groups/fox-flame-over-the-total-is-illegal
+title: 'ogn-256-298 cannot choose units whose total Might is more than 4'
+rules: [target.total-might]
+sources:
+  - { kind: card-text, ref: "Kill any number of units at a battlefield with total Might 4 or less." }
+tags: [spell, targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3, test:ganker-2] } }
+  players:
+    P1: { hand: [test:fox-flame], runes: 3 }
+script:
+  - P1: { play: { card: test:fox-flame, targets: ["test:unit-3@P2", "test:ganker-2@P2"] } }
+  - expect_error: { kind: illegal }

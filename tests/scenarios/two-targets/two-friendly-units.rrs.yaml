@@ -1,0 +1,25 @@
+id: two-targets/two-friendly-units
+title: '"Give two friendly units each +2 Might this turn" needs two different friendly units'
+rules: [target.two]
+sources:
+  - { kind: card-text, ref: "Give two friendly units each +1 Might this turn." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.9" }
+tags: [targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:pair-up], base: [test:unit-3, test:unit-1], runes: 1 }
+script:
+  - P1: { play: { card: test:pair-up, target: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:pair-up, target: "test:unit-3@P1", target2: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 5
+    players.P1.base.cards.1.might: 3

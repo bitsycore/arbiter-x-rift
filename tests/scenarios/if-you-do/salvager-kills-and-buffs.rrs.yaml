@@ -1,0 +1,24 @@
+id: if-you-do/salvager-kills-and-buffs
+title: '"You may kill a gear. If you do, buff me.": the gear dies, then the unit gets its buff'
+rules: [effect.if-you-do, trigger.optional, buff]
+sources:
+  - { kind: card-text, ref: "When you play me, you may kill a gear. If you do, buff me." }
+tags: [trigger, optional]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:salvager], runes: 1 }
+    P2: { base: [test:seal] }
+script:
+  - P1: { play: test:salvager }
+  - P1: use
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1
+    players.P1.base.cards.3.might: 3   # the Salvager, buffed

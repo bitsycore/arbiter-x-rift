@@ -1,0 +1,24 @@
+id: meta/hollow-assault-moves-to-two-places
+title: 'unl-202-219: each move has its own destination: the friendly unit to battlefield 0, the enemy unit to battlefield 1'
+rules: [effect.move.destination, play.steps]
+sources:
+  - { kind: card-text, ref: "Move a friendly unit, then move an enemy unit." }
+tags: [spells, moves]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:hollow-assault], base: [test:unit-3], runes: 0 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:hollow-assault, target: "test:unit-3@P1", target2: "test:unit-1@P2", to: "battlefield:0", to2: "battlefield:1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.1.controller: P2
+    battlefields.1.units.count: 1

@@ -1,0 +1,22 @@
+id: meta/marauder-empowers-with-either-cost
+title: 'ven-074-166: "[Empower] — {1} or [Body]": the Power cost empowers it (+1 Might); once Empowered, neither cost can be used'
+rules: [keyword.empower, ability.activated]
+sources:
+  - { kind: card-text, ref: "[Empower] — {1} or [Body] (Pay either cost: Empower me. Use only if not Empowered.) [Empowered][>] I have +1 Might." }
+tags: [units, abilities, empower]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:marauder], runes: 4 }
+script:
+  - P1: { activate: { card: test:marauder, ability: 1 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:marauder, ability: 0 } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    players.P1.base.cards.0.might: 3
+    players.P1.base.cards.0.empowered: true

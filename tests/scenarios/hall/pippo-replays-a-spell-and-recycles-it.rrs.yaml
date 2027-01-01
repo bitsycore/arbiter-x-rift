@@ -1,0 +1,26 @@
+id: hall/pippo-replays-a-spell-and-recycles-it
+title: '"When you play me, you may play a spell from your trash with Energy cost no more than {3}, ignoring its Energy cost. Recycle that spell after you play it."'
+rules: [play.by-effect]
+sources:
+  - { kind: card-text, ref: 'When you play me, you may play a spell from your trash with Energy cost no more than {3}, ignoring its Energy cost. Recycle that spell after you play it.' }
+tags: [play, trash]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:pippo], trash: [test:strike], runes: 1 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: test:pippo }
+  - P1: { target: "test:strike@P1" }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:unit-3@P2" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 0
+    players.P2.base.cards.0.damage: 2

@@ -1,0 +1,33 @@
+id: move-destinations/trigger-chooses-the-destination
+title: '"When you play this, you may move an enemy unit.": the destination is chosen as the trigger goes on the chain'
+rules: [effect.move, effect.move.destination, trigger.target]
+sources:
+  - { kind: card-text, ref: "When you play this, you may move an enemy unit." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.4" }
+tags: [move, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:lure], runes: 1 }
+script:
+  - P1: { play: test:lure }
+  - expect:
+      decision: { player: P1, kind: use_ability }
+  - P1: use
+  - expect:
+      decision: { player: P1, kind: choose_destination }
+  # Where it already is is not a destination.
+  - P1: { destination: "battlefield:0" }
+  - expect_error: { kind: illegal }
+  - P1: { destination: "base:P2" }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.count: 0
+    players.P2.base.cards.0.card: test:unit-3

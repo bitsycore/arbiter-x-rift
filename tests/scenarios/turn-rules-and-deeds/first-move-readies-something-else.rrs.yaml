@@ -1,0 +1,25 @@
+id: turn-rules-and-deeds/first-move-readies-something-else
+title: '"The first time I move each turn, you may ready something else that''s exhausted."'
+rules: [trigger.once, target.filter]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:deck-mate], hand: [test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:unit-3, to: base } }
+  - P1: { move: { units: [test:deck-mate], to: "battlefield:0" } }
+  - P1: use
+  - P1: { target: "test:unit-3@P1" }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.3.card: test:unit-3
+    players.P1.base.cards.3.exhausted: false

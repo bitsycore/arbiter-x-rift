@@ -1,0 +1,24 @@
+id: legend-gear/sovereign-with-no-token-is-not-asked
+title: '"When I attack, you may move any number of your token units to this battlefield": with no token unit elsewhere, "use it?" is not asked'
+rules: [target.any-number, trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383.3.a.2" }
+tags: [triggers, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { base: [test:sovereign, test:unit-1], runes: 0 }
+script:
+  - P1: { move: { units: [test:sovereign], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.count: 1

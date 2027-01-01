@@ -1,0 +1,26 @@
+id: activated-choices/ability-chooses-player
+title: '"{1}, Exhaust: Choose a player. They draw 1.": the activation asks the player, then is paid'
+rules: [ability.activated, effect.chosen-player]
+sources:
+  - { kind: card-text, ref: "Choose a player. They draw 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.3, 378" }
+tags: [gear, players]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:oracle], runes: 1 }
+script:
+  - P1: { activate: test:oracle }
+  - expect:
+      decision: { player: P1, kind: choose_player }
+  - P1: { player: P2 }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 5
+    players.P2.hand.count: 5

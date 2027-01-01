@@ -1,0 +1,21 @@
+id: moon-and-painter/moon-legend-energy-not-outside-showdowns
+title: 'Energy only for showdowns pays for nothing outside one'
+rules: [add.showdown-only]
+sources:
+  - { kind: card-text, ref: "Spend this Energy only during showdowns." }
+tags: [legends, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-moon, hand: [test:savior], runes: 0 }
+script:
+  - P1: { activate: { card: test:legend-moon } }
+  - P1: { play: { card: test:savior, to: base } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2

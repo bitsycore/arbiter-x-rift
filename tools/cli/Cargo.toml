@@ -1,0 +1,31 @@
+[package]
+name = "arbiter-x-kernel-rift-cli"
+description = "Command line tools: run scenarios, write snapshots, self-play."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "arbiter-x-kernel-rift-cli"
+path = "src/main.rs"
+
+[features]
+# Scoped timers: `selfplay` prints where the engine spent its time (one thread reads best).
+prof = ["arbiter-x-kernel/prof", "arbiter-x-kernel-rift/prof", "arbiter-x-kernel-rift-bots/prof"]
+
+[dependencies]
+arbiter-x-kernel.workspace = true
+arbiter-x-kernel-rift = { workspace = true, features = ["test-cards"] }
+arbiter-x-kernel-rift-recognizer.workspace = true
+arbiter-x-kernel-rift-printings.workspace = true
+arbiter-x-pack.workspace = true
+arbiter-x-scenario.workspace = true
+arbiter-x-kernel-rift-scenario.workspace = true
+serde_norway.workspace = true
+arbiter-x-kernel-rift-bots.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

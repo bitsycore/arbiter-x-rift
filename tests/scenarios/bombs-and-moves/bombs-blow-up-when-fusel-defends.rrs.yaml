@@ -1,0 +1,42 @@
+id: bombs-and-moves/bombs-blow-up-when-fusel-defends
+title: "Fusel kills a Bomb as it defends: the Bomb deals 2 to the attacker and kills the other Bomb, which deals 2 more"
+rules: [token.bomb, effect.if-you-do, combat.triggers]
+sources:
+  - { kind: card-text, ref: "When it dies, deal 2 to an enemy there and kill your other Bombs there." }
+tags: [tokens, gear, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:fusel] } }
+  players:
+    P1: { hand: [], runes: 0 }
+    P2: { hand: [], base: [test:unit-5], runes: 0 }
+script:
+  - P1: { activate: { card: test:fusel } }
+  - P1: { destination: "battlefield:0" }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:fusel } }
+  - P1: { destination: "battlefield:0" }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect: { state: { battlefields.0.units.count: 3 } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { move: { units: [test:unit-5], to: "battlefield:0" } }
+  - expect: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - P1: { target: "token:bomb:0:deploy@P1" }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.card: test:fusel
+    players.P2.trash.count: 1

@@ -1,0 +1,23 @@
+id: stun-and-later/ossylla-moves-at-main-phase
+title: '"When I hold, at the start of your next Main Phase, you may move an enemy unit to this battlefield."'
+rules: [effect.later, trigger.hold]
+sources:
+  - { kind: card-text, ref: "When I hold, at the start of your next Main Phase, you may move an enemy unit to this battlefield." }
+tags: [triggers, delayed]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P1 }
+  battlefield_units: { 1: { P1: [test:ossylla] } }
+  players:
+    P2: { base: [test:unit-1] }
+script:
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-1@P2" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.count: 0

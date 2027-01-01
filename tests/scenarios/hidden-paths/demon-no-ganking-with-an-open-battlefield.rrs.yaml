@@ -1,0 +1,24 @@
+id: hidden-paths/demon-no-ganking-with-an-open-battlefield
+title: 'Choose a friendly unit, then choose one — • Move it to an open battlefield. • Give it [Ganking] this turn if there are no open battlefields.: the second mode does nothing while a battlefield is open'
+rules: [play.mode, battlefield.open]
+sources:
+  - { kind: card-text, ref: 'Choose a friendly unit, then choose one — • Move it to an open battlefield. • Give it [Ganking] this turn if there are no open battlefields.' }
+tags: [modes, keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:demon], runes: 1 }
+script:
+  - P1: { play: { card: test:demon, mode: 1, target: "test:unit-3@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 1

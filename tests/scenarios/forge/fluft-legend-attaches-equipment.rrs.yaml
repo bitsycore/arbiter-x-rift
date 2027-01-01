@@ -1,0 +1,25 @@
+id: forge/fluft-legend-attaches-equipment
+title: "While its player controls the Forge, their legend exhausts to attach an Equipment"
+rules: [ability.granted-attach, keyword.equip]
+sources:
+  - { kind: card-text, ref: "While you control this battlefield, friendly legends have \"Exhaust: Attach an Equipment you control to a unit you control.\"" }
+tags: [battlefield, legend, equip]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { battlefield: test:fluft, legend: test:legend-blade, hand: [], base: [test:exileblade], runes: 0 }
+script:
+  - P1: { activate: { card: test:legend-blade, target: "test:exileblade@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.card: test:fluft
+    battlefields.0.units.cards.0.might: 5
+    players.P1.legend.cards.0.exhausted: true

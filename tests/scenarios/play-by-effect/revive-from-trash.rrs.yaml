@@ -1,0 +1,32 @@
+id: play-by-effect/revive-from-trash
+title: '"Play a unit from your trash, ignoring its Energy cost": the unit is played as the spell resolves, its place asked as for any play'
+rules: [play.by-effect, play.steps]
+sources:
+  - { kind: card-text, ref: "Play a unit from your trash, ignoring its Energy cost. (You must still pay its Power cost.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "353, 357" }
+tags: [plays, trash]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  battlefield_controllers: { 0: P1 }
+  players:
+    P1: { hand: [test:revive], runes: 2, trash: [test:unit-5] }
+script:
+  - P1: { play: { card: test:revive, target: "test:unit-5@P1" } }
+  - P1: pass
+  - P2: pass
+  # Its Energy cost (5) is ignored; where it goes is asked, and it can't be taken back.
+  - expect:
+      decision: { player: P1, kind: play, step: { step: location } }
+  - P1: cancel_play
+  - expect_error: { kind: illegal }
+  - P1: { destination: "battlefield:0" }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 1
+    players.P1.trash.cards.0.card: test:revive
+    battlefields.0.units.count: 2

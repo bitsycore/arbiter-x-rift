@@ -1,0 +1,25 @@
+id: second-show/gadgeteer-mech-declined
+title: 'If you would play a unit token to a location while I''m at a battlefield, you may play a 3 Might Mech unit token to that same location instead.: declined, the tokens named are played'
+rules: [token.instead, token]
+sources:
+  - { kind: card-text, ref: 'If you would play a unit token to a location while I''m at a battlefield, you may play a 3 Might Mech unit token to that same location instead.' }
+tags: [tokens, replacement]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:gadgeteer] } }
+  players:
+    P1: { hand: [test:display], runes: 3 }
+script:
+  - P1: { play: { card: test:display } }
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: no_target
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 7
+    players.P1.base.cards.5.might: 1

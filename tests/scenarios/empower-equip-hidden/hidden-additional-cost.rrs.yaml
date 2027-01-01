@@ -1,0 +1,30 @@
+id: empower-equip-hidden/hidden-additional-cost
+title: A Hidden spell played from facedown still offers its optional additional cost (only its base cost is ignored)
+rules: [keyword.hidden, cost.additional.optional]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.d, 355.1.a" }
+tags: [keyword, hidden-info, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-5] } }
+  players:
+    P1: { hand: [test:lurking-surge], runes: 2 }
+script:
+  - P1: { hide: { card: test:lurking-surge, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  # Base cost ignored, [Fury] paid as the additional cost: 4 damage instead of 2.
+  - P1: { play: { card: test:lurking-surge, target: "test:unit-5@P1", additional: true } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.facedown.count: 0
+    battlefields.0.units.cards.0.damage: 4
+    players.P1.trash.count: 1

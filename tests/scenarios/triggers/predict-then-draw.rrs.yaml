@@ -1,0 +1,28 @@
+id: triggers/predict-then-draw
+title: '"[Predict]. Draw 1.": the draw waits for the prediction, so recycling the top card draws the next one'
+rules: [keyword.vision, effect.sequence]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "437" }
+tags: [keyword, hidden]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:foresight], runes: 2, deck_top: [test:zap, test:strike, test:frost] }  # Zap is the turn draw
+script:
+  - P1: { play: test:foresight }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: predict }
+      state:
+        players.P1.hand.count: 1            # Zap: nothing drawn yet
+        players.P1.main_deck.cards.0.card: test:strike
+  - P1: recycle
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2
+    players.P1.hand.cards.1.card: test:frost   # drawn after Strike went to the bottom

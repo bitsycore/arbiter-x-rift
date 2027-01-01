@@ -1,0 +1,28 @@
+id: triggers/end-of-turn-trigger
+title: An "at the end of your turn" ability resolves in the Ending Phase; what it kills dies before Expiration heals
+rules: [trigger.turn, turn.ending]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Ending Phase; Triggered abilities" }
+tags: [trigger, phase]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:pyromancer] }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: end_turn
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        phase: ending
+        chain.0.card: test:pyromancer
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    turn: 2
+    players.P2.trash.count: 1

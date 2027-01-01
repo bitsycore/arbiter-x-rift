@@ -1,0 +1,17 @@
+id: puzzles/01-kills/strike-the-one-it-kills
+title: 'Deal 2: one enemy unit dies of it, the other does not'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2, 1: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] }, 1: { P2: [test:filler-unit] } }
+  players:
+    P1: { hand: [test:strike], runes: 1 }
+script:
+  - bot: P1
+expect:
+  state:
+    battlefields.1.units.count: 0

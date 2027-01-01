@@ -1,0 +1,27 @@
+id: deeds-and-counts/cheaper-for-each-conquest
+title: "I cost {2} less for each battlefield you've conquered this turn."
+rules: [count.conquered, cost.discount, scoring.conquer]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3, test:unit-3], hand: [test:swarm], runes: 1 }
+script:
+  # 3 runes: Swarm costs 5.
+  - P1: { play: { card: test:swarm } }
+  - expect_error: {}
+  - P1: { move: { units: ["test:unit-3"], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: ["test:unit-3"], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  # Two conquests: it costs 1.
+  - P1: { play: { card: test:swarm } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.@len: 4

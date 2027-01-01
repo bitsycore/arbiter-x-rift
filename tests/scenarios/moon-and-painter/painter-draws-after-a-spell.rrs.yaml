@@ -1,0 +1,23 @@
+id: moon-and-painter/painter-draws-after-a-spell
+title: '"When I move, draw 1, then discard 1. … Spell — Draw 1.": a discarded spell draws one more'
+rules: [condition.discarded, discard]
+sources:
+  - { kind: card-text, ref: "When I move, draw 1, then discard 1. Then, do the following based on the discarded card's type: Spell — Draw 1. Gear — Ready up to 2 runes. Unit — Give me +3 Might this turn." }
+tags: [triggers, discard]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:zap], base: [test:painter] }
+script:
+  - P1: { move: { units: [test:painter], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - P1: { discard: test:zap }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 3
+    players.P1.trash.cards.0.card: test:zap

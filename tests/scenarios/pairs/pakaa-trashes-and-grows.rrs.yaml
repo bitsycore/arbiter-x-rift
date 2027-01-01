@@ -1,0 +1,22 @@
+id: pairs/pakaa-trashes-and-grows
+title: '"… Otherwise, put it in your trash and give me +2 Might this turn.": a spell on top'
+rules: [effect.dig, trigger.move]
+sources:
+  - { kind: card-text, ref: "When I move, reveal the top card of your Main Deck. If it's a unit, draw it. Otherwise, put it in your trash and give me +2 Might this turn." }
+tags: [triggers, dig]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:pakaa], deck_top: [test:unit-3, test:zap] }
+script:
+  - P1: { move: { units: [test:pakaa], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 5
+    players.P1.trash.count: 1
+    battlefields.0.units.cards.0.might: 6

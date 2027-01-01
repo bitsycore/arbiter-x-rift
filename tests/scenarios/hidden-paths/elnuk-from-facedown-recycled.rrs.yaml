@@ -1,0 +1,26 @@
+id: hidden-paths/elnuk-from-facedown-recycled
+title: 'When you play me, give another friendly unit +3 Might this turn, then recycle me if I was played from face down.: played from face down, it is recycled'
+rules: [hidden.played, keyword.hidden, effect.recycle]
+sources:
+  - { kind: card-text, ref: 'When you play me, give another friendly unit +3 Might this turn, then recycle me if I was played from face down.' }
+tags: [hidden, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:elnuk] }
+script:
+  - P1: { hide: { card: test:elnuk, battlefield: 0 } }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:elnuk, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.might: 6

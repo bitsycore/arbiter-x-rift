@@ -1,0 +1,27 @@
+id: kills-and-costs/a-spell-kill-plays-me-from-the-trash
+title: '"When you kill a unit with a spell, you may pay {1}[Fury] to play me from your trash."'
+rules: [trigger.you-kill]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:strike], trash: [test:phoenix], runes: 2 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: use
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 1
+    players.P1.trash.cards.0.card: test:strike

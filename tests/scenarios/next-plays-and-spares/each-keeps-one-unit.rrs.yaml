@@ -1,0 +1,26 @@
+id: next-plays-and-spares/each-keeps-one-unit
+title: '"Each player chooses a unit they control. Kill the rest."'
+rules: [effect.kill-rest, effect.each-player]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:keep-one], base: [test:unit-1, test:unit-3] }
+    P2: { base: [test:unit-5, test:unit-3, test:unit-1] }
+script:
+  - P1: { play: { card: test:keep-one } }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:unit-3@P1" }
+  - P2: { target: "test:unit-5@P2" }
+expect:
+  state:
+    players.P1.trash.count: 2
+    players.P2.trash.count: 2
+    players.P2.base.count: 1

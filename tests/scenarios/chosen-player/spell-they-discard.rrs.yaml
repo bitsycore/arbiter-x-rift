@@ -1,0 +1,30 @@
+id: chosen-player/spell-they-discard
+title: '"Choose a player. They discard 1": the spell asks the player first; the chosen opponent picks the card'
+rules: [effect.chosen-player, discard, play.steps]
+sources:
+  - { kind: card-text, ref: "Choose a player. They discard 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.3, 423.1" }
+tags: [players, hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:spite], runes: 1 }
+    P2: { hand: [test:unit-1, test:unit-3] }
+script:
+  - P1: { start_play: test:spite }
+  - expect:
+      decision: { player: P1, kind: play, step: { step: player } }
+  - P1: { player: P2 }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P2, kind: discard, count: 1 }
+  - P2: { discard: test:unit-3 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.hand.count: 1
+    players.P2.trash.cards.0.card: test:unit-3

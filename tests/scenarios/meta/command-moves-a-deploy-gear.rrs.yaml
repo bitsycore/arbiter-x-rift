@@ -1,0 +1,21 @@
+id: meta/command-moves-a-deploy-gear
+title: '"Choose one — • Move a friendly gear with [Deploy] to a battlefield. …": the gear goes to the other battlefield'
+rules: [play.mode, keyword.deploy, effect.move]
+sources:
+  - { kind: card-text, ref: "Choose one — • Move a friendly gear with [Deploy] to a battlefield. • Look at the top 5 cards of your Main Deck. You may reveal a gear from among them and draw it. Recycle the rest." }
+tags: [spells, modes, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:banner, test:command] }
+script:
+  - P1: { play: { card: test:banner, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:command, mode: 0, target: "test:banner@P1", to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.cards.0.card: test:banner

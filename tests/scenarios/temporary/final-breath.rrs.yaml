@@ -1,0 +1,33 @@
+id: temporary/final-breath
+title: '"Double a friendly unit''s Might this turn. Give it [Temporary].": +its Might this turn, then it dies at the start of its controller''s next turn'
+rules: [effect.double-might, keyword.temporary]
+sources:
+  - { kind: card-text, ref: "Double a friendly unit's Might this turn. Give it [Temporary]. (Kill it at the start of its controller's Beginning Phase, before scoring.)" }
+tags: [spell, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:final-breath], base: [test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:final-breath, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 6
+  - P1: end_turn
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 3
+  - P2: end_turn
+  # The Temporary trigger is on the chain.
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.card: test:rune-fury
+    players.P1.trash.count: 2

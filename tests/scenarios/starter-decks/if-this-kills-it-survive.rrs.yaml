@@ -1,0 +1,21 @@
+id: starter-decks/if-this-kills-it-survive
+title: '"Deal 3 to a unit at a battlefield. If this kills it, do this: draw 1.": it survives: nothing'
+rules: [trigger.if-kills]
+sources:
+  - { kind: card-text, ref: "Deal 3 to a unit at a battlefield. If this kills it, do this: draw 1." }
+tags: [damage, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:sear], runes: 0 }
+script:
+  - P1: { play: { card: test:sear, target: "test:unit-5@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 1          # Sear and the turn's draw, Sear played

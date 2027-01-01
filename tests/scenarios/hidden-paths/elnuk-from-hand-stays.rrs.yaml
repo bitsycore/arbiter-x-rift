@@ -1,0 +1,21 @@
+id: hidden-paths/elnuk-from-hand-stays
+title: 'When you play me, give another friendly unit +3 Might this turn, then recycle me if I was played from face down.: played from hand, it stays'
+rules: [hidden.played, effect.might-this-turn]
+sources:
+  - { kind: card-text, ref: 'When you play me, give another friendly unit +3 Might this turn, then recycle me if I was played from face down.' }
+tags: [hidden, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3], hand: [test:elnuk], runes: 4 }
+script:
+  - P1: { play: { card: test:elnuk, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 6
+    players.P1.base.cards.7.card: test:elnuk

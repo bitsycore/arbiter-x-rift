@@ -1,0 +1,2 @@
+scenario: setup/unique-one-copy
+setup error: invalid deck for P1: `Hero` is Unique: only one copy allowed

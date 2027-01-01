@@ -1,0 +1,30 @@
+id: enter-ready-this-turn/muster-readies-units
+title: '"Units you play this turn enter ready.": a unit played after it enters ready; next turn units enter exhausted again'
+rules: [effect.units-enter-ready, unit.enters-ready]
+sources:
+  - { kind: card-text, ref: "Units you play this turn enter ready. Draw 1." }
+tags: [spell]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:muster, test:unit-1, test:unit-1], runes: 1 }
+script:
+  - P1: { play: test:muster }
+  - P1: pass
+  - P2: pass
+  - P1: { play: test:unit-1 }
+  - expect:
+      state:
+        players.P1.base.cards.3.card: test:unit-1
+        players.P1.base.cards.3.exhausted: false
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: test:unit-1 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.6.card: test:unit-1
+    players.P1.base.cards.6.exhausted: true

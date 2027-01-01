@@ -1,0 +1,21 @@
+id: copy/spectacles-attached-by-an-effect
+title: '"As this is attached to a unit, choose another friendly unit.": asked when another card attaches it too'
+rules: [effect.copy, trigger.attached]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities, equipment]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3, test:titan, test:spectacles], hand: [test:side-shot], runes: 1 }
+script:
+  - P1: { play: { card: test:side-shot, targets: ["test:spectacles@P1", "test:unit-3@P1"] } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 7

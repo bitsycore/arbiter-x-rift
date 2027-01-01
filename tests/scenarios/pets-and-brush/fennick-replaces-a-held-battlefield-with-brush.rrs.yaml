@@ -1,0 +1,25 @@
+id: pets-and-brush/fennick-replaces-a-held-battlefield-with-brush
+title: 'unl-195-219: on a hold, exhausting it replaces that battlefield with a Brush token; a Cat there gets +1 Might; the place stays yours'
+rules: [battlefield.replace, trigger.hold, aura]
+sources:
+  - { kind: card-text, ref: "When you conquer or hold, you may exhaust me to replace that battlefield with a Brush battlefield token." }
+  - { kind: card-text, ref: "Bird, Cat, Dog, Poro, and Fennick units here have +1 Might." }
+tags: [legend, battlefield, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:pet-cat] } }
+  players:
+    P1: { legend: test:fennick-legend }
+script:
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.card: test:brush
+    battlefields.0.controller: P1
+    battlefields.0.units.cards.0.might: 2

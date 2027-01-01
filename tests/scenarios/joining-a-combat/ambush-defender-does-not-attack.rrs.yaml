@@ -1,0 +1,26 @@
+id: joining-a-combat/ambush-defender-does-not-attack
+title: 'unl-176-219 played with [Ambush] by the defending player joins as a defender: "When I attack" does not trigger'
+rules: [combat.join, keyword.ambush]
+sources:
+  - { kind: card-text, ref: "[Ambush] When I attack, [Stun] an enemy unit here." }
+  - { kind: community, ref: "https://app.riftjudge.com/questions/10724" }
+tags: [combat, keywords, trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { base: [test:unit-5] }
+    P2: { hand: [test:peacekeeper], runes: 2 }
+script:
+  - P1: { move: { units: [test:unit-5], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: focus } }
+  - P1: pass
+  - P2: { play: { card: test:peacekeeper, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P2

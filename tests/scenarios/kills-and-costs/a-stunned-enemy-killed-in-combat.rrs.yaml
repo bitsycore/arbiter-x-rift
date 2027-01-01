@@ -1,0 +1,29 @@
+id: kills-and-costs/a-stunned-enemy-killed-in-combat
+title: '"When you kill a stunned enemy unit …": in a combat'
+rules: [trigger.you-kill]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:frost], base: [test:kill-shrine, test:unit-5], runes: 1 }
+script:
+  - P1: { play: { card: test:frost, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:unit-5], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P2.trash.count: 1

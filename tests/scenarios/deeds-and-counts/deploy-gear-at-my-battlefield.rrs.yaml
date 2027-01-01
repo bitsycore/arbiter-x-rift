@@ -1,0 +1,21 @@
+id: deeds-and-counts/deploy-gear-at-my-battlefield
+title: "While there's a friendly gear with [Deploy] at my battlefield, I have +1 Might."
+rules: [aura.condition, keyword.deploy, target.here-base]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:traveler] } }
+  players:
+    P1: { base: [test:traveler], hand: [test:trap] }
+script:
+  - P1: { play: { card: test:trap, to: "battlefield:0" } }
+expect:
+  state:
+    battlefields.0.units.cards.0.might: 3
+    players.P1.base.cards.0.might: 2

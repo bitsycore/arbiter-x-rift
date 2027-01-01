@@ -1,0 +1,27 @@
+id: repeats-and-control/cheaper-when-it-chooses-a-pet
+title: '"This costs {2} less if you choose a Bird, Cat, Dog, or Poro."'
+rules: [cost.change.chooses-tag, play.by-effect]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:pet-keeper, test:unit-1, test:unit-1], trash: [test:pet-cat, test:unit-1] }
+script:
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:pet-keeper, target: "test:pet-cat@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 5
+    players.P1.trash.count: 2

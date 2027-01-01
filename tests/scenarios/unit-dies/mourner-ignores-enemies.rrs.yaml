@@ -1,0 +1,23 @@
+id: unit-dies/mourner-ignores-enemies
+title: '"When another friendly unit dies, …": an enemy unit dying does not trigger it'
+rules: [trigger.unit-dies]
+sources:
+  - { kind: card-text, ref: "When another friendly unit dies, give me +2 Might this turn." }
+tags: [trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:inferno], base: [test:mourner], runes: 1 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:inferno, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 2
+    players.P2.trash.count: 1

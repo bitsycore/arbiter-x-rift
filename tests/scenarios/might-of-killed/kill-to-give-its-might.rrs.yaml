@@ -1,0 +1,28 @@
+id: might-of-killed/kill-to-give-its-might
+title: '"Kill a friendly unit to give +Might equal to its Might to another friendly unit": the killed unit''s Might goes to the other one; the same unit twice is refused'
+rules: [effect.might-of]
+sources:
+  - { kind: card-text, ref: "Kill a friendly unit to give +Might equal to its Might to another friendly unit this turn. Draw 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.5" }
+tags: [targets, might]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:grip], runes: 1 }
+  battlefield_controllers: { 0: P1 }
+  battlefield_units:
+    0: { P1: [test:unit-5, test:unit-1] }
+script:
+  - P1: { play: { card: test:grip, targets: ["test:unit-5@P1", "test:unit-5@P1"] } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:grip, targets: ["test:unit-5@P1", "test:unit-1@P1"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.@len: 1
+    battlefields.0.units.cards.0.might: 6

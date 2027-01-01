@@ -1,0 +1,22 @@
+id: picks-and-reveals/a-burned-spell-gives-nothing
+title: '"When you burn a unit this way …": a spell burned'
+rules: [burn.unit]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:burn-relic], base: [test:unit-1], deck_top: [test:unit-3, test:strike] }
+script:
+  - P1: { play: { card: test:burn-relic } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.trash.count: 1
+    players.P1.trash.cards.0.card: test:strike

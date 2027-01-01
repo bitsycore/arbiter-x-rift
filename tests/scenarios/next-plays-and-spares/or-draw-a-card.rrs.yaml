@@ -1,0 +1,21 @@
+id: next-plays-and-spares/or-draw-a-card
+title: '"Choose one — … Draw 1."'
+rules: [play.mode]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:grave-sweep] }
+script:
+  - P1: { play: { card: test:grave-sweep, mode: 1 } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.hand.count: 2

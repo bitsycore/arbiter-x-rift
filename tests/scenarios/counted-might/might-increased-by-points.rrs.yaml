@@ -1,0 +1,21 @@
+id: counted-might/might-increased-by-points
+title: '"My Might is increased by your points": 3 points, +3 Might'
+rules: [aura, aura.counted]
+sources:
+  - { kind: card-text, ref: "My Might is increased by your points." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [auras, points]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:glory-seeker], points: 3 }
+script:
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 5
+expect:
+  state:
+    players.P1.base.cards.0.might: 5

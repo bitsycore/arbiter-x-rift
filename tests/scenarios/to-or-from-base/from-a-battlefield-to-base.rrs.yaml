@@ -1,0 +1,29 @@
+id: to-or-from-base/from-a-battlefield-to-base
+title: 'ogn-259-298: a unit at a battlefield goes back to base; another battlefield is not a destination'
+rules: [effect.move, effect.move.destination, ability.activated]
+sources:
+  - { kind: card-text, ref: "{2}, Exhaust: Move a friendly unit to or from your base." }
+tags: [move, ability, legends]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { legend: test:kenji-legend, runes: 2 }
+script:
+  - P1: { activate: { card: test:kenji-legend, target: "test:unit-3@P1" } }
+  - expect:
+      decision: { player: P1, kind: choose_destination }
+  # "to or from your base": one end of the move is the base.
+  - P1: { destination: "battlefield:1" }
+  - expect_error: { kind: illegal }
+  - P1: { destination: "base:P1" }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.count: 0
+    battlefields.1.units.count: 0   # not at either battlefield: at its base

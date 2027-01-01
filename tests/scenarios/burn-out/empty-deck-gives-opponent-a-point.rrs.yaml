@@ -1,0 +1,19 @@
+id: burn-out/empty-deck-gives-opponent-a-point
+title: Drawing from an empty Main Deck burns out; an opponent gains 1 point, then the card is drawn
+rules: [burn-out, turn.draw]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §432, §315.4" }
+tags: [burn-out, draw]
+ruleset: core-2026-10-09
+seed: 6
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { deck: 4, trash: [test:unit-5] }   # the opening hand empties the deck
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.points: 1
+    players.P1.hand.count: 5   # the trash became the deck, its card is drawn
+    players.P1.trash.count: 0

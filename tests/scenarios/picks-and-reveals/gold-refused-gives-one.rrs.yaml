@@ -1,0 +1,22 @@
+id: picks-and-reveals/gold-refused-gives-one
+title: '"… you and each opponent may play a Gold gear token exhausted.": the opponent does not'
+rules: [effect.picks]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:card-cheat], runes: 1 }
+script:
+  - P1: { play: { card: test:card-cheat, to: base } }
+  - P1: pass
+  - P2: pass
+  - P2: { mode: 1 }
+expect:
+  state:
+    players.P2.trash.count: 0

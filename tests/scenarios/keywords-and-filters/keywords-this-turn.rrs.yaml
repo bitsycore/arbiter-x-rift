@@ -1,0 +1,46 @@
+id: keywords-and-filters/keywords-this-turn
+title: 'Keywords given "this turn" work like printed ones (Ganking moves, Assault in combat), then expire'
+rules: [effect.give-keywords, keyword.ganking, keyword.assault, turn.ending.expiration]
+sources:
+  - { kind: card-text, ref: "Give a unit [Assault 3] and [Ganking] this turn." }
+  - { kind: core-rules, version: 2026-10-09, ref: "Expiration step" }
+tags: [keywords, move, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P2 }
+  battlefield_units: { 0: { P1: [test:unit-3] }, 1: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:warcry], runes: 1 }
+script:
+  # Without Ganking, the unit cannot move from one battlefield to another.
+  - P1: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:warcry, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.cards.0.turn_keywords: [assault:3, ganking]
+  # Now it can, and attacks with 3 + 3 Might.
+  - P1: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - expect:
+      state:
+        battlefields.1.units.cards.0.might: 1
+        battlefields.1.units.cards.1.might: 6
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        battlefields.1.controller: P1
+        players.P2.trash.count: 1
+  # The keywords expire at the end of the turn: no more Ganking.
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1 }

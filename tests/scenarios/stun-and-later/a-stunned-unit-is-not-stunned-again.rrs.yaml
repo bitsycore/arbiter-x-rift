@@ -1,0 +1,27 @@
+id: stun-and-later/a-stunned-unit-is-not-stunned-again
+title: 'A stunned unit cannot be stunned again: "When you stun an enemy unit" does not trigger a second time'
+rules: [stun, trigger.by-you]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "424.1.a.1" }
+tags: [triggers, regression]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { base: [test:duskfall], hand: [test:daze, test:daze], runes: 4 }
+script:
+  - P1: { play: { card: test:daze, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 4
+  - P1: { play: { card: test:daze, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.cards.0.stunned: true
+    players.P1.base.cards.0.might: 4

@@ -1,0 +1,23 @@
+id: picks-and-reveals/a-trash-unit-within-the-killed-cost
+title: '"Play a unit from your trash that costs no more Energy and no more Power than the killed unit, ignoring its cost."'
+rules: [filter.within-cost]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:heedless], base: [test:unit-3], trash: [test:unit-5, test:unit-1] }
+script:
+  - P1: { play: { card: test:heedless, cost: "test:unit-3@P1", target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 3
+    players.P1.trash.cards.0.card: test:unit-5

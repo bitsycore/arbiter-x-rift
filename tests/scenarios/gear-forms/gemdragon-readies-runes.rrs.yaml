@@ -1,0 +1,22 @@
+id: gear-forms/gemdragon-readies-runes
+title: '"When you play me or another Dragon, ready up to 2 runes.": the runes paid for it are readied'
+rules: [target.rune]
+sources:
+  - { kind: card-text, ref: "When you play me or another Dragon, ready up to 2 runes." }
+tags: [triggers, runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:gemdragon], runes: 2 }
+script:
+  - P1: { play: { card: test:gemdragon, to: base } }
+  - P1: { target: "test:rune-fury@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.exhausted: false     # readied
+    players.P1.base.cards.1.exhausted: false     # readied
+    players.P1.base.cards.2.exhausted: true

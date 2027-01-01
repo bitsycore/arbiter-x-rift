@@ -1,0 +1,27 @@
+id: turn-rules-and-deeds/one-rune-in-the-channel-phase
+title: '"While I''m at a battlefield, players only channel 1 rune at the start of their Channel Phase."'
+rules: [prohibition.channel]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:rune-jailer] }
+script:
+  - P1: { move: { units: [test:rune-jailer], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  # The second player channels 3 runes on their first turn: 1 here.
+  - expect:
+      state:
+        players.P2.base.count: 1
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 3

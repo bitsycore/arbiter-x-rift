@@ -1,0 +1,28 @@
+id: control-and-shields/a-trigger-cost-that-leaves-a-unit-dying
+title: 'A trigger''s cost takes Empowered from a damaged unit: it dies as the cost is paid, before anyone has priority'
+rules: [trigger.cost, cleanup.lethal]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383.3.b" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:strike, test:stockpiler], base: [test:rune-sage, test:unit-1], runes: 9 }
+script:
+  - P1: { activate: { card: test:rune-sage } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:rune-sage@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:stockpiler, to: base } }
+  - P1: use
+  - P1: { target: "test:unit-1@P1" }
+expect:
+  decision: { player: P1, kind: priority }
+  state:
+    players.P1.trash.count: 2

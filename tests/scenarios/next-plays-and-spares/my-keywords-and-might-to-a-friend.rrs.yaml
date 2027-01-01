@@ -1,0 +1,24 @@
+id: next-plays-and-spares/my-keywords-and-might-to-a-friend
+title: '"When I move to a battlefield, give a friendly unit my keywords and +Might equal to my Might this turn."'
+rules: [effect.give-keywords, trigger.queue]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { base: [test:banner-herald] }
+script:
+  - P1: { move: { units: [test:banner-herald], to: "battlefield:0" } }
+  - P1: { target: "test:unit-1@P1" }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.cards.0.might: 4

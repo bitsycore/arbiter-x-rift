@@ -1,0 +1,30 @@
+id: counters/counter-a-spell
+title: '"Counter a spell": the spell does nothing and goes to its owner''s trash'
+rules: [effect.counter, target.spell]
+sources:
+  - { kind: card-text, ref: "Counter a spell." }
+  - { kind: core-rules, version: 2026-10-09, ref: "426" }
+tags: [chain]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike, test:negate], runes: 4 }
+    P2: { hand: [test:negate], base: [test:unit-3], runes: 3 }
+script:
+  # Nothing on the chain: nothing to counter.
+  - P1: { play: { card: test:negate } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:negate, target: "test:strike@P1" } }
+  - P2: pass
+  - P1: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 0
+    players.P1.trash.count: 1
+    players.P2.trash.count: 1

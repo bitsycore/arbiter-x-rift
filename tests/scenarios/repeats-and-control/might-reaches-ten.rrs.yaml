@@ -1,0 +1,30 @@
+id: repeats-and-control/might-reaches-ten
+title: '"When my Might becomes 10 or more, empower me."'
+rules: [trigger.might-reached, keyword.empower]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:surger], runes: 2 }
+script:
+  - P1: { activate: { card: test:surger, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.empowered: null
+  - P1: { activate: { card: test:surger, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.might: 10
+    players.P1.base.cards.0.empowered: true

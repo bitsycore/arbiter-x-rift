@@ -1,0 +1,32 @@
+id: reveal-hand/recycle-non-unit
+title: '"Choose an opponent. They reveal their hand. Choose a non-unit card from it, and recycle that card": the caster picks from the revealed hand'
+rules: [effect.reveal-hand, effect.chosen-player]
+sources:
+  - { kind: card-text, ref: "Choose an opponent. They reveal their hand. Choose a non-unit card from it, and recycle that card." }
+  - { kind: core-rules, version: 2026-10-09, ref: "437" }
+tags: [players, hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:pry], runes: 1 }
+    P2: { hand: [test:unit-1, test:zap, test:sift] }
+script:
+  - P1: { play: test:pry }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: dig }
+      views:
+        P1:
+          players.P2.hand.cards.@len: 3
+  # A unit may not be chosen.
+  - P1: { take: test:unit-1 }
+  - expect_error: { kind: illegal }
+  - P1: { take: test:zap }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.hand.count: 2

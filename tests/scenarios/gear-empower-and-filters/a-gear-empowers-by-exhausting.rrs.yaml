@@ -1,0 +1,25 @@
+id: gear-empower-and-filters/a-gear-empowers-by-exhausting
+title: '"[Empower] — Exhaust" on a gear; "Your units have +1 Might. If I''m [Empowered], they have +2 Might instead."'
+rules: [keyword.empower, keyword.empowered, aura]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:amplifier, test:unit-3] }
+script:
+  - expect:
+      state:
+        players.P1.base.cards.1.might: 4
+  - P1: { activate: { card: test:amplifier } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.empowered: true
+    players.P1.base.cards.0.exhausted: true
+    players.P1.base.cards.1.might: 5

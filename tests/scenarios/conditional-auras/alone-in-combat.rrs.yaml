@@ -1,0 +1,31 @@
+id: conditional-auras/alone-in-combat
+title: '"While I''m attacking or defending alone, I have +2 Might": only in combat, and only alone'
+rules: [aura, aura.condition]
+sources:
+  - { kind: card-text, ref: "While I'm attacking or defending alone, I have +2 Might." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363, 740.2.c" }
+tags: [auras, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:loner] }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+script:
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 2     # not in combat
+  # Alone, Loner attacks with 4 Might: it kills the 3 Might defender and survives its 3 damage.
+  - P1: { move: { units: [test:loner], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P1
+    battlefields.1.units.count: 1
+    battlefields.1.units.cards.0.card: test:loner
+    battlefields.1.units.cards.0.might: 2   # combat over
+    players.P1.trash.count: 0
+    players.P2.trash.count: 1

@@ -1,0 +1,22 @@
+id: shadows/mark-burns-three
+title: '"[Burn 3]. Play a 0 Might Shadow Clone unit token."'
+rules: [effect.burn, token]
+sources:
+  - { kind: card-text, ref: "[Burn 3]. (Put the top 3 cards of your Main Deck into your trash.)" }
+tags: [tokens, burn]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:mark], runes: 2 }
+script:
+  - P1: { play: { card: test:mark } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 4
+    players.P1.base.cards.4.card: "token:shadow-clone:0"

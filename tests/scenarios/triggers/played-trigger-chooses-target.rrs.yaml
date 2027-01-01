@@ -1,0 +1,32 @@
+id: triggers/played-trigger-chooses-target
+title: A "when played" ability goes on the chain; with several legal targets its controller chooses one
+rules: [trigger.queue, trigger.target, chain.resolve]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Triggered abilities (382-389)" }
+tags: [trigger, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:sparkmage] }
+    P2: { base: [test:unit-1, test:unit-3] }
+script:
+  - P1: { play: test:sparkmage }
+  - expect:
+      decision: { player: P1, kind: choose_target }
+  - P1: { target: "test:unit-1@P2" }
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.0.card: test:sparkmage
+        chain.0.ability: true
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1
+    # The source stays on the board: abilities don't move their card.
+    players.P1.base.cards.2.card: test:sparkmage

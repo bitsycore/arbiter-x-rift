@@ -1,0 +1,30 @@
+id: spent-buffs/glory-spends-a-buff
+title: '"As you play this, you may spend a buff as an additional cost. If you do, ignore this spell''s cost.": no Energy left, the buff pays'
+rules: [cost.action, buff.spend]
+sources:
+  - { kind: card-text, ref: "As you play this, you may spend a buff as an additional cost. If you do, ignore this spell's cost." }
+tags: [costs, buffs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3], hand: [test:quartermaster, test:glory], runes: 0 }
+script:
+  - P1: { play: { card: test:quartermaster, to: base } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.buffed: true
+        players.P1.base.cards.0.might: 4
+  - P1: { play: { card: test:glory, target: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:glory, target: "test:unit-3@P1", cost: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 6

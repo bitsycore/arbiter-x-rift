@@ -1,0 +1,22 @@
+id: picks-and-reveals/a-right-guess-recycles-it
+title: '"They guess a card type. Reveal the top card of your Main Deck. If it has that type, recycle it."'
+rules: [effect.guess, effect.picks]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:scope], hand: [], deck_top: [test:unit-1, test:unit-3], runes: 1 }
+script:
+  - P1: { activate: { card: test:scope, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - P2: { mode: 0 }
+expect:
+  state:
+    players.P1.hand.count: 1

@@ -1,0 +1,26 @@
+id: copies-of-units/clocktower-plays-the-banished-card
+title: '"[Deathknell] Banish the top card of your Main Deck. You may play it, ignoring its Energy cost."'
+rules: [effect.dig-banish, play.by-effect]
+sources:
+  - { kind: card-text, ref: "[Deathknell][>] Banish the top card of your Main Deck. You may play it, ignoring its Energy cost." }
+tags: [triggers, deck]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:clocktower], hand: [test:inferno], runes: 2, deck_top: [test:unit-1, test:titan] }
+script:
+  - P1: { play: { card: test:inferno, target: "test:clocktower@P1" } }
+  - P1: pass
+  - P2: pass
+  # Clocktower's Deathknell.
+  - P1: pass
+  - P2: pass
+  - P1: { take: test:titan }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.3.card: test:titan     # after three runes
+    players.P1.banishment.count: 0

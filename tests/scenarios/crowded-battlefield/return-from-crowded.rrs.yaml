@@ -1,0 +1,23 @@
+id: crowded-battlefield/return-from-crowded
+title: '"Choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owner''s hand.": with 4 units there, an enemy unit goes back to its owner''s hand'
+rules: [target.crowded]
+sources:
+  - { kind: card-text, ref: "When you play me, choose a battlefield. If there are 4 or more units there, you may return an enemy unit there to its owner's hand." }
+tags: [trigger, targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-1, test:unit-3, test:unit-5] } }
+  players:
+    P1: { hand: [test:stranger], runes: 2 }
+script:
+  - P1: { play: test:stranger }
+  - P1: { target: "test:unit-5@P2" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 3
+    players.P2.hand.count: 5

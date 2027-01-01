@@ -1,0 +1,29 @@
+id: buffs-and-channel/channel-exhausted
+title: '"Channel 1 rune exhausted": the top rune of the Rune Deck goes to the base exhausted'
+rules: [channel]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "431.1, 431.2" }
+tags: [channel, trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:prospector] }
+script:
+  - expect:
+      state:
+        players.P1.rune_deck.count: 10
+        players.P1.base.count: 2
+  # Prospector (2 energy): "When you play me, channel 1 rune exhausted."
+  - P1: { play: { card: test:prospector, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 9
+    players.P1.base.count: 4
+    players.P1.base.cards.2.card: test:prospector
+    players.P1.base.cards.3.exhausted: true

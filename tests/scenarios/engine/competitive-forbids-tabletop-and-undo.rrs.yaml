@@ -1,0 +1,23 @@
+id: engine/competitive-forbids-tabletop-and-undo
+title: Under the competitive policy there is no tabletop mode, no table edit and no undo
+rules: [engine.policy]
+tags: [engine, policy]
+ruleset: core-2026-10-09
+policy: competitive
+seed: 13
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - table: { by: P1, op: set_points, player: P1, value: 7 }
+  - expect_error: { kind: not_tabletop }
+  - switch: tabletop
+  - expect_error: { kind: permission_denied }
+  - P1: end_turn
+  - undo: 1
+  - expect_error: { kind: permission_denied }
+expect:
+  state:
+    engine.enforcement: strict
+    turn: 2
+    players.P1.points: 0

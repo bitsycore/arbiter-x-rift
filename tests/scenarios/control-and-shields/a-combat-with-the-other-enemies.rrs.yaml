@@ -1,0 +1,26 @@
+id: control-and-shields/a-combat-with-the-other-enemies
+title: '"Take control of an enemy unit at a battlefield. Ready it.": other enemies there, a combat starts'
+rules: [control.take-here]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3, test:unit-1] } }
+  players:
+    P1: { hand: [test:takeover], runes: 2 }
+script:
+  - P1: { play: { card: test:takeover, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.controller: P1
+    players.P2.trash.count: 1

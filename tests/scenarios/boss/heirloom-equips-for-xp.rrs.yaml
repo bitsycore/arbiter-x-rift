@@ -1,0 +1,24 @@
+id: boss/heirloom-equips-for-xp
+title: '"When you play this, gain 1 XP." / "[Equip] — Spend 1 XP"'
+rules: [cost.xp, attachment]
+sources:
+  - { kind: card-text, ref: "When you play this, gain 1 XP. [Equip] — Spend 1 XP" }
+tags: [equipment, xp]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-3], hand: [test:heirloom], runes: 0 }
+script:
+  - P1: { play: test:heirloom }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.xp: 1
+  - P1: { activate: { card: test:heirloom, target: "test:unit-3@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 5     # Heirloom gives +2; the XP is spent (0 is not shown)

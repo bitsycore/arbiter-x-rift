@@ -1,0 +1,22 @@
+id: pairs/slash-spares-a-big-unit
+title: '"… Then kill it if it has 3 Might or less.": a 5 Might unit stays'
+rules: [effect.sequence]
+sources:
+  - { kind: card-text, ref: "Choose a unit. If it's [Empowered], disempower it. Then kill it if it has 3 Might or less." }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:slash] }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:slash, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.count: 1

@@ -1,0 +1,29 @@
+name: Table or menu bug
+description: Something looks wrong, does not answer or is slow
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What you did, and what happened
+      description: A screenshot helps
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Windows, macOS, Linux, Android, iOS or the browser, and the device
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: On the About page
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: AxTable.log, from the player's folder (Settings, Open folder)

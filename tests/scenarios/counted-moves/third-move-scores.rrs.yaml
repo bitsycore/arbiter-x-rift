@@ -1,0 +1,36 @@
+id: counted-moves/third-move-scores
+title: 'ogn-205-298: the third move in a turn scores 1 point; the first two do not'
+rules: [trigger.nth-move, effect.move, move.standard]
+sources:
+  - { kind: card-text, ref: "The third time I move in a turn, you score 1 point." }
+tags: [move, trigger, score]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 0: { P1: [test:windrider] } }
+  players:
+    P1: { legend: test:kenji-legend, hand: [test:retreat], runes: 3 }
+script:
+  # First move: the legend's ability takes it back to base.
+  - P1: { activate: { card: test:kenji-legend, target: "test:windrider@P1" } }
+  - P1: { destination: "base:P1" }
+  - P1: pass
+  - P2: pass
+  # Second move: a standard move to a battlefield P1 already controls.
+  - P1: { move: { units: [test:windrider], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.points: 2   # the two holds at the start of the turn, nothing from the moves
+  # Third move: Fall Back takes it to base, and the trigger scores.
+  - P1: { play: { card: test:retreat, target: "test:windrider@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.points: 3   # the two holds and the third move
+    battlefields.0.units.count: 0

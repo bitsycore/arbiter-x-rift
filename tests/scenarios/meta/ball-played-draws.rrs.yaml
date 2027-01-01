@@ -1,0 +1,21 @@
+id: meta/ball-played-draws
+title: 'rad-146-167: played to a battlefield, its controller chooses "Draw 1"'
+rules: [keyword.deploy, effect.modes]
+sources:
+  - { kind: card-text, ref: "[Deploy] [Ganking] When you play or move this, choose one — • Draw 1. • Deal 2 to enemy units here." }
+tags: [gear, triggers, modes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:ball], runes: 4 }
+script:
+  - P1: { play: { card: test:ball, to: "battlefield:0" } }
+  - P1: { mode: 0 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2   # 1 + 1 draw phase - rad-146-167 + 1 drawn
+    battlefields.0.units.count: 1   # units and gear here

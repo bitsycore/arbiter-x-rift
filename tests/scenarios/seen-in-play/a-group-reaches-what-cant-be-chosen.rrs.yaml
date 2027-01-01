@@ -1,0 +1,24 @@
+id: seen-in-play/a-group-reaches-what-cant-be-chosen
+title: '"Deal 1 to all units at battlefields.": a unit that can''t be chosen by enemy spells is no exception'
+rules: [target.unchoosable, effect.group]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:warded, test:unit-3] } }
+  players:
+    P1: { hand: [test:tremor] }
+script:
+  - P1: { play: { card: test:tremor } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.1.units.cards.0.damage: 1
+    battlefields.1.units.cards.1.damage: 1

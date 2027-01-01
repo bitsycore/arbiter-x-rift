@@ -1,0 +1,23 @@
+id: tokens-and-discard/discard-the-whole-hand-without-choice
+title: With no more cards in hand than the discard count, they are all discarded without a choice
+rules: [discard]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "423.1, 158.1" }
+tags: [effect]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:scrapper] }
+script:
+  # The turn's draw leaves one card besides Scrapper; "discard 1" takes it.
+  - P1: { play: { card: test:scrapper, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 0
+    players.P1.trash.count: 1

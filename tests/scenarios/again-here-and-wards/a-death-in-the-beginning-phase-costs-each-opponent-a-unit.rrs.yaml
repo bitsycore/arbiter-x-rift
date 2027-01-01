@@ -1,0 +1,21 @@
+id: again-here-and-wards/a-death-in-the-beginning-phase-costs-each-opponent-a-unit
+title: '"The first time a friendly unit dies during your Beginning Phase each turn, each opponent must kill one of their units."'
+rules: [trigger.once, effect.each-player, keyword.temporary]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:grim-totem, test:spirit] }
+    P2: { hand: [], base: [test:unit-5] }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 1
+    players.P2.trash.count: 1

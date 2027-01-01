@@ -1,0 +1,271 @@
+# Test cards: counted moves and base Might from a move (ogn-205-298; rad-110-167),
+# digs that keep a card for a later play (ogn-115-298), keyword values (Dorrin, Pride
+# of Nazumah; rad-148-167), Deploy gear (Roderic's cards), units joining a combat (Ada,
+# Peacekeeper), Selka's cards (attacks at your battlefield, "when you reduce the Might", a total
+# Might cap, a spell from the trash below your points).
+
+# ogn-205-298: "[Ganking] The third time I move in a turn, you score 1 point."
+- id: test:windrider
+  name: Windrider
+  card_type: unit
+  energy_cost: 2
+  might: 4
+  keywords:
+  - ganking
+  triggers:
+  - when: move
+    effect:
+      do: score
+      points: 1
+    condition:
+      is: moves
+      who: me
+      times: 3
+  status: implemented
+
+# rad-110-167: "When I move, you may have another unit's base Might become 4 this
+# turn."
+- id: test:whimsical
+  name: Whimsical
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: move
+    effect:
+      do: base_might
+      amount: 4
+      target: other_unit
+    optional: true
+  status: implemented
+
+# ogn-115-298: "Each player looks at the top 5 cards of their Main Deck, chooses one,
+# then recycles the rest. Starting with the next player, each player plays those cards,
+# ignoring Energy costs."
+- id: test:future
+  name: Future
+  card_type: spell
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - do: each_player
+      effect:
+        do: dig
+        count: 5
+        take: keep
+    - do: each_player
+      effect:
+        do: play
+        target: chosen_card
+        cost: ignore_energy
+      from_next: true
+  status: implemented
+
+- id: test:dorrin-legend
+  name: Pride Legend
+  card_type: legend
+  domains:
+  - calm
+  - body
+  activated:
+  - energy: 1
+    exhaust: true
+    effect:
+      do: give_keywords
+      keywords:
+      - assault-from-shield
+      target: friendly_unit
+  status: implemented
+
+# rad-148-167: "[Action] Give a friendly unit [Shield 2] this turn, then deal damage
+# equal to its [Shield] to an enemy unit."
+- id: test:shield-strikes
+  name: Strikes
+  card_type: spell
+  energy_cost: 2
+  keywords:
+  - action
+  effect:
+    do: then
+    steps:
+    - do: give_keywords
+      keywords:
+      - shield:2
+      target: friendly_unit
+    - do: deal
+      amount:
+        keyword_of: first
+        keyword: shield
+      target: enemy_unit
+  status: implemented
+
+# rad-156-167: "[Deploy] When one or more friendly units attack here, give one of them
+# +2 Might this turn."
+- id: test:raised-banner
+  name: Demacian
+  card_type: gear
+  energy_cost: 1
+  keywords:
+  - deploy
+  triggers:
+  - when:
+      on: attack
+      who: friendly_unit_here
+      together: 1
+    effect:
+      do: might
+      amount: 2
+      target: friendly_unit_here
+  status: implemented
+
+- id: test:jarvan-legend
+  name: Exemplar Legend
+  card_type: legend
+  domains:
+  - body
+  - order
+  triggers:
+  - when:
+      you_play:
+        card_type: gear
+        keyword: deploy
+    effect:
+      do: pay
+      power:
+      - any
+      exhaust: true
+      effect:
+        do: move
+        target: friendly_unit
+        to: here
+    optional: true
+  status: implemented
+
+# rad-091-167: "Your gear with [Deploy] have [Action]. When I conquer, if
+# there is a friendly gear with [Deploy] here, channel 1 rune exhausted."
+- id: test:paragon
+  name: Paragon
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: conquer
+    effect:
+      do: channel
+      count: 1
+      exhausted: true
+    condition:
+      is: count
+      count:
+        objects:
+          what: gear
+          whose: friendly
+          at: here
+          where:
+            keyword: deploy
+      min: 1
+  auras:
+  - to:
+      what: gear
+      whose: friendly
+      at: hand
+      where:
+        keyword: deploy
+    grant:
+      keywords:
+      - action
+  status: implemented
+
+# unl-176-219: "[Ambush] When I attack, [Stun] an enemy unit here."
+- id: test:peacekeeper
+  name: Peacekeeper
+  card_type: unit
+  energy_cost: 2
+  might: 5
+  keywords:
+  - ambush
+  triggers:
+  - when: attack
+    effect:
+      do: stun
+      target: enemy_unit_here
+  status: implemented
+
+- id: test:selka-legend
+  name: Nine-Tailed Legend
+  card_type: legend
+  domains:
+  - calm
+  - mind
+  triggers:
+  - when:
+      on: attack
+      who: enemy_unit
+    effect:
+      do: might
+      amount: -1
+      target: it
+      minimum: 1
+    condition:
+      is: at_battlefield
+      who: it
+      controlled: true
+  status: implemented
+
+# rad-038-167: "[Disarm] When you reduce the Might of an enemy unit here by 1 or more,
+# give me +1 Might this turn."
+- id: test:confident
+  name: Confident
+  card_type: unit
+  energy_cost: 4
+  might: 4
+  keywords:
+  - disarm
+  triggers:
+  - when:
+      on: you_weaken
+      who: enemy_unit_here
+    effect:
+      do: might
+      amount: 1
+      target: me
+  status: implemented
+
+- id: test:fox-flame
+  name: Fox Fire
+  card_type: spell
+  energy_cost: 3
+  keywords:
+  - action
+  effect:
+    do: up_to
+    count: 40
+    total_might: 4
+    effect:
+      do: kill
+      target: any_unit_at_battlefield
+  status: implemented
+
+# ogn-112-298: "When I conquer, you may play a spell from your trash with Energy
+# cost less than your points without paying its Energy cost. Then recycle it."
+- id: test:evolutionary
+  name: Evolutionary
+  card_type: unit
+  energy_cost: 3
+  might: 6
+  keywords:
+  - ganking
+  triggers:
+  - when: conquer
+    effect:
+      do: where
+      filter:
+        below_points: true
+      effect:
+        do: play
+        target: trash_spell
+        cost: ignore_energy
+        recycle: true
+    optional: true
+  status: implemented

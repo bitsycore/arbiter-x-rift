@@ -1,0 +1,20 @@
+id: second-show/display-four-when-shown-off
+title: 'Play two 1 Might Recruit unit tokens to your base. If you showed off, play four to your base instead.: showing off a card costing 7'
+rules: [keyword.show-off, token]
+sources:
+  - { kind: card-text, ref: 'Play two 1 Might Recruit unit tokens to your base. If you showed off, play four to your base instead.' }
+tags: [tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:display, test:anthem], runes: 3 }
+script:
+  - P1: { play: { card: test:display, show_off: "test:anthem@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 9

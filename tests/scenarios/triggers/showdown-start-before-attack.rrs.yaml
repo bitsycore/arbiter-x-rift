@@ -1,0 +1,24 @@
+id: triggers/showdown-start-before-attack
+title: Start-of-showdown triggers go on the chain before attackers are designated; attack triggers land on top
+rules: [trigger.showdown-start, combat.triggers, chain.resolve]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "466.2.b, 466.2.c, 466.2.d" }
+tags: [trigger, combat, showdown]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { base: [test:tactician, test:berserker] }
+script:
+  - P1: { move: { units: [test:tactician, test:berserker], to: "battlefield:0" } }
+  - expect:
+      # Separate batches: no OrderTriggers between the start-of-showdown and the attack trigger.
+      decision: { player: P1, kind: priority }
+      state:
+        chain.@len: 2
+        chain.0.card: test:tactician
+        chain.1.card: test:berserker

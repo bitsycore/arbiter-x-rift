@@ -1,0 +1,25 @@
+id: seen-in-play/no-token-here-where-units-cant-be-played
+title: '"Units can''t be played here.": a unit token played "here" is not played'
+rules: [play.forbidden-here]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:roll-call], battlefield: test:battlefield-38 }
+script:
+  - P1: { play: { card: test:roll-call } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 1
+    players.P1.base.count: 4

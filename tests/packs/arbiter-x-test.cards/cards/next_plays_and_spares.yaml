@@ -1,0 +1,419 @@
+# Test cards: what the next card played gets, units each player spares, legends readied or
+# exhausted, copies of the source, plays from the trash by cost, and one-card wordings.
+
+# "When you play me, play two Reflection unit tokens here. They become copies of me."
+- id: test:twin
+  name: Twin
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: played
+    effect:
+      do: times
+      count: 2
+      effect:
+        do: then
+        steps:
+        - { do: token, token: { name: Reflection, card_type: unit }, count: 1, here: true }
+        - { do: become_copy, of: me }
+  status: implemented
+
+# "Choose one — Choose up to 3 cards from opponents' trashes. Their owners recycle them. Draw
+# 1."
+- id: test:grave-sweep
+  name: Grave Sweep
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: choose
+    one:
+    - do: up_to
+      count: 3
+      effect:
+        do: put
+        target: { what: card, whose: enemy, at: trash }
+        to: deck_bottom
+    - { do: draw, count: 1 }
+  status: implemented
+
+# "[Empowered][>] When I attack or defend, choose a unit here. Increase my Might to its Might
+# this turn, then give me +1 Might this turn."
+- id: test:mimic
+  name: Mimic
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  activated:
+  - energy: 0
+    exhaust: false
+    effect: { do: empower }
+  empowered:
+    triggers:
+    - when: attack
+      effect:
+        do: then
+        steps:
+        - { do: might_to, target: me, from: any_unit_here }
+        - { do: might, amount: 1, target: me }
+    - when: defend
+      effect:
+        do: then
+        steps:
+        - { do: might_to, target: me, from: any_unit_here }
+        - { do: might, amount: 1, target: me }
+  status: implemented
+
+# "Choose a friendly unit in your base. Deal damage equal to its Might to all enemy units at a
+# battlefield, then move your unit there."
+- id: test:charge-volley
+  name: Charge Volley
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: at_battlefield
+    effect:
+      do: then
+      steps:
+      - do: each
+        group: enemy_unit_here
+        effect:
+          do: deal
+          amount: { might_of: first }
+          target: any_unit
+      - { do: move, target: { what: unit, whose: friendly, at: base }, to: here }
+  status: implemented
+
+# "Move an enemy unit. Then choose another enemy unit at its destination. They deal damage
+# equal to their Mights to each other."
+- id: test:bait-and-clash
+  name: Lure
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: move, target: enemy_unit, to: chosen }
+    - do: choose_on_resolve
+      effect:
+        do: trade
+        target: enemy_unit
+        other: it
+  status: implemented
+
+# "When I attack, you may play an Equipment with Energy cost no more than {2}, ignoring its
+# cost, and attach it to me."
+- id: test:armory-rush
+  name: Armory Rush
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: attack
+    optional: true
+    effect:
+      do: choose_on_resolve
+      effect:
+        do: then
+        steps:
+        - do: where
+          filter: { max_energy: 2 }
+          effect:
+            do: play
+            target: { what: equipment, whose: friendly, at: hand }
+            cost: ignore
+        - { do: attach, target: it, to: me }
+  status: implemented
+
+# "Play up to 3 units and/or gear from your trash, each with Energy cost no more than {3} and
+# Power cost no more than [Rainbow], ignoring their costs."
+- id: test:trash-raid
+  name: Trash Raid
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: up_to
+    count: 3
+    effect:
+      do: where
+      filter: { max_energy: 3, max_power: 1 }
+      effect: { do: play, target: trash_unit_or_gear, cost: ignore }
+  status: implemented
+
+# "At the start of your Main Phase, you may kill 3 other friendly units and/or gear to score 1
+# point."
+- id: test:blood-altar
+  name: Blood Altar
+  card_type: gear
+  energy_cost: 1
+  triggers:
+  - when: start_of_main
+    optional: true
+    condition:
+      is: count
+      count: { objects: { what: unit_or_gear, whose: friendly, other: true } }
+      min: 3
+    effect:
+      do: then
+      steps:
+      - { do: kill, target: { what: unit_or_gear, whose: friendly, other: true } }
+      - { do: kill, target: { what: unit_or_gear, whose: friendly, other: true } }
+      - { do: kill, target: { what: unit_or_gear, whose: friendly, other: true } }
+      - { do: score, points: 1 }
+  status: implemented
+
+# "When you play me, spend any number of buffs. For each buff spent, channel 1 rune
+# exhausted."
+- id: test:buff-channeler
+  name: Buff Channeler
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: up_to
+      count: 40
+      effect:
+        do: where
+        filter: { buffed: true }
+        effect:
+          do: then
+          steps:
+          - { do: remove_buff, target: friendly_unit }
+          - { do: channel, count: 1, exhausted: true }
+  status: implemented
+
+# "Return any number of enemy Order units with total Might 5 or less to their owners' hands."
+- id: test:order-recall
+  name: Mass Recall
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: up_to
+    count: 40
+    total_might: 5
+    effect:
+      do: where
+      filter: { domain: order }
+      effect: { do: put, target: enemy_unit, to: hand }
+  status: implemented
+
+# "Deal 5 damage split among units at a single battlefield."
+- id: test:scatter-shot
+  name: Scatter Shot
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: at_battlefield
+    effect:
+      do: split
+      from: me
+      target: any_unit_here
+      amount: 5
+  status: implemented
+
+# "Once each turn, while I'm at a battlefield, you may pay {1}[Rainbow] less to play a gear."
+- id: test:gear-broker
+  name: Tinkerer
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  cost_changes:
+  - what: gear
+    first: true
+    energy: -1
+    power: -1
+    condition: { is: at_battlefield, who: me }
+  status: implemented
+
+# "When you play me, choose an opponent. They reveal their hand. You may pay 2 XP to choose a
+# card from their hand. If you do, they discard that card and draw 1."
+- id: test:interrogator
+  name: Interrogator
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: then
+      steps:
+      - { do: chosen_player, side: enemy, effect: { do: reveal_hand } }
+      - do: pay_or
+        xp: 2
+        effect:
+          do: chosen_player
+          side: enemy
+          effect:
+            do: then
+            steps:
+            - { do: reveal_hand, again: true, take: discard }
+            - { do: draw, count: 1 }
+        otherwise: { do: draw, count: 0 }
+  status: implemented
+
+# An Order unit.
+- id: test:order-2
+  name: Order Two
+  card_type: unit
+  domains: [order]
+  energy_cost: 2
+  might: 2
+  status: implemented
+
+# An Order unit.
+- id: test:order-3
+  name: Order Three
+  card_type: unit
+  domains: [order]
+  energy_cost: 3
+  might: 3
+  status: implemented
+
+# "When you conquer here, the next unit you play this turn has [Accelerate]."
+- id: test:trophy-grounds
+  name: Trophy Grounds
+  card_type: battlefield
+  triggers:
+  - when: conquer
+    effect:
+      do: next_costs_less
+      play: { card_type: unit }
+      this_turn: true
+      keywords: [accelerate]
+  status: implemented
+
+# "Exhaust: The next spell you play this turn deals 1 Bonus Damage."
+- id: test:spell-primer
+  name: Spell Primer
+  card_type: gear
+  energy_cost: 1
+  activated:
+  - energy: 0
+    exhaust: true
+    effect:
+      do: next_costs_less
+      play: { card_type: spell }
+      this_turn: true
+      keywords: ['bonus-damage:1']
+  status: implemented
+
+# "Each player chooses a unit they control. Kill the rest."
+- id: test:keep-one
+  name: Final Stand
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: each_player
+      effect: { do: spare, target: friendly_unit }
+    - { do: the_rest }
+  status: implemented
+
+# "When you play me, ready or exhaust a legend."
+- id: test:legend-turner
+  name: Legend Turner
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect:
+      do: choose
+      one:
+      - { do: chosen_player, side: any, effect: { do: ready_legend } }
+      - { do: chosen_player, side: any, effect: { do: exhaust_legend } }
+  status: implemented
+
+# "When I move to a battlefield, give a friendly unit my keywords and +Might equal to my Might
+# this turn."
+- id: test:banner-herald
+  name: Herald
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  keywords: [tank]
+  triggers:
+  - when: move_to_battlefield
+    effect:
+      do: then
+      steps:
+      - { do: give_keywords, keywords: [], target: friendly_unit, mine: true }
+      - { do: double_might, target: it, of: me }
+  status: implemented
+
+# "For each friendly unit, you may spend its buff to ready it. Then buff all friendly units."
+- id: test:renewal
+  name: Renewal
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - do: choose_on_resolve
+      effect:
+        do: up_to
+        count: 40
+        effect:
+          do: where
+          filter: { buffed: true }
+          effect:
+            do: then
+            steps:
+            - { do: remove_buff, target: friendly_unit }
+            - { do: ready, target: it }
+    - do: each
+      group: friendly_unit
+      effect: { do: give_buff, target: any_unit }
+  status: implemented
+
+# "When you defend at a battlefield, you may move me there."
+- id: test:rearguard
+  name: Rearguard
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  triggers:
+  - when: you_defend
+    optional: true
+    effect: { do: move, target: me, to: there }
+  status: implemented
+
+# "Move any number of enemy units with the same controller and a total Might of 8 or less to a
+# single location."
+- id: test:herding
+  name: Herding
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: up_to
+    count: 40
+    total_might: 8
+    effect: { do: move, target: enemy_unit, to: chosen }
+  status: implemented
+
+# "When you play your first card each turn, if I'm at a battlefield, your next card this
+# turn costs {2} less."
+- id: test:dawn-heron
+  name: Dawn Heron
+  card_type: unit
+  energy_cost: 3
+  might: 3
+  triggers:
+  - when:
+      you_play: {}
+    effect:
+      do: next_costs_less
+      energy: 2
+      this_turn: true
+    condition:
+      all:
+      - is: count
+        count: cards_played
+        min: 1
+        max: 1
+      - is: at_battlefield
+        who: me
+  status: implemented

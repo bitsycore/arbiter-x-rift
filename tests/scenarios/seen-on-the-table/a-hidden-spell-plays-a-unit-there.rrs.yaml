@@ -1,0 +1,29 @@
+id: seen-on-the-table/a-hidden-spell-plays-a-unit-there
+title: 'A unit a hidden spell plays from the hand goes to its battlefield, not to another one you control'
+rules: [hidden.plays-there, play.by-effect]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.d" }
+tags: [hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] }, 1: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:hidden-help, test:unit-1], runes: 2 }
+script:
+  - P1: { hide: { card: test:hidden-help, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:hidden-help } }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:unit-1@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 2
+    battlefields.1.units.count: 1

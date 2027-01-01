@@ -1,0 +1,23 @@
+id: alpha/decree-kills-damaged-units
+title: "After the spell, a unit that takes damage this turn is killed"
+rules: [effect.later]
+sources:
+  - { kind: card-text, ref: "When any unit takes damage this turn, kill it." }
+tags: [spell, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:decree, test:strike], runes: 4 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: test:decree }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:strike, target: "test:unit-5@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1

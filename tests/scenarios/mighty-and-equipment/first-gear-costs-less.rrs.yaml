@@ -1,0 +1,25 @@
+id: mighty-and-equipment/first-gear-costs-less
+title: '"While you control this battlefield, the first friendly non-token gear played each turn costs {1} less.": with 2 runes, {1} gear costs {0}, {1}, {1}; a fourth can''t be paid'
+rules: [cost.discount]
+sources:
+  - { kind: card-text, ref: "While you control this battlefield, the first friendly non-token gear played each turn costs {1} less." }
+tags: [costs, battlefields]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { battlefield: test:battlefield-21, hand: [test:blade, test:blade, test:blade, test:blade] }
+script:
+  - P1: { play: { card: test:blade } }
+  - P1: { play: { card: test:blade } }
+  - P1: { play: { card: test:blade } }
+  - P1: { play: { card: test:blade } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2     # one Blade and the card drawn this turn

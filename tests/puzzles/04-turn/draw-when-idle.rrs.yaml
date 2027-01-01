@@ -1,0 +1,15 @@
+id: puzzles/04-turn/draw-when-idle
+title: 'Nothing else to do: play the card that draws'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:insight], runes: 1 }
+script:
+  - bot: P1
+expect:
+  state:
+    players.P1.trash.count: 1

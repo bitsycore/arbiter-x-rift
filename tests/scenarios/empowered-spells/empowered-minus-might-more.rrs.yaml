@@ -1,0 +1,26 @@
+id: empowered-spells/empowered-minus-might-more
+title: 'ven-069-166, Empowered: "If a spell or ability you control would give -Might to a unit it chooses, it gives an additional -1 Might."'
+rules: [effect.might-more, keyword.empower]
+sources:
+  - { kind: card-text, ref: "If a spell or ability you control would give -Might to a unit it chooses, it gives an additional -1 Might." }
+tags: [units, might, empower]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:isolde-awakened], hand: [test:dance], runes: 2 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { activate: { card: test:isolde-awakened, ability: 0 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  # +2 to Isolde (not changed), -2 to the enemy, plus 1.
+  - P1: { play: { card: test:dance, target: "test:isolde-awakened@P1", target2: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 6
+    players.P2.base.cards.0.might: 2

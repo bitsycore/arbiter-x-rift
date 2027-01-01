@@ -1,0 +1,26 @@
+id: turn-rules-and-deeds/move-to-where-its-controller-has-units
+title: '"Move an enemy unit to a location where there''s a unit with the same controller."'
+rules: [effect.move]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:regroup] }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:regroup, target: "test:unit-3@P2", to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:regroup, target: "test:unit-3@P2", to: "base:P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.count: 0
+    players.P2.base.count: 2

@@ -1,0 +1,29 @@
+id: triggers/dies-trigger-draws
+title: A "when I die" ability triggers from the trash after lethal damage is cleaned up
+rules: [trigger.queue, cleanup.lethal]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Triggered abilities; Cleanup 3a" }
+tags: [trigger, death]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike], base: [test:martyr] }
+script:
+  - P1: { play: { card: test:strike, target: "test:martyr@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.0.card: test:martyr
+        players.P1.trash.count: 2
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # Hand set to [Strike]: 1 - Strike + 1 draw phase + 1 from Martyr
+    players.P1.hand.count: 2

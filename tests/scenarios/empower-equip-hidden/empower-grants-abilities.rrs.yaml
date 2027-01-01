@@ -1,0 +1,26 @@
+id: empower-equip-hidden/empower-grants-abilities
+title: Empower makes the card Empowered, which turns on its Empowered abilities; it can't be Empowered twice
+rules: [keyword.empower, keyword.empowered, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "827.1.c.1, 828.1.b.1, 442.1.b" }
+tags: [keyword, ability]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:brute], runes: 2 }
+script:
+  # Brute: Might 3; Empower {2}; Empowered: +2 Might and Ganking.
+  - P1: { activate: { card: test:brute } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:brute } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.card: test:brute
+    players.P1.base.cards.0.empowered: true
+    players.P1.base.cards.0.might: 5

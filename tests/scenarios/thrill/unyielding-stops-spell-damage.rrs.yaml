@@ -1,0 +1,23 @@
+id: thrill/unyielding-stops-spell-damage
+title: '"Prevent all spell and ability damage this turn.": a spell deals no damage, for both players'
+rules: [damage.prevent-spells]
+sources:
+  - { kind: card-text, ref: 'Prevent all spell and ability damage this turn.' }
+tags: [damage, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unyielding, test:strike], base: [test:unit-3] }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: test:unyielding }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 0

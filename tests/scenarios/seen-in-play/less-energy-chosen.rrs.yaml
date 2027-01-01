@@ -1,0 +1,21 @@
+id: seen-in-play/less-energy-chosen
+title: '"Your spells that choose me cost {1} or [Rainbow] less.": the Energy taken off, the Power paid'
+rules: [cost.either, cost.change.chooses-me]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:inferno], base: [test:spell-friend] }
+script:
+  - P1: { play: { card: test:inferno, target: "test:spell-friend@P1" } }
+  - P1: { pay: [fury] }
+expect:
+  state:
+    players.P1.base.cards.@len: 2
+    players.P1.base.cards.1.exhausted: false

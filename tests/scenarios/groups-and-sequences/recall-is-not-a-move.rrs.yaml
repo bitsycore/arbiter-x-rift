@@ -1,0 +1,25 @@
+id: groups-and-sequences/recall-is-not-a-move
+title: '"Move a unit from a battlefield to its base" recalls it to its controller''s base (a recall, not a move)'
+rules: [recall, trigger.optional, trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "456, 458" }
+tags: [effect, trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:herder], runes: 2 }
+script:
+  - P1: { play: { card: test:herder, to: base } }
+  - P1: use
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.1.units.count: 0
+    players.P2.base.cards.0.card: test:unit-3

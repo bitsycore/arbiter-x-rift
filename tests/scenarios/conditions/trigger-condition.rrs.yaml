@@ -1,0 +1,31 @@
+id: conditions/trigger-condition
+title: '"When you play me, if you control 2 or more other gear, draw 1.": checked as it triggers'
+rules: [trigger.condition, condition.control]
+sources:
+  - { kind: card-text, ref: "When you play me, if you control 3 or more other gear, draw 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383.2.a.1" }
+tags: [conditions, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:tinker, test:tinker, test:sled], base: [test:catapult], runes: 3 }
+script:
+  # One gear: it doesn't trigger, nothing goes on the chain.
+  - P1: { play: test:tinker }
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        players.P1.hand.count: 3
+  # Two gear: it triggers and draws.
+  - P1: { play: test:sled }
+  - P1: { play: test:tinker }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2
+    players.P1.base.count: 9

@@ -1,0 +1,24 @@
+id: repeats-and-control/exhaust-the-legend-to-move-units
+title: '"You may exhaust your legend as an additional cost to play me. When you play me, if you paid the additional cost, move any number of your units to an open battlefield."'
+rules: [cost.action, effect.move]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { legend: test:gold-baron, hand: [test:olmo], base: [test:unit-3, test:unit-1] }
+script:
+  - P1: { play: { card: test:olmo, to: base, cost: test:gold-baron } }
+  - P1: { target: "test:unit-3@P1" }
+  - P1: { target: "test:unit-1@P1" }
+  - P1: no_target
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.legend.cards.0.exhausted: true
+    battlefields.0.units.count: 2

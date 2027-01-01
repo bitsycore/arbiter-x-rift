@@ -1,0 +1,24 @@
+id: shadows/ruthless-unpaid-deals-three
+title: '"Deal 3 to a unit at a battlefield": the discard left out'
+rules: [cost.action, cost.additional.optional]
+sources:
+  - { kind: card-text, ref: "Deal 3 to a unit at a battlefield. If you paid the additional cost, deal 5 to it instead." }
+tags: [costs, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:ruthless, test:unit-1], runes: 3 }
+script:
+  - P1: { play: { card: test:ruthless, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.damage: 3
+    players.P1.trash.count: 1

@@ -1,0 +1,25 @@
+id: again-here-and-wards/double-the-equipment-might
+title: '"Each Equipment attached to me gives double its base Might bonus."'
+rules: [equipment.double, keyword.equip]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:dual-wielder, test:cutlass, test:unit-1, test:hexplate] }
+script:
+  - P1: { activate: { card: test:cutlass, target: "test:dual-wielder@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:hexplate, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.might: 6
+    players.P1.base.cards.2.might: 2

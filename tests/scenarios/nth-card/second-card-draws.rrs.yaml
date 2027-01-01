@@ -1,0 +1,29 @@
+id: nth-card/second-card-draws
+title: '"When you play your second card in a turn, draw 1.": the first card does not trigger it, the second does, the third does not'
+rules: [trigger.you-play]
+sources:
+  - { kind: card-text, ref: "When you play your second card in a turn, give me +2 Might this turn and ready me." }
+tags: [triggers, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unit-1, test:unit-1, test:unit-1], base: [test:cadence], runes: 1 }
+script:
+  - P1: { play: { card: test:unit-1, to: base } }
+  - expect:
+      state:
+        players.P1.hand.count: 3          # three Scouts and the turn's draw, one played
+  - P1: { play: { card: test:unit-1, to: base } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.hand.count: 3          # one more played; the trigger resolves: 1 drawn
+  - P1: { play: { card: test:unit-1, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2

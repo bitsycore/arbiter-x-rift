@@ -1,0 +1,16 @@
+id: puzzles/03-points/win-through-the-defender
+title: 'One point from winning: the 5 Might unit beats the 1 Might defender'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [], base: [test:unit-5, test:unit-1], points: 7 }
+script:
+  - bot: P1
+expect:
+  winner: P1

@@ -1,0 +1,29 @@
+id: bombs/short-fused-bomb-deals-three
+title: '"Abilities of friendly gear deal 1 Bonus Damage": a dying Bomb deals 3 instead of 2'
+rules: [token.bomb, damage.bonus]
+sources:
+  - { kind: card-text, ref: "Abilities of friendly gear deal 1 Bonus Damage." }
+  - { kind: core-rules, version: 2026-10-09, ref: "712-715" }
+tags: [tokens, gear, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:demolitionist, test:shatter], base: [test:short-fused], runes: 3 }
+script:
+  - P1: { play: test:demolitionist }
+  - P1: { destination: "battlefield:0" }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:shatter, target: "token:bomb:0:deploy@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 0
+    players.P2.trash.count: 1

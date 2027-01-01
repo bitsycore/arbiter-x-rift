@@ -1,0 +1,26 @@
+id: proving-grounds/play-to-an-open-battlefield
+title: '"You may play me to an open battlefield.": a battlefield no one controls and no unit is at; not one the opponent holds'
+rules: [keyword.play-to-open]
+sources:
+  - { kind: card-text, ref: "You may play me to an open battlefield." }
+tags: [play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:wanderer, test:wanderer], runes: 0 }
+script:
+  - expect:
+      state:
+        battlefields.1.controller: P2
+  - P1: { play: { card: test:wanderer, to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:wanderer, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.cards.0.card: test:wanderer

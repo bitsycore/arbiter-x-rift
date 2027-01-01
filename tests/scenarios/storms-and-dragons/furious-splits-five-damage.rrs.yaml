@@ -1,0 +1,32 @@
+id: storms-and-dragons/furious-splits-five-damage
+title: 'ogn-041-298: as it attacks, 5 damage is split among the enemy units here, point by point (1 to a Scout, 4 to a Soldier), and both die'
+rules: [damage.split]
+sources:
+  - { kind: card-text, ref: "When I attack, deal 5 damage split among any number of enemy units here." }
+tags: [trigger, damage, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-3] } }
+  players:
+    P1: { base: [test:furious] }
+script:
+  - P1: { move: { units: [test:furious], to: "battlefield:0" } }
+  # The units it is split among are chosen as the ability goes on the chain (rule 355.14).
+  - P1: { target: "test:unit-1@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:unit-1@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - P1: { target: "test:unit-3@P2" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    players.P2.trash.count: 2

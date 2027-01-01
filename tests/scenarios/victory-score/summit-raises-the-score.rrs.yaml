@@ -1,0 +1,18 @@
+id: victory-score/summit-raises-the-score
+title: '"Increase the points needed to win the game by 1.": with this battlefield in play, 9 points are needed (Duel)'
+rules: [victory.raise]
+sources:
+  - { kind: card-text, ref: "Increase the points needed to win the game by 1." }
+tags: [setup, battlefield]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { battlefield: test:battlefield-13 }
+script: []
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    victory_score: 9

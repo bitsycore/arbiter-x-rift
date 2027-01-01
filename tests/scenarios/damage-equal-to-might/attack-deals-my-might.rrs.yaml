@@ -1,0 +1,26 @@
+id: damage-equal-to-might/attack-deals-my-might
+title: '"When I attack, deal damage equal to my Might to an enemy unit here": the defender dies before combat'
+rules: [effect.deal-might, trigger.target]
+sources:
+  - { kind: card-text, ref: "When I attack, deal damage equal to my Might to an enemy unit here." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [trigger, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:gladiator] }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+script:
+  - P1: { move: { units: [test:gladiator], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    # Gladiator's 4 kills the 3 Might defender; nobody is left to fight, so P1 conquers.
+    battlefields.1.controller: P1
+    battlefields.1.units.count: 1
+    battlefields.1.units.cards.0.damage: 0
+    players.P2.trash.count: 1

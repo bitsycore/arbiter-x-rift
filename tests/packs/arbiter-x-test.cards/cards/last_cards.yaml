@@ -1,0 +1,209 @@
+# Test cards: units banished with an Equipment, a look before a reveal, a unit an opponent
+# must play, the rest recycled, a spell its target's controller plays again, and more.
+
+# "[Equip] {1}. {1}, Banish this: Play all units banished with this, ignoring their costs.
+# (Use only if unattached.) Attached: +2 Might. [Deathknell] — Banish me."
+- id: test:zero-drive
+  name: Zero Drive
+  card_type: gear
+  energy_cost: 1
+  tags: [Equipment]
+  equipment:
+    might: 2
+    triggers:
+    - when: dies
+      effect: { do: put, target: me, to: banishment }
+  activated:
+  - energy: 1
+    exhaust: false
+    effect: { do: equip, target: friendly_unit }
+  - energy: 1
+    exhaust: false
+    banish_self: true
+    effect:
+      do: each
+      group: { what: unit, whose: any, at: chosen }
+      effect: { do: play, target: chosen_card, cost: ignore }
+  status: implemented
+
+# "If you would reveal cards from a deck, look at the top card first. You may recycle it. Then
+# reveal those cards."
+- id: test:hatchling
+  name: Hatchling
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  keywords: [peek-before-reveal]
+  status: implemented
+
+# "Reveal the top 2 cards of your Main Deck, then recycle them. Draw 1 for each unit
+# revealed." (a reveal)
+- id: test:census
+  name: Census
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: reveal_top, count: 2, filter: { min_might: 1 } }
+    - { do: times, count: revealed, effect: { do: draw, count: 1 } }
+  status: implemented
+
+# "Choose a battlefield. An opponent reveals their hand. You may choose a unit from it. They
+# play that unit to that battlefield, ignoring any and all costs. When they do, [Stun] it."
+- id: test:skewer
+  name: Skewer
+  card_type: spell
+  energy_cost: 1
+  effect:
+    do: at_battlefield
+    effect:
+      do: then
+      steps:
+      - do: chosen_player
+        side: enemy
+        effect: { do: reveal_hand, what: unit, may: true, take: owner_plays }
+      - { do: stun, target: it }
+  status: implemented
+
+# "As an additional cost to play this, pay any amount of Power. Banish that many units you control, then for each, its owner plays
+# that unit back to the same location, ignoring its cost."
+- id: test:rewind
+  name: Rewind
+  card_type: spell
+  domains: [fury]
+  energy_cost: 1
+  any_power: true
+  effect:
+    do: then
+    steps:
+    - do: times
+      count: paid
+      effect:
+        do: choose_on_resolve
+        effect: { do: put, target: friendly_unit, to: banishment_kept }
+    - do: each
+      group: { what: unit, whose: any, at: chosen }
+      effect:
+        do: its_controller
+        owner: true
+        effect: { do: play, target: chosen_card, cost: ignore, same_place: true, or_base: true }
+  status: implemented
+
+# "Each player chooses 2 units, 2 gear, 2 runes, and 2 cards in their hands. Recycle the
+# rest."
+- id: test:judgment
+  name: Judgment
+  card_type: spell
+  energy_cost: 2
+  effect:
+    do: then
+    steps:
+    - { do: times, count: 2, effect: { do: each_player, effect: { do: spare, target: friendly_unit } } }
+    - { do: times, count: 2, effect: { do: each_player, effect: { do: spare, target: friendly_gear } } }
+    - { do: times, count: 2, effect: { do: each_player, effect: { do: spare, target: { what: rune, whose: friendly } } } }
+    - { do: times, count: 2, effect: { do: each_player, effect: { do: spare, target: { what: card, whose: friendly, at: hand } } } }
+    - { do: the_rest, recycle: true }
+  status: implemented
+
+# "Deal 2 to a unit. Its controller may play this spell again for [Rainbow]. If they do, this
+# deals 1 additional Bonus Damage for each time this spell has dealt damage this turn."
+- id: test:grenade
+  name: Grenade
+  card_type: spell
+  domains: [fury]
+  energy_cost: 1
+  effect:
+    do: then
+    steps:
+    - { do: deal, amount: { plus: 2, count: spell_hits }, target: any_unit }
+    - { do: replay, cost: any, by_target: true }
+  status: implemented
+
+# "When you play this, banish your hand and trash, then [Burn 2]. Skip your Draw Phase. You
+# may play cards from your trash. If a card would go to your trash from anywhere other than
+# your Main Deck, banish it instead."
+- id: test:riches
+  name: Riches
+  card_type: gear
+  energy_cost: 1
+  keywords: [skip-draw, play-from-trash, trash-to-banish]
+  triggers:
+  - when: played
+    effect:
+      do: then
+      steps:
+      - { do: each, group: { what: card, whose: friendly, at: hand }, effect: { do: put, target: { what: card, whose: friendly, at: hand }, to: banishment } }
+      - { do: each, group: { what: card, whose: friendly, at: trash }, effect: { do: put, target: { what: card, whose: friendly, at: trash }, to: banishment } }
+      - { do: burn, count: 2 }
+  status: implemented
+
+# "[Equip] {1}. As this is attached to a unit, copy that unit's text to this Equipment's
+# effect text for as long as this is attached to it."
+- id: test:echo-blade
+  name: Echo Blade
+  card_type: gear
+  energy_cost: 1
+  tags: [Equipment]
+  keywords: [copies-text]
+  activated:
+  - energy: 1
+    exhaust: false
+    effect: { do: equip, target: friendly_unit }
+  status: implemented
+
+# "When I move, draw 1." (a text to copy)
+- id: test:runner-girl
+  name: Runner Girl
+  card_type: unit
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: move
+    effect: { do: draw, count: 1 }
+  status: implemented
+
+# "If this is in your deck, choose 3 different legends in addition to your starting legend.
+# When you play me, choose one of those legends and add it to your Legend Zone while I'm on
+# the board."
+- id: test:blender
+  name: Blender
+  card_type: unit
+  energy_cost: 2
+  might: 3
+  keywords: [extra-legends]
+  triggers:
+  - when: played
+    effect: { do: choose_legend }
+  status: implemented
+
+# A card printed "Unit Gear": "(I enter exhausted.) When you play me, if you control 3 or
+# more other gear, draw 1."
+- id: test:patch-poro
+  name: Patch Poro
+  card_type: unit
+  also_gear: true
+  energy_cost: 2
+  might: 2
+  triggers:
+  - when: played
+    effect: { do: draw, count: 1 }
+    condition:
+      is: count
+      count: other_gear
+      min: 3
+  status: implemented
+
+# Two abilities of one card that trigger together: "When you play me, draw 1. When you play
+# me, give me +2 Might this turn."
+- id: test:twin-herald
+  name: Twin Herald
+  card_type: unit
+  energy_cost: 1
+  might: 2
+  triggers:
+  - when: played
+    effect: { do: draw, count: 1 }
+  - when: played
+    effect: { do: might, amount: 2, target: me }
+  status: implemented

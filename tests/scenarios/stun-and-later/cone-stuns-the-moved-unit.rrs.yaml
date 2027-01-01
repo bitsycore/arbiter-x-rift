@@ -1,0 +1,29 @@
+id: stun-and-later/cone-stuns-the-moved-unit
+title: '"When you play this, you may move an enemy unit." then "When you move an enemy unit, you may exhaust this to [Stun] it."'
+rules: [trigger.by-you, stun]
+sources:
+  - { kind: card-text, ref: "When you move an enemy unit, you may exhaust this to [Stun] it." }
+tags: [triggers, gear, stun]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:cone] }
+script:
+  - P1: { play: test:cone }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: choose_destination } }
+  - P1: { destination: "base:P2" }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.stunned: true
+    players.P1.base.cards.2.exhausted: true

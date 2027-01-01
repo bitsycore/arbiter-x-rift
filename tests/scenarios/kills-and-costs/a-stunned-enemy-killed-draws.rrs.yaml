@@ -1,0 +1,29 @@
+id: kills-and-costs/a-stunned-enemy-killed-draws
+title: '"When you kill a stunned enemy unit, you may exhaust this to draw 1."'
+rules: [trigger.you-kill]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:frost, test:strike], base: [test:kill-shrine], runes: 1 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:frost, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: use
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P2.trash.count: 1

@@ -1,0 +1,32 @@
+id: triggers/legend-ability-readies
+title: A legend's exhaust ability can be used once per turn; the legend readies in its controller's Awaken Phase
+rules: [ability.activated, turn.awaken]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "377-381 Activated Abilities; Awaken Phase" }
+tags: [ability, activated, legend]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-scholar, hand: [] }
+script:
+  - P1: { activate: test:legend-scholar }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.hand.count: 2   # 1 draw phase + 1 from the legend
+        players.P1.legend.cards.0.exhausted: true
+  - P1: { activate: test:legend-scholar }
+  - expect_error: { kind: illegal }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { activate: test:legend-scholar }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 4   # + draw phase + legend again

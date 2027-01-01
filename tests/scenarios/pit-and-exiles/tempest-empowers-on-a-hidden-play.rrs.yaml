@@ -1,0 +1,28 @@
+id: pit-and-exiles/tempest-empowers-on-a-hidden-play
+title: "A card played from face down empowers the legend"
+rules: [trigger.you-play]
+sources:
+  - { kind: card-text, ref: "When you play a card from anywhere other than your hand, empower me." }
+tags: [legend, empower]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { legend: test:legend-tempest, hand: [test:tornado], runes: 2 }
+script:
+  - P1: { hide: { card: test:tornado, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:tornado, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: decline
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.legend.cards.0.empowered: true

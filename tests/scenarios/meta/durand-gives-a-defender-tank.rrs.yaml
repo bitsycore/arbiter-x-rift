@@ -1,0 +1,27 @@
+id: meta/durand-gives-a-defender-tank
+title: 'rad-161-167: the defender gives its 3 Might unit [Tank]; the 3 damage goes to it, and the 1 Might unit survives'
+rules: [trigger.defend-here, combat.damage.assignment]
+sources:
+  - { kind: card-text, ref: "When you defend here, choose a unit you control here. Give it [Tank] this combat. (It must be assigned combat damage first.)" }
+tags: [triggers, battlefields, combat, tank]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1, test:unit-3] } }
+  players:
+    P1: { battlefield: test:durand }
+    P2: { base: [test:unit-3] }
+script:
+  - P2: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: choose_target } }
+  - P1: { target: "test:unit-3@P1" }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.card: test:unit-1
+    players.P2.trash.count: 1

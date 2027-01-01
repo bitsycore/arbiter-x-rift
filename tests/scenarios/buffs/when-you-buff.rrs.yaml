@@ -1,0 +1,26 @@
+id: buffs/when-you-buff
+title: '"When you buff a friendly unit, you may pay {1} and exhaust this to ready it"'
+rules: [trigger.buffed, trigger.optional]
+sources:
+  - { kind: card-text, ref: "When you buff a friendly unit, you may pay [Body] and exhaust this to ready it." }
+tags: [buff, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unit-1, test:boon], base: [test:fogfall] }
+script:
+  # Scout enters exhausted, then is buffed: ogn-152-298 readies it.
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:boon, target: "test:unit-1@P1" } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.exhausted: true      # ogn-152-298
+    players.P1.base.cards.3.buffed: true
+    players.P1.base.cards.3.exhausted: false     # Scout

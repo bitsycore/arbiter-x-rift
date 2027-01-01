@@ -1,0 +1,23 @@
+[package]
+name = "arbiter-x-kernel-rift-bots"
+description = "Riftbound bots: EagerBot and TacticalBot (the generic Decider and RandomBot are in arbiter-x-kernel)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Scoped timers (`prof!`), for profiling runs only.
+prof = ["arbiter-x-kernel/prof", "arbiter-x-kernel-rift/prof"]
+
+[dependencies]
+arbiter-x-kernel.workspace = true
+arbiter-x-kernel-rift.workspace = true
+
+[dev-dependencies]
+# The tests read pack folders (YAML) and play the fuzz deck.
+arbiter-x-kernel-rift = { workspace = true, features = ["yaml", "test-cards"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,21 @@
+id: meta/flourish-no-gold-if-it-lives
+title: '"When it dies this turn, play a Gold gear token": a unit that survives gives none'
+rules: [effect.later]
+sources:
+  - { kind: card-text, ref: "Deal 3 to an enemy unit. When it dies this turn, play a Gold gear token exhausted." }
+tags: [spells, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:flourish], runes: 4 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:flourish, target: "test:unit-5@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.base.cards.0.card: test:unit-5
+    players.P1.base.count: 6     # six runes, no Gold

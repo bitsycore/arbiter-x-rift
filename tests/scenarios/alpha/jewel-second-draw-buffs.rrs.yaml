@@ -1,0 +1,28 @@
+id: alpha/jewel-second-draw-buffs
+title: "The second card drawn this turn gives a friendly unit +2 Might; the third does not"
+rules: [trigger.second-draw]
+sources:
+  - { kind: card-text, ref: "When you draw your second card each turn, give a friendly unit +2 Might this turn." }
+tags: [trigger, draw]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:insight, test:insight], base: [test:jewel], runes: 2 }
+script:
+  # The draw of the Draw Phase was the first.
+  - P1: { play: test:insight }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        battlefields.0.units.cards.0.might: 5
+  - P1: { play: test:insight }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.might: 5

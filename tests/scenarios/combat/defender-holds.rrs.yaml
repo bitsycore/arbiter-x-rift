@@ -1,0 +1,27 @@
+id: combat/defender-holds
+title: If the attackers all die, the defender keeps control and nobody conquers
+rules: [combat.damage, combat.cleanup]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Combat result" }
+tags: [combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { base: [test:unit-1] }
+script:
+  - P1: { move: { units: [test:unit-1], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.controller: P2
+    battlefields.0.contested_by: null
+    battlefields.0.units.cards.0.damage: 0
+    players.P1.trash.count: 1
+    players.P1.points: 0

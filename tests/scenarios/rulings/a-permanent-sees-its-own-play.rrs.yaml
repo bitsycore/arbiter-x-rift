@@ -1,0 +1,24 @@
+id: rulings/a-permanent-sees-its-own-play
+title: '"When you play a card, you may have my base Might become equal to that card''s Energy cost this turn.": the unit sees its own play (rad-069-167, rad-057-167)'
+rules: [trigger.you-play]
+sources:
+  - { kind: community, ref: "RiftJudge question 13081: rad-069-167 triggers on its own play" }
+  - { kind: faq, ref: "ogn-027-298: triggers are evaluated immediately after the event, at which point he is on the board" }
+tags: [triggers, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:guidebot], runes: 2 }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:guidebot, to: base } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 1

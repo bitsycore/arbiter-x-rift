@@ -1,0 +1,21 @@
+id: spent/library-not-for-the-other-player
+title: "unl-211-219: a player who does not control it does not Predict"
+rules: [count.spent, trigger.player-plays]
+sources:
+  - { kind: card-text, ref: "While you control this battlefield, when you play a spell, if you spent {4} or more, [Predict]." }
+tags: [battlefields, triggers, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:study], battlefield: test:library, runes: 4 }
+script:
+  - P1: { play: test:study }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }

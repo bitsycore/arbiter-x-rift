@@ -1,0 +1,28 @@
+id: combat/turn-player-orders-staged-fights
+title: With fights staged at two battlefields, the turn player chooses which one starts first
+rules: [cleanup.staging, showdown.focus]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Cleanup: staging showdowns and combats" }
+tags: [combat, staging]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units:
+    0: { P1: [test:unit-3], P2: [test:unit-1] }
+    1: { P1: [test:unit-3], P2: [test:unit-1] }
+script:
+  - expect:
+      decision: { player: P1, kind: choose_fight }
+  - P1: { fight: 1 }
+  - expect:
+      state:
+        showdown.battlefield: 1
+  # The other fight is the only one left staged: it starts on its own afterwards.
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 2
+    battlefields.0.controller: P1
+    battlefields.1.controller: P1

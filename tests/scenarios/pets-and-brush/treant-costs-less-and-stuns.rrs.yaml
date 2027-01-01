@@ -1,0 +1,25 @@
+id: pets-and-brush/treant-costs-less-and-stuns
+title: 'unl-196-219 costs {1} less for each of the four tags among your units, and with all four she stuns an enemy unit here as she attacks'
+rules: [count.pet-tags, cost.discount, stun]
+sources:
+  - { kind: card-text, ref: "Reduce my cost by {1} for each of the following tags among your units — Bird, Cat, Dog, and Poro." }
+  - { kind: card-text, ref: "When I attack while your units have all 4 tags, [Stun] an enemy unit here." }
+tags: [costs, trigger, tags]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:treant], base: [test:pet-bird, test:pet-cat, test:pet-dog, test:pet-poro], runes: 0 }
+script:
+  - P1: { play: { card: test:treant } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:treant], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.0.units.count: 1

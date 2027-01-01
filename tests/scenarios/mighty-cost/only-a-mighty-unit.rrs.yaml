@@ -1,0 +1,23 @@
+id: mighty-cost/only-a-mighty-unit
+title: '"As an additional cost to play this, kill a friendly [Mighty] unit.": a unit under 5 Might is not a choice; a Mighty one dies as it is paid'
+rules: [cost.action]
+sources:
+  - { kind: card-text, ref: "As an additional cost to play this, kill a friendly [Mighty] unit." }
+tags: [costs, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:pyre], base: [test:unit-3, test:unit-5], runes: 0 }
+script:
+  # Soldier has 3 Might: not Mighty.
+  - P1: { play: { card: test:pyre, cost: "test:unit-3@P1" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:pyre, cost: "test:unit-5@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.hand.count: 2

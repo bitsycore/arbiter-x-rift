@@ -1,0 +1,23 @@
+id: wanderer/weaker-unit
+title: 'sfd-173-221: a weaker friendly unit here is healed, exhausted and recalled instead'
+rules: [replacement.weaker, replacement.die]
+sources:
+  - { kind: card-text, ref: "If another unit you control here would die, if it has less Might than me, instead heal it, exhaust it, and recall it." }
+tags: [units, replacements]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:execute], runes: 4 }
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:celia-wanderer, test:unit-1] } }
+script:
+  - P1: { play: { card: test:execute, target: "test:unit-1@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 0
+    players.P2.base.cards.0.card: test:unit-1
+    players.P2.base.cards.0.exhausted: true

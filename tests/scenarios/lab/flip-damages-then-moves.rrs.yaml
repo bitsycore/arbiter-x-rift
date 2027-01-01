@@ -1,0 +1,25 @@
+id: lab/flip-damages-then-moves
+title: "\"Deal 2 to up to one enemy unit at a battlefield, then move a friendly unit.\""
+rules: [effect.up-to, effect.move]
+sources:
+  - { kind: card-text, ref: "Deal 2 to up to one enemy unit at a battlefield, then move a friendly unit." }
+tags: [spells, move]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:flip], base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:flip, target: "test:unit-3@P2", target2: "test:unit-1@P1", to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.1.units.cards.0.damage: 2
+    battlefields.0.units.count: 1

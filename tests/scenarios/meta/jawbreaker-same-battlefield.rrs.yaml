@@ -1,0 +1,26 @@
+id: meta/jawbreaker-same-battlefield
+title: '"Stun a friendly unit and an enemy unit at the same battlefield.": the enemy unit must be at the friendly unit''s battlefield'
+rules: [target.same-battlefield, stun]
+sources:
+  - { kind: card-text, ref: "Stun a friendly unit and an enemy unit at the same battlefield." }
+tags: [spells, targets]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units: { 0: { P2: [test:unit-3] }, 1: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:unit-1], hand: [test:jawbreaker] }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:unit-1], to: "battlefield:0" } }     # a showdown: P1 has the focus
+  - P1: { play: { card: test:jawbreaker, target: "test:unit-1@P1", target2: "test:unit-5@P2" } }
+  - expect_error: { kind: illegal }     # another battlefield
+  - P1: { play: { card: test:jawbreaker, target: "test:unit-1@P1", target2: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.cards.0.stunned: true
+    battlefields.0.units.cards.1.stunned: true

@@ -1,0 +1,23 @@
+id: lab/splitter-cheaper-by-highest-might
+title: "\"This spell's Energy cost is reduced by the highest Might among units you control.\": {8} with a 5 Might unit costs {3}"
+rules: [cost.discount]
+sources:
+  - { kind: card-text, ref: "This spell's Energy cost is reduced by the highest Might among units you control." }
+tags: [spells, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:splitter], base: [test:unit-5, test:unit-1], runes: 3 }
+script:
+  - P1: { play: { card: test:splitter, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.1.units.count: 0
+    players.P2.trash.count: 1

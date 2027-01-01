@@ -1,0 +1,28 @@
+id: control-and-shields/declined-it-dies
+title: '"The next time it dies this turn, you may pay [Fury] to recall it exhausted instead.": declined'
+rules: [replacement.die, replacement.paid]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:zap, test:strike], base: [test:armory, test:unit-1], runes: 2 }
+script:
+  - P1: { activate: { card: test:armory, target: "test:unit-1@P1" } }
+  - P1: { target: "test:zap@P1" }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: decline
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 3
+    players.P1.rune_deck.count: 8

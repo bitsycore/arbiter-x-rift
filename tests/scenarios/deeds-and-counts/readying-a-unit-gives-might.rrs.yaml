@@ -1,0 +1,24 @@
+id: deeds-and-counts/readying-a-unit-gives-might
+title: "When you ready a friendly unit, give it +1 Might this turn."
+rules: [trigger.chosen, effect.ready, trigger.watch]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:haven, test:unit-3], hand: [test:gale] }
+script:
+  # Exhausted by its move: a ready unit cannot be readied again (rule 416.1.b).
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  # Gale: "Move a friendly unit, then ready it."
+  - P1: { play: { card: test:gale, target: "test:unit-3@P1", to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.cards.0.exhausted: false
+    battlefields.1.units.cards.0.might: 4

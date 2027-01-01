@@ -1,0 +1,28 @@
+id: gear-targets/its-controller-draws
+title: '"Kill a gear. Its controller draws 2.": the gear''s controller draws, after it died'
+rules: [effect.its-controller, target.gear]
+sources:
+  - { kind: card-text, ref: "Kill a gear. Its controller draws 2." }
+  - { kind: card-text, ref: "Kill a gear. Its controller plays a Gold gear token exhausted." }
+tags: [targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:reclaim], runes: 4 }
+    P2: { base: [test:catapult] }
+script:
+  - expect:
+      state:
+        players.P2.hand.count: 4         # the opening hand
+  - P1: { play: { card: test:reclaim, target: "test:catapult@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.count: 0
+    players.P2.hand.count: 6
+    players.P1.hand.count: 1         # the turn-1 draw

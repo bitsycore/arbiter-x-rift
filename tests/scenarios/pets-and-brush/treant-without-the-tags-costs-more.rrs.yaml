@@ -1,0 +1,16 @@
+id: pets-and-brush/treant-without-the-tags-costs-more
+title: 'unl-196-219 with three of the four tags costs {3}: two runes cannot pay for her'
+rules: [count.pet-tags, cost.discount]
+sources:
+  - { kind: card-text, ref: "Reduce my cost by {1} for each of the following tags among your units — Bird, Cat, Dog, and Poro." }
+tags: [costs, tags]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:treant], base: [test:pet-bird, test:pet-cat, test:pet-dog], runes: 0 }
+script:
+  - P1: { play: { card: test:treant } }
+  - expect_error: { kind: illegal }

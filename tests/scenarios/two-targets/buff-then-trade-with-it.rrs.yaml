@@ -1,0 +1,25 @@
+id: two-targets/buff-then-trade-with-it
+title: '"Give a friendly unit +3 Might this turn. Then choose an enemy unit. They deal damage …": "they" is the buffed unit and the second target'
+rules: [target.two, target.it, effect.trade]
+sources:
+  - { kind: card-text, ref: "Give a friendly unit +3 Might this turn. Then choose an enemy unit. They deal damage equal to their Mights to each other." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.10.d, 418.1.d" }
+tags: [targets, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:duel], base: [test:unit-1], runes: 2 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:duel, target: "test:unit-1@P1", target2: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # 1 + 3 = 4 Might against 5: the enemy takes 4 and survives, the buffed unit takes 5 and dies.
+    players.P2.base.cards.0.damage: 4
+    players.P1.trash.count: 2       # Duel and the unit

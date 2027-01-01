@@ -1,0 +1,20 @@
+id: moon-and-painter/bloom-needs-a-mighty-unit
+title: 'A unit with less than 5 Might can''t pay "Exhaust a friendly [Mighty] unit"'
+rules: [cost.exhaust-unit]
+sources:
+  - { kind: card-text, ref: "Exhaust a friendly [Mighty] unit, Exhaust: Draw 1." }
+tags: [gear, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:bloom, test:unit-3], runes: 0 }
+script:
+  - P1: { activate: { card: test:bloom } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 1

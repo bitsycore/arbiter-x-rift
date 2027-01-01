@@ -1,0 +1,23 @@
+id: target-parts/another-unit-at-a-battlefield
+title: '"When you play me, return another unit at a battlefield to its owner''s hand.": a target written by its parts; a unit in a base is not at a battlefield'
+rules: [target.parts, target.other, target.at-battlefield]
+sources:
+  - { kind: card-text, ref: "When you play me, return another unit at a battlefield to its owner's hand." }
+tags: [targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:bouncer], base: [test:unit-1] }
+script:
+  - P1: { play: test:bouncer }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 0
+    players.P2.hand.count: 5
+    players.P1.base.count: 4      # two runes, unit-1 and Bouncer

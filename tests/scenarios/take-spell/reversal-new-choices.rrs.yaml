@@ -1,0 +1,31 @@
+id: take-spell/reversal-new-choices
+title: '"Gain control of a spell. You may make new choices for it.": the new controller chooses its target again'
+rules: [control.spell]
+sources:
+  - { kind: card-text, ref: "Gain control of a spell. You may make new choices for it." }
+tags: [chain, spells, choices]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:jab], base: [test:unit-1, test:unit-3], runes: 1 }
+    P2: { hand: [test:reversal], base: [test:unit-5], runes: 2 }
+script:
+  - P1: { play: { card: test:jab, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:reversal, target: "test:jab@P1" } }
+  - P2: pass
+  - P1: pass
+  # Jab is P2's now: "an enemy unit" is one of P1's.
+  - expect: { decision: { player: P2, kind: choose_target } }
+  - P2: { target: "test:unit-5@P2" }
+  - expect_error: { kind: illegal }
+  - P2: { target: "test:unit-1@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 2          # Jab (its owner's trash) and Scout
+    players.P2.base.cards.0.damage: 0

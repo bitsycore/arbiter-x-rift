@@ -1,0 +1,36 @@
+id: replays-itself/legend-discounts-next-unit-then-kills-it
+title: 'rad-139-167: "Disempower me, Exhaust: Reduce the cost of the next unit you play this turn by {2}[Rainbow] and give it "Kill me at end of turn.""'
+rules: [cost.next, effect.later, effect.end-of-turn]
+sources:
+  - { kind: card-text, ref: "Disempower me, Exhaust: Reduce the cost of the next unit you play this turn by {2}[Rainbow] and give it \"Kill me at end of turn.\"" }
+tags: [legends, costs, abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:rikko-legend, hand: [test:unit-3, test:unit-1] }
+script:
+  - P1: { activate: { card: test:rikko-legend } }
+  - P1: pass
+  - P2: pass
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:rikko-legend, ability: 1 } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:unit-3, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.legend.cards.0.empowered: null
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.trash.cards.0.card: test:unit-3
+    players.P1.trash.count: 1

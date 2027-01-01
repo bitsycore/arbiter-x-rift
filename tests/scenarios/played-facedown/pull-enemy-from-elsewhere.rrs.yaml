@@ -1,0 +1,28 @@
+id: played-facedown/pull-enemy-from-elsewhere
+title: '"When you play me from face down on your turn, you may move an enemy unit at a different location to my battlefield.": an enemy unit in its base is pulled to the battlefield, and fights there'
+rules: [trigger.played-facedown, keyword.hidden, target.parts]
+sources:
+  - { kind: card-text, ref: "[Hidden] [Backline] When you play me from face down on your turn, you may move an enemy unit at a different location to my battlefield." }
+tags: [trigger, hidden-info, moves]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:enchanter], runes: 2 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { hide: { card: test:enchanter, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:enchanter, to: "battlefield:0" } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 2
+    players.P2.trash.count: 1

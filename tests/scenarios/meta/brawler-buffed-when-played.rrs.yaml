@@ -1,0 +1,20 @@
+id: meta/brawler-buffed-when-played
+title: 'ogn-164-298: "When I''m played and when I conquer, buff me.": played, it gets a +1 Might buff'
+rules: [trigger.queue, buff]
+sources:
+  - { kind: card-text, ref: "When I'm played and when I conquer, buff me. (If I don't have a buff, I get a +1 Might buff.)" }
+tags: [units, triggers, buffs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:brawler], runes: 1 }
+script:
+  - P1: { play: test:brawler }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.3.buffed: true   # after the 3 runes
+    players.P1.base.cards.3.might: 3

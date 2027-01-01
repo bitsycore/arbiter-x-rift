@@ -1,0 +1,70 @@
+# Riftbound for Arbiter X: its rules, bots and tools, a workspace of its own. Nothing outside
+# this folder names these crates, so the kernel's workspace (the repository's root) builds
+# without it. It lives in `games/riftbound` of an Arbiter X checkout: the kernel and the
+# pack container are found by path, and the version beside each path is the one this game
+# was written for (Cargo refuses another). Builds go to the root's `target`
+# (`.cargo/config.toml` there), so nothing is built twice. Its table in AxTable is one more
+# workspace (`client/`), which needs SDL and Skia.
+[workspace]
+resolver = "3"
+members = [
+	"engine",
+	"bots",
+	"data/printings",
+	"tools/cli",
+	"data/recognizer",
+	"tools/scenario",
+]
+# Its table is another workspace. Named here because Cargo, reading a crate another
+# workspace asks for by path, takes the first workspace root it has already read above
+# that crate, before the nearest one.
+exclude = ["client"]
+
+# The version is Riftbound's (tagged `rift-vX.Y.Z`): every crate here carries it.
+[workspace.package]
+version = "0.22.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+arbiter-x-kernel = { path = "../../kernel", version = "0.11" }
+arbiter-x-pack = { path = "../../pack", version = "0.1", default-features = false }
+arbiter-x-scenario = { path = "../../scenario", version = "0.1" }
+arbiter-x-kernel-rift = { path = "engine", default-features = false }
+arbiter-x-kernel-rift-scenario = { path = "tools/scenario" }
+arbiter-x-kernel-rift-bots = { path = "bots" }
+arbiter-x-kernel-rift-printings = { path = "data/printings" }
+arbiter-x-kernel-rift-recognizer = { path = "data/recognizer" }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+serde_norway = "0.9"
+thiserror = "2"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+# The same list as the kernel's workspace: let-else, inline format arguments, method paths
+# instead of closures, nested or-patterns.
+[workspace.lints.clippy]
+manual_let_else = "warn"
+uninlined_format_args = "warn"
+redundant_closure_for_method_calls = "warn"
+unnested_or_patterns = "warn"
+implicit_clone = "warn"
+
+# The tools (self-play, tournaments, scenarios) are built for speed.
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+
+# Tests run on optimized rules: the property tests play thousands of steps (the hidden
+# information test took 12 minutes on a plain debug build).
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.dev.package.arbiter-x-kernel]
+opt-level = 2
+
+[profile.dev.package.arbiter-x-kernel-rift]
+opt-level = 2

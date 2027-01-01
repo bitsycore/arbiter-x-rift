@@ -1,0 +1,27 @@
+id: seen-on-the-table/a-dead-gear-comes-back-to-hand
+title: '"When a friendly gear at a battlefield dies, you may pay {1} to return it": the card that died is found in the trash'
+rules: [trigger.unit-dies, zone.put]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:banner-post, test:shatter], base: [test:mender], runes: 4 }
+script:
+  - P1: { play: { card: test:banner-post, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:shatter, target: "test:banner-post@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P1.hand.cards.1.card: test:banner-post

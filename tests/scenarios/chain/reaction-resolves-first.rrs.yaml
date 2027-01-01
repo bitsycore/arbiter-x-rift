@@ -1,0 +1,38 @@
+id: chain/reaction-resolves-first
+title: A Reaction played in response resolves before the spell it answers (newest first)
+rules: [chain.priority, chain.resolve, cleanup.lethal]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Chain: resolve the newest item first" }
+tags: [chain, reaction]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike], base: [test:unit-1] }
+    P2: { hand: [test:zap], base: [test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:zap, target: "test:unit-1@P1" } }
+  - expect:
+      decision: { player: P2, kind: priority }
+      state:
+        chain.@len: 2
+  - P2: pass
+  - P1: pass
+  - expect:
+      # Zap resolved and killed Unit 1; priority goes back to the controller of Strike.
+      decision: { player: P1, kind: priority }
+      state:
+        chain.@len: 1
+        players.P1.trash.count: 1
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 2
+    players.P2.trash.count: 1
+    players.P2.base.cards.0.damage: 2

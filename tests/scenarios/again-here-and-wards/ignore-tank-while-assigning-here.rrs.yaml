@@ -1,0 +1,26 @@
+id: again-here-and-wards/ignore-tank-while-assigning-here
+title: '"You ignore [Tank] while assigning combat damage here.": the other unit may be assigned damage first'
+rules: [combat.ignore-tank, combat.damage.assignment]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:tank-3, test:unit-1] } }
+  players:
+    P1: { hand: [], base: [test:piercer] }
+script:
+  - P1: { move: { units: [test:piercer], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: assign_damage } }
+  # Without it, the Bulwark must be assigned lethal damage first.
+  - P1: { assign: "test:unit-1@P2" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 1
+    players.P2.trash.cards.0.card: test:unit-1

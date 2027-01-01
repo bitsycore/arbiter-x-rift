@@ -1,0 +1,24 @@
+id: turn-rules-and-deeds/an-enemy-chosen-by-a-gear
+title: '"Use only if you''ve chosen an enemy unit this turn": by the ability of a gear too'
+rules: [count.chose-enemy-units]
+sources:
+  - { kind: card-text, ref: 'Use only if you''ve chosen an enemy unit this turn and only once each turn.' }
+tags: [abilities, conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:starved-wolf, test:catapult], runes: 2 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { activate: { card: test:catapult, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:starved-wolf } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.might: 3

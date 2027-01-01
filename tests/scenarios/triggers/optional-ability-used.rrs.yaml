@@ -1,0 +1,32 @@
+id: triggers/optional-ability-used
+title: A "you may" trigger asks its controller as it is finalized, before its target; using it applies the effect
+rules: [trigger.optional, trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383.3.a" }
+tags: [trigger, optional]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:firebrand], runes: 1 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: test:firebrand }
+  - expect:
+      decision: { player: P1, kind: use_ability }
+  - P1: use
+  - expect:
+      decision: { player: P1, kind: choose_target }
+  - P1: { target: "test:unit-1@P2" }
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.0.card: test:firebrand
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1

@@ -1,0 +1,36 @@
+scenario: burn-out/empty-deck-gives-opponent-a-point
+ruleset: core-2026-10-09
+state_hash: b2d35468ab2fe36c
+enforcement: Strict
+journal_len: 0
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":71,"card":"test:battlefield-1"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":72,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":73,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":74,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":75,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":76,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":77,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":78,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":79,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":80,"card":"test:filler-unit"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":82,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P1","object":83,"card":"test:rune-fury"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"burned_out","player":"P1","point_to":"P2"}
+  - {"event":"points_gained","player":"P2","amount":1,"reason":"burn_out","total":1}
+  - {"event":"drew","player":"P1","object":85,"card":"test:unit-5"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}

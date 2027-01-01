@@ -1,0 +1,28 @@
+id: conditional-auras/while-buffed
+title: '"While I''m buffed, I have an additional +1 Might": the buff and the bonus'
+rules: [aura, aura.condition, buff]
+sources:
+  - { kind: card-text, ref: "While I'm buffed, I have an additional +1 Might." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363, 702.3" }
+tags: [auras, buff]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:show-off], hand: [test:quartermaster], runes: 2 }
+script:
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 1
+  # Quartermaster buffs the only other friendly unit.
+  - P1: { play: { card: test:quartermaster, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.card: test:show-off
+    players.P1.base.cards.0.buffed: true
+    players.P1.base.cards.0.might: 3

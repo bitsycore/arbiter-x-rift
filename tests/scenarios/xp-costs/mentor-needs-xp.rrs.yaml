@@ -1,0 +1,21 @@
+id: xp-costs/mentor-needs-xp
+title: '"Spend 2 XP, …": with less XP than the cost, the ability can''t be activated'
+rules: [cost.xp, ability.activated]
+sources:
+  - { kind: card-text, ref: "Spend 2 XP, Exhaust: Draw 1." }
+tags: [cost, xp]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:mentor], xp: 1 }
+script:
+  - P1: { activate: { card: test:mentor } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.xp: 1
+    players.P1.base.cards.0.exhausted: false

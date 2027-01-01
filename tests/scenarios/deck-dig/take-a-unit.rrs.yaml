@@ -1,0 +1,30 @@
+id: deck-dig/take-a-unit
+title: '"Look at the top 3 cards. You may reveal a unit from among them and draw it. Recycle the rest."'
+rules: [effect.dig]
+sources:
+  - { kind: card-text, ref: "Look at the top 3 cards of your Main Deck. You may reveal a unit from among them and draw it. Recycle the rest." }
+  - { kind: core-rules, version: 2026-10-09, ref: "437" }
+tags: [deck, hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:scout], runes: 1, deck_top: [test:unit-1, test:zap, test:unit-5, test:unit-3] }  # unit-1 is the turn draw
+script:
+  - P1: { play: test:scout }
+  - P1: pass
+  - P2: pass
+  # Only units may be taken (not Zap), or none.
+  - expect:
+      decision: { player: P1, kind: dig, may: true }
+  - P1: { take: test:zap }
+  - expect_error: { kind: illegal }
+  - P1: { take: test:unit-5 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2
+    players.P1.hand.cards.1.card: test:unit-5
+    players.P1.main_deck.cards.0.card: test:filler-unit

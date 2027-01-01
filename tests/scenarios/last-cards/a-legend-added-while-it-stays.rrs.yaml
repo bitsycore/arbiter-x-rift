@@ -1,0 +1,23 @@
+id: last-cards/a-legend-added-while-it-stays
+title: '"When you play me, choose one of those legends and add it to your Legend Zone while I''m on the board."'
+rules: [effect.add-legend, deck.extra-legends]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:blender], extra_legends: [test:legend-scholar, test:legend-sands], runes: 2 }
+script:
+  - P1: { play: { card: test:blender } }
+  - until: { decision: { player: P1, kind: choose_mode } }
+  - P1: { mode: 1 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.legend.count: 2
+    players.P1.legend.cards.1.card: test:legend-sands

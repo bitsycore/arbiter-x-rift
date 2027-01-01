@@ -1,0 +1,29 @@
+id: picks-and-reveals/played-from-hidden-it-reveals-too
+title: '"When I defend or I''m played from [Hidden], reveal the top 5 cards of your Main Deck. …"'
+rules: [effect.reveal-top]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:trap-scout], deck_top: [test:unit-1, test:prowler, test:prowler, test:sneak, test:unit-1, test:unit-1], runes: 2 }
+    P2: { hand: [], base: [test:unit-3] }
+script:
+  - P1: { hide: { card: test:trap-scout, battlefield: 0 } }
+  - P1: { pay: [fury] }
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - P2: pass
+  - P1: { play: { card: test:trap-scout, to: "battlefield:0" } }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 1

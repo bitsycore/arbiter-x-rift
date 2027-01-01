@@ -1,0 +1,18 @@
+id: storms-and-dragons/wyvern-channels-one-more
+title: 'rad-092-167: the Channel Phase channels its two runes plus 1 exhausted rune'
+rules: [channel.extra]
+sources:
+  - { kind: card-text, ref: "If you would channel runes, channel that many runes plus 1 exhausted rune instead." }
+tags: [runes, keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:wyvern] }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 4          # the Wyvern and three runes

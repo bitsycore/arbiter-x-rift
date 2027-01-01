@@ -1,0 +1,33 @@
+id: buffs-and-channel/buff-leaves-with-the-unit
+title: 'A buff is removed when its unit leaves the board: played again, the unit has its printed Might'
+rules: [buff, effect.bounce]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "705" }
+tags: [buff]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:quartermaster, test:breeze], runes: 4 }
+script:
+  - P1: { play: { card: test:quartermaster, to: base } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.cards.0.buffed: true
+        battlefields.0.units.cards.0.might: 2
+  # ogn-169-298: "Return a unit at a battlefield to its owner's hand."
+  - P1: { play: { card: test:breeze, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:unit-1, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.7.card: test:unit-1
+    players.P1.base.cards.7.might: 1

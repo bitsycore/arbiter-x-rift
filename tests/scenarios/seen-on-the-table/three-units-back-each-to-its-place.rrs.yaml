@@ -1,0 +1,27 @@
+id: seen-on-the-table/three-units-back-each-to-its-place
+title: '"Play up to 3 units from your trash": each is played, its place asked, before the next'
+rules: [play.by-effect, effect.up-to]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.13" }
+tags: [spells, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-5] } }
+  players:
+    P1: { hand: [test:trash-raid], runes: 3, trash: [test:unit-1, test:unit-3, test:tank-3] }
+script:
+  - P1: { play: { card: test:trash-raid, targets: ["test:unit-1@P1", "test:unit-3@P1", "test:tank-3@P1"] } }
+  - P1: pass
+  - P2: pass
+  - P1: { destination: "battlefield:0" }
+  - P1: { destination: "base:P1" }
+  - P1: { destination: "battlefield:0" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 3
+    players.P1.trash.count: 1

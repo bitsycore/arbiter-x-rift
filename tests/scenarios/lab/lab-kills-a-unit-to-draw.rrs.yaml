@@ -1,0 +1,26 @@
+id: lab/lab-kills-a-unit-to-draw
+title: "\"At the start of your Beginning Phase, you may kill a unit you control here to draw 1.\": on its controller's turn"
+rules: [trigger.each-turn, trigger.optional, effect.if-you-do]
+sources:
+  - { kind: card-text, ref: "At the start of your Beginning Phase, you may kill a unit you control here to draw 1." }
+tags: [battlefields, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { battlefield: test:battlefield-40, hand: [] }
+script:
+  - expect:
+      decision: { player: P1, kind: use_ability }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 0
+    players.P1.trash.count: 1
+    players.P1.hand.count: 2

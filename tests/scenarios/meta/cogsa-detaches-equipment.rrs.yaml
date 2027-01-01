@@ -1,0 +1,29 @@
+id: meta/cogsa-detaches-equipment
+title: 'rad-145-167: an attached Equipment chosen becomes a unit and detaches; its Equip then does nothing (units cannot be attached)'
+rules: [effect.unit-gear, attachment]
+sources:
+  - { kind: card-text, ref: "At the start of your Main Phase, you may pay {1} to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me." }
+  - { kind: faq, ref: "Radiance patch notes: an attached Equipment chosen becomes a unit and detaches (rules 143.5, 435.1.h, 718.6)." }
+tags: [legend, triggers, gear, equipment]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:cogsa, base: [test:unit-3, test:hammer], runes: 4 }
+script:
+  - P1: decline
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:hammer, target: "test:unit-3@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { activate: { card: test:hammer, target: "test:unit-3@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.might: 3
+    players.P1.base.cards.1.might: 1

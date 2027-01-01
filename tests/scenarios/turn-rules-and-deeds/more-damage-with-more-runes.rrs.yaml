@@ -1,0 +1,24 @@
+id: turn-rules-and-deeds/more-damage-with-more-runes
+title: '"Deal 2 to a unit at a battlefield. If you control 4 or more runes, deal 4 to it instead. When it dies this turn, channel 1 rune exhausted."'
+rules: [effect.if, effect.later]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:siphoning], runes: 2 }
+script:
+  - P1: { play: { card: test:siphoning, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 1
+    players.P1.base.count: 5   # one hit of 4: the snapshot holds a single damage event

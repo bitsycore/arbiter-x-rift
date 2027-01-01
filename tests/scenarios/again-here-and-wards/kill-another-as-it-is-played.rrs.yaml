@@ -1,0 +1,25 @@
+id: again-here-and-wards/kill-another-as-it-is-played
+title: '"When you play this, you may kill another friendly unit or gear to draw 1.": its Deathknell triggers twice, the gear is already there'
+rules: [trigger.again-here, effect.if-you-do]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:amp-totem], base: [test:knell] }
+script:
+  - P1: { play: { card: test:amp-totem } }
+  - P1: use
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+
+expect:
+  state:
+    players.P1.hand.count: 4
+    players.P1.trash.count: 1

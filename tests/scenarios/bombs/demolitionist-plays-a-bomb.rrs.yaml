@@ -1,0 +1,24 @@
+id: bombs/demolitionist-plays-a-bomb
+title: '"When you play me, play a Bomb gear token to a battlefield": the battlefield is chosen as the trigger goes on the chain'
+rules: [token.bomb, trigger.target, keyword.deploy]
+sources:
+  - { kind: card-text, ref: "When you play me, play a Bomb gear token to a battlefield." }
+tags: [tokens, gear, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:demolitionist], runes: 2 }
+script:
+  - P1: { play: test:demolitionist }
+  - expect: { decision: { player: P1, kind: choose_destination } }
+  - P1: { destination: "battlefield:1" }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.1.units.count: 1
+    battlefields.0.units.count: 0

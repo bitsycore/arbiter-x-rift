@@ -1,0 +1,22 @@
+id: copies-of-units/mortimer-deathknell-twice
+title: '"Your [Deathknell] effects trigger an additional time.": a friendly Deathknell draws twice'
+rules: [keyword.deathknell-twice]
+sources:
+  - { kind: card-text, ref: "Your [Deathknell] effects trigger an additional time." }
+tags: [triggers, keyword]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:mortimer, test:fragment], hand: [test:inferno], runes: 2 }
+script:
+  - P1: { play: { card: test:inferno, target: "test:fragment@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 3     # the Draw Phase's card, then Fragment's "Draw 1" twice
+    players.P1.trash.count: 2    # Inferno and Fragment

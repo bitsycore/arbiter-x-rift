@@ -1,0 +1,21 @@
+id: meta/butcher-energy-not-for-spells
+title: '"Spend this Energy only to play units …": it does not pay for a spell'
+rules: [add.units-only]
+sources:
+  - { kind: card-text, ref: "[Reaction][>] [Rainbow][Rainbow], Exhaust: [Add] {2}. Spend this Energy only to play units or activated abilities of units." }
+tags: [legend, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:legend-butcher, hand: [test:deep] }
+script:
+  - P1: { activate: { card: test:legend-butcher } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:deep }
+  - expect_error: { kind: illegal }     # two runes and 2 Energy only for units: a 3 cost spell can't be paid
+expect:
+  state:
+    players.P1.rune_pool.unit_energy: 2

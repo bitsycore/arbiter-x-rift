@@ -1,0 +1,23 @@
+id: origins-starters/win-by-holding-with-units
+title: '"When you hold here, if you have 3+ units here, you win the game.": holding with 3 units wins at once'
+rules: [win.effect, trigger.battlefield]
+sources:
+  - { kind: card-text, ref: "When you hold here, if you have 7+ units here, you win the game." }
+tags: [triggers, battlefields, win]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1, test:unit-1, test:unit-1] } }
+  players:
+    P1: { battlefield: test:battlefield-18 }
+script:
+  # The hold trigger waits on the chain.
+  - P1: pass
+  - P2: pass
+expect:
+  winner: P1
+  state:
+    phase: game_over

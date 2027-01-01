@@ -1,0 +1,26 @@
+id: picks-and-reveals/unless-they-have-me-draw
+title: '"Deal 6 to it unless its controller has you draw 2.": they let me draw'
+rules: [effect.picks]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:pat-down], runes: 1 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:pat-down, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P2, kind: choose_mode }
+  - P2: { mode: 1 }
+expect:
+  state:
+    players.P2.base.cards.0.damage: 0
+    players.P1.hand.count: 3

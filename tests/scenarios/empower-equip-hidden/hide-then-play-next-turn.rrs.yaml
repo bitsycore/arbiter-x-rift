@@ -1,0 +1,45 @@
+id: empower-equip-hidden/hide-then-play-next-turn
+title: A Hidden card is hidden facedown for any Power, then from the next turn played there for free, targeting only that battlefield
+rules: [keyword.hidden, facedown.zone, cost.pay]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.b, 811.1.d, 107.3.b" }
+tags: [keyword, hidden-info, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] }, 1: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:prowler, test:sneak], runes: 2 }
+    P2: { base: [test:unit-1] }
+script:
+  # Fury and Calm runes can both pay [A]: P1 chooses.
+  - P1: { hide: { card: test:prowler, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  # One facedown card per battlefield.
+  - P1: { hide: { card: test:sneak, battlefield: 0 } }
+  - expect_error: { kind: illegal }
+  - P1: { hide: { card: test:sneak, battlefield: 1 } }
+  - P1: { pay: [fury] }
+  - expect:
+      state:
+        battlefields.0.facedown.count: 1
+        battlefields.1.facedown.count: 1
+        players.P1.rune_deck.count: 10
+  # Not on the turn it was hidden.
+  - P1: { play: { card: test:prowler, to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+  - P1: end_turn
+  - P2: end_turn
+  # From facedown, Sneak Attack can only target units at its battlefield.
+  - P1: { play: { card: test:sneak, target: "test:unit-1@P2" } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:prowler, to: "battlefield:0" } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.facedown.count: 0
+    battlefields.0.units.count: 2
+    battlefields.1.facedown.count: 1

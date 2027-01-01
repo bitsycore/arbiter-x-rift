@@ -1,0 +1,28 @@
+id: opponent-plays/stun-played-unit
+title: '"When an opponent plays a unit while I''m at a battlefield, [Stun] it. They can''t move it this turn.": the played unit is stunned and has no move this turn, though it entered ready'
+rules: [trigger.opponent-plays, stun, move.cant-move]
+sources:
+  - { kind: card-text, ref: "When an opponent plays a unit while I'm at a battlefield, [Stun] it. They can't move it this turn. (It doesn't deal combat damage this turn.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "424 Stun (no word on moves: the move ban is its own clause)" }
+tags: [trigger, stun, moves]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:apathist] } }
+  players:
+    P1: { hand: [test:sprinter] }
+script:
+  - P1: { play: test:sprinter }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.base.cards.2.card: test:sprinter
+        players.P1.base.cards.2.stunned: true
+        players.P1.base.cards.2.exhausted: false   # it entered ready
+  - P1: { move: { units: [test:sprinter], to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }

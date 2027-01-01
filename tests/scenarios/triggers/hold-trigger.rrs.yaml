@@ -1,0 +1,27 @@
+id: triggers/hold-trigger
+title: A "when I hold" ability triggers in the Scoring step, after the Hold point
+rules: [trigger.hold, turn.beginning.scoring]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Scoring: Hold; Triggered abilities" }
+tags: [trigger, hold]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:keeper] } }
+script:
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        phase: scoring
+        players.P1.points: 1
+        chain.0.card: test:keeper
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # 4 opening + 1 from Keeper + 1 draw phase
+    players.P1.hand.count: 6

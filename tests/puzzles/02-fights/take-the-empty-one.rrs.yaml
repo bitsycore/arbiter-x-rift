@@ -1,0 +1,18 @@
+id: puzzles/02-fights/take-the-empty-one
+title: 'A 1 Might unit: the empty battlefield, not the 5 Might defender'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [], base: [test:unit-1] }
+script:
+  - bot: P1
+expect:
+  state:
+    battlefields.1.controller: P1
+    players.P1.trash.count: 0

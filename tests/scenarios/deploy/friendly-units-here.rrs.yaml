@@ -1,0 +1,26 @@
+id: deploy/friendly-units-here
+title: '"Friendly units here have +1 Might" on a gear with [Deploy]: units at its battlefield, attackers too'
+rules: [keyword.deploy, aura]
+sources:
+  - { kind: card-text, ref: "Friendly units here have [Assault]." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363, 830" }
+tags: [keyword, gear, auras, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:banner], base: [test:unit-3], runes: 1 }
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-3] } }
+script:
+  - P1: { play: { card: test:banner, to: "battlefield:1" } }
+  # 4 Might against 3: the attacker wins and survives.
+  - P1: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.1.controller: P1
+    players.P1.trash.count: 0
+    players.P2.trash.count: 1

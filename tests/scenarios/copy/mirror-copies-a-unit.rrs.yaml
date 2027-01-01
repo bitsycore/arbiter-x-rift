@@ -1,0 +1,31 @@
+id: copy/mirror-copies-a-unit
+title: '"Choose a unit. Play a ready Reflection unit token to your base. It becomes a copy of that unit. Give it [Temporary]."'
+rules: [effect.copy, keyword.temporary]
+sources:
+  - { kind: card-text, ref: "Choose a unit. Play a ready Reflection unit token to your base. It becomes a copy of that unit. Give it [Temporary]." }
+tags: [spell, tokens, copy]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:mirror], runes: 0 }
+    P2: { base: [test:titan] }
+script:
+  - P1: { play: { card: test:mirror, target: "test:titan@P2" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.count: 3     # two runes and the Reflection
+        players.P1.base.cards.2.might: 7
+        players.P1.base.cards.2.exhausted: false
+  # [Temporary]: it dies at the start of its controller's next Beginning Phase.
+  - P1: end_turn
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.base.cards.0.card: test:titan
+    players.P1.trash.count: 1     # Mirror; the token is gone

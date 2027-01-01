@@ -1,0 +1,20 @@
+id: play-places-and-gains/enter-exhausted-as-usual
+title: '"You may have me enter ready.": or not'
+rules: [cost.additional.optional]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:boar] }
+script:
+  - P1: { play: { card: test:boar, to: base, additional: false } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.2.exhausted: true

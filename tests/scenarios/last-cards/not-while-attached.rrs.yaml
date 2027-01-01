@@ -1,0 +1,23 @@
+id: last-cards/not-while-attached
+title: '"(Use only if unattached.)"'
+rules: [cost.banish-self]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:zero-drive, test:unit-1], runes: 2 }
+script:
+  - P1: { activate: { card: test:zero-drive, ability: 0, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:zero-drive, ability: 1 } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    players.P1.banishment.count: 0

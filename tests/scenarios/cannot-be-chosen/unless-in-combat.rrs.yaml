@@ -1,0 +1,29 @@
+id: cannot-be-chosen/unless-in-combat
+title: '"… unless I''m in combat": the unit can be chosen only while it is in combat'
+rules: [target.unchoosable.unless-in-combat]
+sources:
+  - { kind: card-text, ref: "I can't be chosen by enemy spells and abilities unless I'm in combat." }
+  - { kind: core-rules, version: 2026-10-09, ref: "740.2.c" }
+tags: [targeting, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:elusive] } }
+  players:
+    P1: { hand: [test:strike, test:strike], base: [test:unit-3], runes: 2 }
+script:
+  # Not in combat: Strike can't choose it.
+  - P1: { play: { card: test:strike, target: "test:elusive@P2" } }
+  - expect_error: { kind: illegal }
+  # P1 attacks it; in combat, it can be chosen.
+  - P1: { move: { units: [test:unit-3], to: "battlefield:1" } }
+  - P1: { play: { card: test:strike, target: "test:elusive@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P2.trash.count: 1
+    players.P1.trash.count: 1

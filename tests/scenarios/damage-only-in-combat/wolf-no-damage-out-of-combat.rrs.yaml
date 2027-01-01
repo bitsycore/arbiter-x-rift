@@ -1,0 +1,24 @@
+id: damage-only-in-combat/wolf-no-damage-out-of-combat
+title: 'ven-084-166, Empowered: "I can''t be dealt damage unless I''m in combat."'
+rules: [damage.prevent, keyword.empower]
+sources:
+  - { kind: card-text, ref: "[Empowered][>] I have +3 Might and can't be dealt damage unless I'm in combat." }
+tags: [units, damage, empower]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:wolf], hand: [test:unstoppable], runes: 2 }
+script:
+  - P1: { activate: { card: test:wolf, ability: 0 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:unstoppable, target: "test:wolf@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.damage: 0
+    players.P1.base.cards.0.might: 7

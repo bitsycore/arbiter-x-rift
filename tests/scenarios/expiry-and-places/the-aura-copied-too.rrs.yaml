@@ -1,0 +1,24 @@
+id: expiry-and-places/the-aura-copied-too
+title: '"copy that unit''s text": "Other friendly units have +1 Might." once more'
+rules: [equipment.copies-text]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:echo-blade, test:banner-bearer, test:unit-1], runes: 2 }
+script:
+  - expect:
+      state:
+        players.P1.base.cards.2.might: 2
+  - P1: { activate: { card: test:echo-blade, target: "test:banner-bearer@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.2.might: 3

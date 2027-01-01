@@ -1,0 +1,24 @@
+id: meta-blockers/skyfall-hold-effect-on-conquer
+title: 'sfd-030-221: the attached unit''s "When I hold, score 1 point." also triggers as it conquers: 2 points for one conquest'
+rules: [trigger.hold-conquer, keyword.equip, trigger.conquer]
+sources:
+  - { kind: card-text, ref: "Attached: +2 Might. My hold effects are also conquer effects, and vice versa." }
+tags: [equipment, triggers, scoring]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:standard-bearer, test:skyfall], runes: 1 }
+script:
+  - P1: { activate: { card: test:skyfall, ability: 0, target: "test:standard-bearer@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:standard-bearer], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.points: 2
+    battlefields.0.units.cards.0.might: 5

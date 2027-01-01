@@ -1,0 +1,28 @@
+id: conditions/only-unit-there
+title: '"… then an additional +1 Might this turn if it is the only unit you control there."'
+rules: [effect.if, condition.alone]
+sources:
+  - { kind: card-text, ref: "Give a friendly unit +1 Might this turn, then an additional +1 Might this turn if it is the only unit you control there." }
+tags: [conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:lonely, test:lonely], base: [test:unit-1, test:unit-1], runes: 2 }
+script:
+  # Alone at its battlefield: +2.
+  - P1: { play: { card: test:lonely, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  # Not alone in its base: +1.
+  - P1: { play: { card: test:lonely, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    battlefields.0.units.cards.0.might: 5
+    players.P1.base.cards.0.might: 2

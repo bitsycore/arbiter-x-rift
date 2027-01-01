@@ -1,0 +1,19 @@
+id: second-show/second-show-modes-in-any-order
+title: '"Choose two —": the modes may be named in any order, and are done in the printed one'
+rules: [play.mode, effect.up-to]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.2" }
+tags: [modes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:second-show], base: [test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:second-show, modes: [3, 1] } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 6

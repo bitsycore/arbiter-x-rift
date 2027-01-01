@@ -1,0 +1,16 @@
+id: puzzles/03-points/take-both
+title: 'Two units, two empty battlefields: one each'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:unit-1, test:unit-1] }
+script:
+  - bot: P1
+expect:
+  state:
+    battlefields.0.controller: P1
+    battlefields.1.controller: P1

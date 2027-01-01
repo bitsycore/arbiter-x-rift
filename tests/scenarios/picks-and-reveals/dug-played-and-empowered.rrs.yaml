@@ -1,0 +1,23 @@
+id: picks-and-reveals/dug-played-and-empowered
+title: '"You may banish a unit or gear from among them and play it, reducing its Energy cost by {5}. Recycle the rest. Then you may do this: Empower it."'
+rules: [trigger.reflexive, effect.dig]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:feral-claw], deck_top: [test:unit-1, test:unit-3, test:unit-5] }
+script:
+  - P1: { play: { card: test:feral-claw } }
+  - P1: pass
+  - P2: pass
+  - P1: { take: test:unit-5 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 1

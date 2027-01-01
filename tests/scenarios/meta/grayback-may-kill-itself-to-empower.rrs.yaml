@@ -1,0 +1,21 @@
+id: meta/grayback-may-kill-itself-to-empower
+title: '"[Empower] — Kill a friendly unit": it is a friendly unit itself (it only dies)'
+rules: [cost.action, keyword.empower]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.10.c, 357.2" }
+tags: [costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:grayback], runes: 0 }
+script:
+  - P1: { activate: test:grayback }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.cards.0.card: test:grayback

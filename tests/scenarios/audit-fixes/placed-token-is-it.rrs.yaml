@@ -1,0 +1,26 @@
+id: audit-fixes/placed-token-is-it
+title: '"Play a 2 Might Sand Soldier unit token. You may pay [Order] to ready it.": played to a battlefield its player controls, "it" is still that token'
+rules: [token.place, token.it]
+sources:
+  - { kind: card-text, ref: "Play a 2 Might Sand Soldier unit token. You may pay [Order] to ready it." }
+tags: [spell, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:guards], runes: 0 }
+script:
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:guards }
+  - until: { decision: { player: P1, kind: choose_destination } }
+  - P1: { destination: "battlefield:0" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 2
+    battlefields.0.units.cards.1.card: "token:sand-soldier:2"
+    battlefields.0.units.cards.1.exhausted: false

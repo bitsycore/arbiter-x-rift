@@ -1,0 +1,19 @@
+id: burn-out/burn-out-can-win-immediately
+title: A deck still empty after a Burn Out burns out again; a point after the first wins at once
+rules: [burn-out, win.victory-score-check]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §432.3, §432.3.c.1, §194" }
+tags: [burn-out, win]
+ruleset: core-2026-10-09
+seed: 7
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { deck: 4 }        # the opening hand empties the deck, the trash is empty
+    P2: { points: 7 }
+expect:
+  winner: P2
+  state:
+    phase: game_over
+    players.P2.points: 9   # the first point waits for a cleanup, the second wins at once

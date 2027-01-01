@@ -1,0 +1,22 @@
+id: first-card/played-first-to-a-battlefield
+title: '"When you play your first card each turn, if I''m at a battlefield, your next card costs {2} less.": played to a battlefield as the first card, it sees its own play'
+rules: [trigger.you-play, cost.next]
+sources:
+  - { kind: card-text, ref: "When you play your first card each turn, if I'm at a battlefield, your next card costs {2} less." }
+tags: [costs, play, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:dawn-heron, test:unit-3], runes: 2 }
+script:
+  - P1: { play: { card: test:dawn-heron, to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:unit-3, to: base } }
+expect:
+  decision: { player: P1, kind: main_action }

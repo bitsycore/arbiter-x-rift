@@ -1,0 +1,23 @@
+id: expiry-and-places/fewer-runes-readied
+title: '"Ready up to 2 runes.": one of the two'
+rules: [effect.ready-runes]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:second-wind], runes: 2 }
+script:
+  - P1: { play: { card: test:second-wind } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: choose_mode }
+  - P1: { mode: 1 }
+expect:
+  decision: { player: P1, kind: main_action }

@@ -1,0 +1,16 @@
+id: turn/strict-not-your-decision
+title: A player cannot act when the engine is waiting for another player
+rules: [turn.priority]
+tags: [strictness]
+ruleset: core-2026-10-09
+seed: 4
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - P2: end_turn
+  - expect_error: { kind: not_your_decision, expected: P1 }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    turn: 1

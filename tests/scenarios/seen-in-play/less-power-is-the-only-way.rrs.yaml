@@ -1,0 +1,20 @@
+id: seen-in-play/less-power-is-the-only-way
+title: '"Your spells that choose me cost {1} or [Rainbow] less.": playable with no rune of the color of its Power'
+rules: [cost.either]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:mind-bolt], base: [test:spell-friend] }
+script:
+  - P1: { play: { card: test:mind-bolt, target: "test:spell-friend@P1" } }
+  - P1: { pay_less_power: [] }
+expect:
+  state:
+    players.P1.base.cards.@len: 3

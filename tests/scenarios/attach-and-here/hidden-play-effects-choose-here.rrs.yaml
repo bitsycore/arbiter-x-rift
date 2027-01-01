@@ -1,0 +1,29 @@
+id: attach-and-here/hidden-play-effects-choose-here
+title: A unit played from facedown can only choose targets at its battlefield with its play effects
+rules: [keyword.hidden, facedown.zone, trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "811.1.d" }
+tags: [keyword, hidden-info, trigger, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:stalker], runes: 2 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { hide: { card: test:stalker, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  # "Deal 2 to an enemy unit": the only enemy is in P2's base, not here, so it does nothing.
+  - P1: { play: { card: test:stalker, to: "battlefield:0" } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 2
+    players.P2.base.cards.@len: 4
+    players.P2.base.cards.0.card: test:unit-1

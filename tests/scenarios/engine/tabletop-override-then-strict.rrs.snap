@@ -1,0 +1,53 @@
+scenario: engine/tabletop-override-then-strict
+ruleset: core-2026-10-09
+state_hash: f8150025cd40a80b
+enforcement: Strict
+journal_len: 5
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":106,"card":"test:battlefield-1"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":107,"card":"test:battlefield-2"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":108,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":109,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":110,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":111,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":112,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":113,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":114,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":115,"card":"test:filler-unit"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":116,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":117,"card":"test:rune-calm"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P1","object":118,"card":"test:filler-unit"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}
+  - {"event":"manual_edit","by":"P1","description":"set P1 points to 5"}
+  - {"event":"manual_move","by":"P2","object":119,"from":{"hand":"P1"},"to":{"trash":"P1"},"card":"test:filler-unit"}
+  - {"event":"turn_ended","player":"P1"}
+  - {"event":"phase_entered","phase":"ending"}
+  - {"event":"phase_entered","phase":"expiration"}
+  - {"event":"units_healed"}
+  - {"event":"rune_pools_emptied"}
+  - {"event":"turn_started","player":"P2","number":2}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P2"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P2","object":120,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P2","object":121,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P2","object":122,"card":"test:rune-fury"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P2","object":123,"card":"test:filler-unit"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}

@@ -1,0 +1,26 @@
+id: combat/final-point-after-scoring-everything
+title: Holding one battlefield and conquering the other in the same turn gives the final point
+rules: [scoring.final-point, scoring.hold, scoring.conquer]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Final point rule" }
+tags: [scoring, final-point]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P1 }
+  battlefield_units: { 1: { P1: [test:unit-1] } }
+  players:
+    P1: { points: 6, base: [test:unit-3] }
+script:
+  - expect:
+      state:
+        players.P1.points: 7
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - P1: pass
+  - P2: pass
+expect:
+  winner: P1
+  state:
+    players.P1.points: 8

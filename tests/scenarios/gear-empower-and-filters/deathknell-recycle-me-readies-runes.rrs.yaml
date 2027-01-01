@@ -1,0 +1,24 @@
+id: gear-empower-and-filters/deathknell-recycle-me-readies-runes
+title: '"[Deathknell] — Recycle me to ready your runes."'
+rules: [effect.if-you-do, effect.ready-runes, effect.recycle]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:recurrent], hand: [test:strike] }
+script:
+  # Strike ({1}, deal 2) on its own unit: a rune is exhausted to pay.
+  - P1: { play: { card: test:strike, target: "test:recurrent@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.trash.count: 1          # the spell; the unit went under the Main Deck
+    players.P1.base.cards.0.exhausted: false
+    players.P1.base.cards.1.exhausted: false

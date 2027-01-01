@@ -1,0 +1,20 @@
+id: pay-with-abilities/a-source-that-cannot-help-is-not-asked
+title: 'A Seal adds Power: a cost of Energy alone is paid at once, as before'
+rules: [cost.pay-with-abilities, cost.pay]
+sources:
+  - { kind: card-text, ref: "Exhaust: [Reaction] — [Add] [Fury]. (Abilities that add resources can't be reacted to.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "430.2" }
+tags: [cost, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unit-3], base: [test:seal], runes: 4 }
+script:
+  - P1: { play: { card: test:unit-3 } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.exhausted: false

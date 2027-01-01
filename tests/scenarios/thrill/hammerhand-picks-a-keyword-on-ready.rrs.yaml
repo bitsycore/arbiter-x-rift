@@ -1,0 +1,26 @@
+id: thrill/hammerhand-picks-a-keyword-on-ready
+title: '"When I become ready, choose one to give me this turn — Assault 2 / Deflect 2 / Ganking": asked as it readies in the Awaken Phase'
+rules: [trigger.ready, turn.awaken]
+sources:
+  - { kind: card-text, ref: 'When I become ready, choose one to give me this turn — • [Assault 2] • [Deflect 2] • [Ganking]' }
+tags: [triggers, modes, keywords]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:hammerhand], runes: 5 }
+script:
+  - P1: { play: { card: test:hammerhand, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { mode: 2 }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.7.card: test:hammerhand
+    players.P1.base.cards.7.exhausted: false
+    players.P1.base.cards.7.turn_keywords: [ganking]

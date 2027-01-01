@@ -1,0 +1,28 @@
+id: mighty-and-equipment/equipped-unit-strikes-then-detach
+title: '"Choose an equipped friendly unit. It deals damage equal to its Might to an enemy unit. Then detach an Equipment from it.": not an unequipped unit; the 5-Might equipped unit kills a 5-Might enemy, then its Equipment detaches'
+rules: [effect.might-of, attachment.detach]
+sources:
+  - { kind: card-text, ref: "Choose an equipped friendly unit. It deals damage equal to its Might to an enemy unit. Then detach an Equipment from it." }
+tags: [equipment, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strikedown], base: [test:blade, test:unit-3, test:unit-1] }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { activate: { card: test:blade, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strikedown, targets: ["test:unit-1@P1", "test:unit-5@P2"] } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:strikedown, targets: ["test:unit-3@P1", "test:unit-5@P2"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1
+    players.P1.base.cards.1.might: 3

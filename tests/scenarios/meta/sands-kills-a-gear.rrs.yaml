@@ -1,0 +1,20 @@
+id: meta/sands-kills-a-gear
+title: '"Choose one — • Deal 4 to a unit at a battlefield. • Kill a gear.": the second mode kills a gear'
+rules: [play.mode, effect.kill]
+sources:
+  - { kind: card-text, ref: "Choose one — • Deal 4 to a unit at a battlefield. • Kill a gear." }
+tags: [spells, modes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:sands], runes: 3 }
+    P2: { base: [test:egg] }
+script:
+  - P1: { play: { card: test:sands, mode: 1, target: "test:egg@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.cards.0.card: test:egg

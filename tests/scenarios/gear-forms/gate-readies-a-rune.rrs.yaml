@@ -1,0 +1,21 @@
+id: gear-forms/gate-readies-a-rune
+title: '"Ready up to 4 units, gear, and/or runes.": a gear and a rune are readied'
+rules: [target.rune]
+sources:
+  - { kind: card-text, ref: "Ready up to 4 units, gear, and/or runes." }
+tags: [runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:egg], hand: [test:gate], runes: 1 }
+script:
+  - P1: { activate: { card: test:egg } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:gate, targets: ["test:egg@P1", "test:rune-fury@P1"] } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.cards.0.exhausted: false     # the Egg, readied

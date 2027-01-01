@@ -1,0 +1,151 @@
+# Test cards: Ursok's list. Damage of a fixed amount split among enemy units (Ursok,
+# Furious), channeling on a [Mighty] play (ogn-249-298), damage to units in
+# bases (rad-079-167), one more rune per channel (rad-092-167), no moves to base (sfd-014-221), a play from hand to a battlefield you control (sfd-111-221) and a battlefield
+# open to Dragons for an extra cost (ven-157-166); the audit's fixes (a Temporary Equipment
+# kept while attached, a stun to test a combat with no result).
+
+# ogn-041-298: "When I attack, deal 5 damage split among any number of enemy units
+# here."
+- id: test:furious
+  name: Furious
+  card_type: unit
+  energy_cost: 6
+  might: 9
+  triggers:
+  - when: attack
+    effect:
+      do: split
+      from: me
+      target: enemy_unit_here
+      amount: 5
+  status: implemented
+
+- id: test:storm-legend
+  name: Storm Legend
+  card_type: legend
+  domains:
+  - fury
+  - body
+  triggers:
+  - when:
+      you_play:
+        card_type: unit
+    effect:
+      do: pay
+      exhaust: true
+      effect:
+        do: channel
+        count: 1
+        exhausted: true
+    optional: true
+    condition:
+      is: mighty
+      who: it
+  status: implemented
+
+- id: test:rockslide
+  name: Rockslide
+  card_type: spell
+  energy_cost: 3
+  effect:
+    do: each
+    group:
+      what: unit
+      at: base
+    effect:
+      do: deal
+      amount: 3
+      target: any_unit
+  status: implemented
+
+# rad-092-167: "If you would channel runes, channel that many runes plus 1 exhausted
+# rune instead."
+- id: test:wyvern
+  name: Wyvern
+  card_type: unit
+  energy_cost: 3
+  might: 7
+  keywords:
+  - channel-extra
+  status: implemented
+
+# sfd-014-221: "Units can't move to base."
+- id: test:minotaur
+  name: Minotaur
+  card_type: unit
+  energy_cost: 3
+  might: 5
+  prohibitions:
+  - cant: move_to_base
+    whose: any
+  status: implemented
+
+- id: test:glad-to-help
+  name: Glad to Help
+  card_type: spell
+  energy_cost: 1
+  keywords:
+  - action
+  effect:
+    do: may
+    effect:
+      do: play
+      target:
+        what: unit
+        whose: friendly
+        at: hand
+      reduce: 3
+      to_yours: true
+  status: implemented
+
+# ven-157-166: "Any player may pay [Rainbow][Rainbow] as an additional cost to play a
+# Dragon. If they do, they play it to this battlefield."
+- id: test:roost
+  name: Roost
+  card_type: battlefield
+  cost_changes:
+  - whose: any
+    what: unit
+    where:
+      tag: Dragon
+    here: true
+    power: 2
+    opens: true
+  status: implemented
+
+# A Dragon, [Mighty] as it is played.
+- id: test:drake
+  name: Drake
+  card_type: unit
+  energy_cost: 2
+  might: 5
+  tags:
+  - Dragon
+  status: implemented
+
+# The audit's fixes (2026-12-18). sfd-186-221: "[Quick-Draw] [Temporary] (If this is
+# unattached, kill it …) Attached: +3 Might."
+- id: test:spin-axe
+  name: Spin Axe
+  card_type: gear
+  domains:
+  - fury
+  energy_cost: 1
+  keywords:
+  - quick-draw
+  - temporary
+  equipment:
+    might: 3
+  status: implemented
+
+# "Stun an enemy unit." (a combat where both sides survive: the attackers are recalled).
+- id: test:daze
+  name: Daze
+  card_type: spell
+  domains:
+  - fury
+  energy_cost: 1
+  effect:
+    do: stun
+    target: enemy_unit
+  status: implemented

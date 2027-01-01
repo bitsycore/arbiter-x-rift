@@ -1,0 +1,30 @@
+id: chain/mistargeted-spell-is-ignored
+title: A spell whose target left the board resolves with no effect ("ignored")
+rules: [chain.resolve]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Illegal targets on resolution" }
+tags: [chain, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:strike, test:zap] }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-1@P2" } }
+  # Holding priority, P1 answers their own spell with a Reaction on the same unit.
+  - P1: { play: { card: test:zap, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1
+    players.P1.trash.count: 2
+    # Both runes paid for the two spells.
+    players.P1.base.cards.0.exhausted: true
+    players.P1.base.cards.1.exhausted: true

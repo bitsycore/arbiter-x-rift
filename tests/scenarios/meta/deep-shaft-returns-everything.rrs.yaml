@@ -1,0 +1,22 @@
+id: meta/deep-shaft-returns-everything
+title: '"Return all units and gear to their owners'' hands.": both players'' units and gear go back'
+rules: [effect.bounce, effect.group]
+sources:
+  - { kind: card-text, ref: "Return all units and gear to their owners' hands." }
+tags: [spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:unit-1, test:egg], hand: [test:deep-shaft], runes: 1 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: test:deep-shaft }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 3     # three runes
+    players.P2.base.count: 0
+    players.P2.hand.count: 5

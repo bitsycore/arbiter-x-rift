@@ -1,0 +1,26 @@
+id: unit-gear/another-one-counts-as-gear
+title: '"If you control 3 or more other gear, draw 1": another card printed "Unit Gear" is one of them, and the one played does not count itself'
+rules: [card.unit-gear]
+sources:
+  - { kind: card-text, ref: "When you play me, if you control 3 or more other gear, draw 1." }
+tags: [targeting, types]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:patch-poro, test:patch-poro], base: [test:catapult, test:catapult], runes: 4 }
+script:
+  # Two gear: no draw (the hand: the turn's card and the other one). It is played as a
+  # unit, to the base.
+  - P1: { play: { card: test:patch-poro, to: base } }
+  - expect: { state: { players.P1.hand.count: 2 } }
+  # Two gear and the first one: three other gear, so the second draws.
+  - P1: { play: { card: test:patch-poro, to: base } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2

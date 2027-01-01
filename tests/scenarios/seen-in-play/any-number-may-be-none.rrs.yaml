@@ -1,0 +1,24 @@
+id: seen-in-play/any-number-may-be-none
+title: '"Deal 5 damage split among any number of enemy units.": none may be chosen (355.13)'
+rules: [damage.split, target.any-number]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:thunder] }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { start_play: test:thunder }
+  - P1: no_target
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 0

@@ -1,0 +1,20 @@
+id: turn-rules-and-deeds/the-only-unit-to-kill-is-asked
+title: 'A person is asked for the only unit a cost could kill: it is never taken by itself'
+rules: [cost.action]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  ask_single: [P1]
+  players:
+    P1: { hand: [], base: [test:fanatic, test:unit-1], runes: 2 }
+script:
+  - P1: { activate: test:fanatic }
+expect:
+  decision: { player: P1, kind: choose_target }
+  state:
+    players.P1.base.count: 6

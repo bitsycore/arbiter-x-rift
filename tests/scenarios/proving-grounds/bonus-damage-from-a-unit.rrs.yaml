@@ -1,0 +1,23 @@
+id: proving-grounds/bonus-damage-from-a-unit
+title: '"Your spells and abilities deal 1 Bonus Damage.": the controller''s spell deals 1 more; the opponent''s does not'
+rules: [damage.bonus]
+sources:
+  - { kind: card-text, ref: "Your spells and abilities deal 1 Bonus Damage. (Each instance of damage they deal is increased by 1.)" }
+tags: [damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:kindler, test:unit-5], hand: [test:strike], runes: 0 }
+    P2: { base: [test:unit-5] }
+script:
+  # Strike deals 2, and 1 more from Kindler.
+  - P1: { play: { card: test:strike, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 3

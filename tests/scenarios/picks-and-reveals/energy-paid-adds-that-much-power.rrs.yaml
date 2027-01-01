@@ -1,0 +1,21 @@
+id: picks-and-reveals/energy-paid-adds-that-much-power
+title: '"Exhaust: [Reaction] — Pay any amount of Energy to [Add] that much [Rainbow]."'
+rules: [cost.any-amount]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { base: [test:henge], hand: [], runes: 2 }
+script:
+  - P1: { activate: { card: test:henge, ability: 0 } }
+  - P1: { mode: 3 }
+expect:
+  state:
+    players.P1.rune_pool.any: 3
+    players.P1.rune_pool.energy: 0

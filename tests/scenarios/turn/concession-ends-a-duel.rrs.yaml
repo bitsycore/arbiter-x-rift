@@ -1,0 +1,15 @@
+id: turn/concession-ends-a-duel
+title: A player may concede at any time, even when it is not their decision; in a duel the other player wins
+rules: [concession]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Conceding" }
+tags: [turn, concession]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - P2: concede
+expect:
+  winner: P1

@@ -1,0 +1,21 @@
+id: gear-empower-and-filters/empower-another-gear
+title: '"Exhaust: Empower another gear."'
+rules: [keyword.empower, target.gear, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:formula, test:tome] }
+script:
+  - P1: { activate: { card: test:formula, target: "test:tome@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.empowered: null
+    players.P1.base.cards.1.empowered: true

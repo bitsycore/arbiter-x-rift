@@ -1,0 +1,21 @@
+id: units-from-the-trash/twirligig-kills-a-unit-for-a-mech
+title: 'rad-022-167: "Kill a friendly unit, Exhaust: Play a 3 Might Mech unit token."'
+rules: [cost.action, token]
+sources:
+  - { kind: card-text, ref: "Kill a friendly unit, Exhaust: Play a 3 Might Mech unit token." }
+tags: [gear, costs, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:twirligig, test:relic, test:unit-1] }
+script:
+  - P1: { activate: { card: test:twirligig, ability: 1 } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.cards.0.card: test:unit-1
+    players.P1.base.cards.1.card: test:relic

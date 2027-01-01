@@ -1,0 +1,25 @@
+id: legend-gear/guards-declined-leaves-the-token-exhausted
+title: '"You may pay [Order] to ready it.": not paid, the token stays exhausted'
+rules: [token.it, cost.pay-or]
+sources:
+  - { kind: card-text, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:guards], runes: 0 }
+script:
+  - P1: { play: test:guards }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: use_ability }
+  - P1: decline
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.base.count: 3
+    players.P1.base.cards.2.exhausted: true

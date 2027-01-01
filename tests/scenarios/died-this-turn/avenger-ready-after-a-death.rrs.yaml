@@ -1,0 +1,25 @@
+id: died-this-turn/avenger-ready-after-a-death
+title: '"If a unit died this turn, I enter ready.": an enemy unit was killed earlier this turn'
+rules: [condition.died-this-turn, aura.condition, unit.enters-ready]
+sources:
+  - { kind: card-text, ref: "If a unit died this turn, I enter ready." }
+tags: [conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:inferno, test:avenger], runes: 2 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:inferno, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: test:avenger }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.count: 1
+    players.P1.base.cards.3.card: test:avenger
+    players.P1.base.cards.3.exhausted: false

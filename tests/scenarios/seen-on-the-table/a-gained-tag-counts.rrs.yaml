@@ -1,0 +1,19 @@
+id: seen-on-the-table/a-gained-tag-counts
+title: '"I gain that tag": it is one of the tags among your units'
+rules: [play.gains-tag, count.pet-tags]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "763" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:pet-friend] }
+script:
+  - P1: { play: { card: test:pet-friend, to: base, tag: Dog } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2

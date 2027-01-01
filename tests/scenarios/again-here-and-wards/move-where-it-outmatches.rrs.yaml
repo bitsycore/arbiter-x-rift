@@ -1,0 +1,30 @@
+id: again-here-and-wards/move-where-it-outmatches
+title: '"Move me to an occupied enemy battlefield if my Might is greater than the total Might of enemy units there."'
+rules: [move.outmatched, battlefield.enemy]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2, 1: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] }, 1: { P2: [test:unit-5, test:unit-1] } }
+  players:
+    P1: { hand: [], base: [test:gatekeeper] }
+script:
+  - P1: { activate: { card: test:gatekeeper } }
+  - P1: { destination: "battlefield:1" }
+  - expect_error: { kind: illegal }
+  - P1: { destination: "battlefield:0" }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.count: 2
+        battlefields.1.units.count: 2
+expect:
+  state:
+    battlefields.0.units.count: 2

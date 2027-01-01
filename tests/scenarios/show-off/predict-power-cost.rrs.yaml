@@ -1,0 +1,28 @@
+id: show-off/predict-power-cost
+title: '"[Show Off] a card." and "When you play me, if you showed off a card, [Predict] equal to its Power cost": a card shown from hand is revealed and counts'
+rules: [keyword.show-off, keyword.predict]
+sources:
+  - { kind: card-text, ref: "[Show Off] a card. (As you play me, you may reveal a card from hand or pick another friendly one.)" }
+  - { kind: card-text, ref: "When you play me, if you showed off a card, [Predict] equal to its Power cost, then draw 2." }
+tags: [keyword, hidden-info]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:showman, test:inferno], runes: 0 }
+script:
+  - P1: { play: { card: test:showman, show_off: "test:inferno@P1" } }
+  - expect:
+      views:
+        P2:
+          players.P1.hand.cards.0.card: test:inferno
+  - P1: pass
+  - P2: pass
+  # Inferno's Power cost is 1: Predict 1.
+  - expect:
+      decision: { player: P1, kind: predict }
+  - P1: keep_on_top
+expect:
+  decision: { player: P1, kind: main_action }

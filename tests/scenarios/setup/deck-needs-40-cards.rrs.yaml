@@ -1,0 +1,14 @@
+id: setup/deck-needs-40-cards
+title: A Main Deck (with the Chosen Champion) of fewer than 40 cards is rejected at setup
+rules: [deck.construction]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "103 Deck Construction" }
+tags: [setup, deck]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  validate_decks: true
+  expect_setup_error: "main deck has 11 cards, at least 40 required"
+  players:
+    P1: { deck: 10 }
+script: []

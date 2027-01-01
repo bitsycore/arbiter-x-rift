@@ -1,0 +1,29 @@
+id: deeds-and-counts/reveal-the-top-card-mighty
+title: "When I move, reveal the top card of your Main Deck. If it's [Mighty], draw it. Otherwise, recycle it."
+rules: [effect.dig, trigger.move]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [effects]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1:
+      base: [test:witness, test:witness]
+      hand: []
+      deck_top: [test:unit-1, test:unit-5, test:unit-3]
+script:
+  # The turn's draw took Unit 1; Brute (5 Might) is on top.
+  - P1: { move: { units: ["test:witness"], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.hand.count: 2
+  # Soldier (3 Might) is recycled.
+  - P1: { move: { units: ["test:witness"], to: "battlefield:1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2

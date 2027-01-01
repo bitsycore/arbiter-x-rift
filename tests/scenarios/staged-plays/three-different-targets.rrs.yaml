@@ -1,0 +1,30 @@
+id: staged-plays/three-different-targets
+title: A spell with three instructions chooses three different targets, in order; one chosen again is refused
+rules: [play.steps]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "355.5, 355.8" }
+tags: [targets, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:crossfire], runes: 2 }
+    P2: { base: [test:unit-3, test:unit-5] }
+  battlefield_controllers: { 0: P1 }
+  battlefield_units:
+    0: { P1: [test:unit-3] }
+script:
+  # Crossfire: "Deal 1 to an enemy unit. Stun an enemy unit. Give a friendly unit +1 Might this turn."
+  - P1: { play: { card: test:crossfire, targets: ["test:unit-3@P2", "test:unit-3@P2", "test:unit-3@P1"] } }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:crossfire, targets: ["test:unit-3@P2", "test:unit-5@P2", "test:unit-3@P1"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.damage: 1
+    players.P2.base.cards.1.stunned: true
+    battlefields.0.units.cards.0.might: 4

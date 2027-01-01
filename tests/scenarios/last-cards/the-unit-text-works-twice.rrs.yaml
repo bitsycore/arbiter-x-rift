@@ -1,0 +1,23 @@
+id: last-cards/the-unit-text-works-twice
+title: '"As this is attached to a unit, copy that unit''s text to this Equipment''s effect text for as long as this is attached to it."'
+rules: [equipment.copies-text]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:echo-blade, test:runner-girl], runes: 2 }
+script:
+  - P1: { activate: { card: test:echo-blade, ability: 0, target: "test:runner-girl@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { move: { units: [test:runner-girl], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 3

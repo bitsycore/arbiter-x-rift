@@ -1,0 +1,34 @@
+id: deeds-and-counts/more-damage-to-an-attacker
+title: "Deal 2 to a unit at a battlefield. If it's attacking, deal 4 to it instead."
+rules: [effect.if, combat.damage, target.it]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [effects]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5] } }
+  players:
+    P1: { base: [test:unit-5], hand: [test:quick-squall] }
+    P2: { hand: [test:quick-squall], runes: 1 }
+script:
+  - P1: { move: { units: [test:unit-5], to: "battlefield:0" } }
+  # The attacker plays it on the defender: 2.
+  - P1: { play: { card: test:quick-squall, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        battlefields.0.units.cards.0.controller: P2
+        battlefields.0.units.cards.0.damage: 2
+  # The defender, with the Focus, plays it on the attacker: 4.
+  - P2: { play: { card: test:quick-squall, target: "test:unit-5@P1" } }
+  - P2: pass
+  - P1: pass
+  - expect:
+      state:
+        battlefields.0.units.cards.1.controller: P1
+        battlefields.0.units.cards.1.damage: 4

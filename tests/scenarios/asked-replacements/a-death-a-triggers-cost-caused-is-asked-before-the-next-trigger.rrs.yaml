@@ -1,0 +1,43 @@
+id: asked-replacements/a-death-a-triggers-cost-caused-is-asked-before-the-next-trigger
+title: 'A trigger''s cost leaves a buffed unit dying while another trigger waits: its controller is asked about the death first, and the answer stands when the next trigger goes on the chain'
+rules: [trigger.cost, cleanup.lethal, replacement.optional, replacement.paid]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "383.3.b" }
+tags: [abilities, replacements, legends]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1:
+      legend: test:legend-boss
+      hand: [test:quartermaster, test:strike, test:strike, test:haggler]
+      base: [test:rune-sage]
+      runes: 10
+script:
+  - P1: { play: { card: test:quartermaster, to: base } }
+  - P1: pass
+  - P2: pass
+  - P1: { activate: { card: test:rune-sage } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:rune-sage@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:rune-sage@P1" } }
+  - P1: pass
+  - P2: pass
+  # 2 Might, buffed and Empowered: 5, with 4 damage. Without Empowered it dies.
+  - P1: { play: { card: test:haggler, to: base } }
+  - P1: { order: test:haggler }
+  - expect:
+      decision: { player: P1, kind: use_replacement }
+      state:
+        players.P1.trash.count: 2
+  - P1: { pay: [fury] }
+expect:
+  decision: { player: P1, kind: priority }
+  state:
+    players.P1.trash.count: 2
+    players.P1.legend.cards.0.exhausted: true

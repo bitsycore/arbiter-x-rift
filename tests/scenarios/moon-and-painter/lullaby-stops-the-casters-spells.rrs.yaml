@@ -1,0 +1,29 @@
+id: moon-and-painter/lullaby-stops-the-casters-spells
+title: '"Counter a spell. Its controller can''t play spells this turn.": the countered player can''t play another spell, and still plays units'
+rules: [effect.counter, effect.cant-play]
+sources:
+  - { kind: card-text, ref: "Counter a spell. Its controller can't play spells this turn." }
+tags: [spell, counter]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:zap, test:insight, test:unit-1], runes: 1 }
+    P2: { hand: [test:lullaby], base: [test:unit-3], runes: 2 }
+script:
+  - P1: { play: { card: test:zap, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:lullaby, target: "test:zap@P1" } }
+  - P2: pass
+  - P1: pass
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: test:insight }
+  - expect_error: { kind: illegal }
+  - P1: { play: { card: test:unit-1, to: base } }
+expect:
+  state:
+    players.P2.base.cards.0.damage: 0
+    players.P1.trash.cards.0.card: test:zap
+    players.P1.base.cards.3.card: test:unit-1

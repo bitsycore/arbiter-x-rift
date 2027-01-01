@@ -1,0 +1,23 @@
+id: chosen-player/one-opponent-not-asked
+title: '"You and an opponent each draw 1": with one opponent, the player is not asked'
+rules: [effect.chosen-player, effect.sequence]
+sources:
+  - { kind: card-text, ref: "Choose an opponent. You and that player each draw 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "355.3" }
+tags: [players]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:tribute], runes: 1 }
+script:
+  - P1: { play: { card: test:tribute } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 2
+    players.P2.hand.count: 5

@@ -1,0 +1,18 @@
+id: burn-out/empty-deck-and-trash-repeats
+title: With an empty Main Deck and an empty trash, a Burn Out repeats until an opponent wins
+rules: [burn-out, win.victory-score-check]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §432.3, §432.3.c.1" }
+tags: [burn-out, win]
+ruleset: core-2026-10-09
+seed: 6
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { deck: 4 }        # the opening hand empties the deck, the trash is empty
+expect:
+  winner: P2
+  state:
+    phase: game_over
+    players.P2.points: 8

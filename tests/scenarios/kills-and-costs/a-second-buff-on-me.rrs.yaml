@@ -1,0 +1,25 @@
+id: kills-and-costs/a-second-buff-on-me
+title: '"I can have any number of buffs."'
+rules: [buff.many]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:anoint], base: [test:ascetic], runes: 1 }
+script:
+  - P1: { activate: { card: test:ascetic, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - expect: { state: { players.P1.base.cards.0.might: 4 } }
+  - P1: { play: { card: test:anoint, target: "test:ascetic@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.base.cards.0.might: 5

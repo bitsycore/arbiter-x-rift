@@ -1,0 +1,22 @@
+id: next-plays-and-spares/recycle-cards-of-their-trash
+title: '"Choose one — Choose up to 3 cards from opponents'' trashes. Their owners recycle them."'
+rules: [play.mode, zone.put]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:grave-sweep] }
+    P2: { trash: [test:unit-1, test:unit-3, test:strike] }
+script:
+  - P1: { play: { card: test:grave-sweep, mode: 0, targets: ["test:unit-1@P2", "test:unit-3@P2"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P2.trash.count: 1

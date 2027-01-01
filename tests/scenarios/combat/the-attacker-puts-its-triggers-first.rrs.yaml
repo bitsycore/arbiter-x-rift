@@ -1,0 +1,26 @@
+id: combat/the-attacker-puts-its-triggers-first
+title: 'The attacker, not the turn player, puts its combat triggers on the chain first'
+rules: [combat.triggers, trigger.order]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "466.2.d.1" }
+tags: [combat, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:taunter, test:dorrin] } }
+  players:
+    P1: { hand: [] }
+    P2: { hand: [], base: [test:dorrin] }
+script:
+  # P1's turn. P2 must move its unit to P1's battlefield: P2 attacks there.
+  - P1: { activate: { card: test:taunter } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.base.count: 0

@@ -1,0 +1,27 @@
+id: staged-plays/cancel-a-play
+title: A play can be cancelled while its steps are asked; nothing was paid or moved
+rules: [play.steps]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "353, 355" }
+tags: [play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:rain], runes: 2 }
+    P2: { base: [test:unit-3, test:unit-5] }
+script:
+  - P1: { start_play: test:rain }
+  - expect:
+      decision: { player: P1, kind: play }
+  - P1: cancel_play
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # Rain and the card drawn this turn.
+    players.P1.hand.count: 2
+    players.P1.trash.count: 0
+    players.P1.base.cards.0.exhausted: false
+    players.P2.base.cards.0.damage: 0

@@ -1,0 +1,29 @@
+id: end-of-turn/ready-runes-at-end
+title: '"Ready 2 runes at the end of this turn": the instruction waits for the Ending Phase, then readies the runes spent this turn'
+rules: [effect.end-of-turn, effect.ready-runes]
+sources:
+  - { kind: card-text, ref: "When you conquer here, ready 2 runes at the end of this turn." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [triggers, runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:respite], runes: 0 }
+script:
+  - P1: { play: test:respite }
+  - P1: pass
+  - P2: pass
+  - P1: end_turn
+  # The waiting instruction triggers in the Ending Phase.
+  - expect:
+      decision: { player: P1, kind: priority }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.base.cards.0.exhausted: false
+    players.P1.base.cards.1.exhausted: false

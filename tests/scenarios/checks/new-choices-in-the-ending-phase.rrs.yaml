@@ -1,0 +1,31 @@
+id: checks/new-choices-in-the-ending-phase
+title: '"Gain control of a spell. You may make new choices for it." in an Ending Phase chain: the new controller is asked its target there too'
+rules: [control.spell, turn.ending]
+sources:
+  - { kind: card-text, ref: "Gain control of a spell. You may make new choices for it." }
+tags: [chain, spells, choices, phases]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_units: { 0: { P1: [test:lyra] } }
+  battlefield_controllers: { 0: P1 }
+  players:
+    P1: { hand: [test:zap], base: [test:unit-1, test:unit-3], runes: 1 }
+    P2: { hand: [test:reversal], base: [test:unit-5], runes: 2 }
+script:
+  - P1: end_turn
+  # Harmonious's end of turn trigger opens a chain in the Ending Phase.
+  - P1: { play: { card: test:zap, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: { play: { card: test:reversal, target: "test:zap@P1" } }
+  - P2: pass
+  - P1: pass
+  - expect: { decision: { player: P2, kind: choose_target } }
+  - P2: { target: "test:unit-1@P1" }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    players.P1.trash.count: 2          # Zap (its owner's trash) and Scout

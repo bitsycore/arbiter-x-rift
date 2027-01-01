@@ -1,0 +1,26 @@
+id: again-here-and-wards/return-units-from-both-trashes
+title: '"Return up to 2 units from trashes to their owners'' hands."'
+rules: [zone.put, effect.up-to]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:mass-recall], trash: [test:unit-3] }
+    P2: { hand: [], trash: [test:unit-5] }
+script:
+  - P1: { play: { card: test:mass-recall, targets: ["test:unit-3@P1", "test:unit-5@P2"] } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P2.hand.count: 1
+    players.P2.trash.count: 0

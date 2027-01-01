@@ -1,0 +1,26 @@
+id: kills-and-costs/buffs-spent-pay-my-power
+title: '"As you play me, you may spend any number of buffs as an additional cost. Reduce my cost by [Fury] for each buff you spend."'
+rules: [cost.any-number]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:anoint, test:anoint, test:squid-hunter], base: [test:unit-1, test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:anoint, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:anoint, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:squid-hunter, to: base, costs: ["test:unit-1@P1", "test:unit-3@P1"] } }
+expect:
+  state:
+    players.P1.rune_deck.count: 9
+    players.P1.base.cards.0.might: 1

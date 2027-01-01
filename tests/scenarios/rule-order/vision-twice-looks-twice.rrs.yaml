@@ -1,0 +1,18 @@
+id: rule-order/vision-twice-looks-twice
+title: A unit with [Vision] twice triggers once for each
+rules: [keyword.vision, keyword.predict]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Vision: each instance triggers separately" }
+tags: [keywords, vision]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:seer-2], runes: 2 }
+script:
+  - P1: { play: { card: test:seer-2 } }
+  - until: { decision: { kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }

@@ -1,0 +1,21 @@
+id: seen-on-the-table/a-unit-too-dear-is-not-offered
+title: '"(You must pay its costs.)": a unit that can not be paid for is refused'
+rules: [play.by-effect]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "353" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:tomb], runes: 1, trash: [test:unit-1, test:unit-3, test:gnawer] }
+script:
+  - P1: { activate: { card: test:tomb } }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:gnawer@P1" }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: choose_target }

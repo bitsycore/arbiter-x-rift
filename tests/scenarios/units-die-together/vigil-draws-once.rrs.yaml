@@ -1,0 +1,25 @@
+id: units-die-together/vigil-draws-once
+title: '"When one or more enemy units die, draw 1.": two enemy units dying together trigger it once'
+rules: [trigger.unit-dies]
+sources:
+  - { kind: card-text, ref: "When one or more enemy units die, ready me." }
+  - { kind: card-text, ref: "test card: When one or more enemy units die, draw 1." }
+tags: [trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 1: P2 }
+  battlefield_units: { 1: { P2: [test:unit-1, test:unit-1] } }
+  players:
+    P1: { hand: [test:tremor], base: [test:vigil] }
+script:
+  - P1: { play: { card: test:tremor } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 2
+    players.P1.hand.count: 2   # the turn's draw + one trigger

@@ -1,0 +1,30 @@
+id: triggers/battlefield-hold-ability
+title: A battlefield's "when you hold here" ability belongs to the player who holds it
+rules: [trigger.battlefield, trigger.hold]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "190.6 Control of a Battlefield determines Control of its Abilities" }
+tags: [trigger, battlefield, hold]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    # P2 brings the Shrine, but P1 holds it.
+    P2: { battlefield: test:battlefield-7 }
+  battlefield_controllers: { 1: P1 }
+  battlefield_units: { 1: { P1: [test:unit-3] } }
+script:
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        battlefields.1.card: test:battlefield-7
+        players.P1.points: 1
+        chain.0.controller: P1
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    # 4 opening + 1 from the Shrine + 1 draw phase
+    players.P1.hand.count: 6

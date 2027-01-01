@@ -1,0 +1,26 @@
+id: deeds-and-counts/might-for-each-temporary-unit-here
+title: "I have +1 Might for each of your units with [Temporary] at my battlefield."
+rules: [aura.counted, keyword.temporary, filter.keyword]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [auras]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:pixie, test:fawn] } }
+  players:
+    P1: { base: [test:pixie] }
+script:
+  # Fawn: "When I move, play a 3 Might Sprite unit token with [Temporary]" where it was.
+  - P1: { move: { units: [test:fawn], to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 2
+    battlefields.0.units.cards.0.card: test:pixie
+    battlefields.0.units.cards.0.might: 3
+    players.P1.base.cards.0.card: test:pixie
+    players.P1.base.cards.0.might: 2

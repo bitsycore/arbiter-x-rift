@@ -1,0 +1,25 @@
+id: hall/hall-gives-the-caster-a-bonus
+title: '"When a player plays a spell, they may give a unit they control here +1 Might this turn.": the player who played it chooses'
+rules: [trigger.player-plays]
+sources:
+  - { kind: card-text, ref: 'When a player plays a spell, they may give a unit they control here +1 Might this turn.' }
+tags: [battlefields, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { battlefield: test:battlefield-39, hand: [test:strike] }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: use_ability } }
+  - P1: use
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.might: 4

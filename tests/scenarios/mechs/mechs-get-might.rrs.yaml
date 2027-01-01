@@ -1,0 +1,25 @@
+id: mechs/mechs-get-might
+title: '"Give your Mechs +1 Might this turn.": the friendly Mechs, not other units nor enemy Mechs'
+rules: [effect.might-this-turn, tag]
+sources:
+  - { kind: card-text, ref: "Give your Mechs +1 Might this turn." }
+tags: [spells, tags]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:danger], base: [test:chief, test:unit-3], runes: 1 }
+    P2: { base: [test:chief] }
+script:
+  # Chief is a 2 Might Mech giving Mechs [Shield]; its own aura makes it 3.
+  - P1: { play: test:danger }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.0.might: 4
+    players.P1.base.cards.1.might: 3
+    players.P2.base.cards.0.might: 3

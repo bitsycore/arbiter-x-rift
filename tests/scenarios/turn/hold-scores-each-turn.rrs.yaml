@@ -1,0 +1,24 @@
+id: turn/hold-scores-each-turn
+title: The turn player scores 1 point by Holding each battlefield they control in the Beginning Phase
+rules: [turn.beginning.scoring, scoring.hold]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §315.2.b, §469-474" }
+tags: [scoring, hold]
+ruleset: core-2026-10-09
+seed: 5
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  # Control needs a unit there: with no units, cleanup removes control (rules: cleanup.control).
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+script:
+  - expect:
+      state:
+        players.P1.points: 1
+  - until: { turn: 3 }
+expect:
+  state:
+    players.P1.points: 2
+    players.P2.points: 0
+    battlefields.0.controller: P1

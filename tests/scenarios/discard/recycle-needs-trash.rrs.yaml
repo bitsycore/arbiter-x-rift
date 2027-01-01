@@ -1,0 +1,18 @@
+id: discard/recycle-needs-trash
+title: '"Recycle 1 from your trash: …" with an empty trash: the ability can''t be used'
+rules: [cost.recycle]
+sources:
+  - { kind: card-text, ref: "Recycle 1 from your trash: Give me +1 Might this turn." }
+tags: [ability, costs]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:wrecker] }
+script:
+  - P1: { activate: { card: test:wrecker } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }

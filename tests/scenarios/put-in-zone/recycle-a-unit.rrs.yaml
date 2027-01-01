@@ -1,0 +1,28 @@
+id: put-in-zone/recycle-a-unit
+title: '"Recycle a unit.": it goes to the bottom of its owner''s Main Deck (no death, no trash)'
+rules: [zone.put]
+sources:
+  - { kind: card-text, ref: "Recycle a unit." }
+tags: [effect, zones]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:recycler], runes: 1 }
+    P2: { base: [test:unit-3] }
+script:
+  - expect:
+      state:
+        players.P2.main_deck.count: 35
+  - P1: { play: { card: test:recycler, target: "test:unit-3@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.base.count: 0
+    players.P2.trash.count: 0
+    players.P2.main_deck.count: 36
+    players.P1.trash.count: 1

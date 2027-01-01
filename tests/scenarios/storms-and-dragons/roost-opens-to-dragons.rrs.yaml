@@ -1,0 +1,19 @@
+id: storms-and-dragons/roost-opens-to-dragons
+title: 'ven-157-166: a Dragon may be played to it, paying [Rainbow][Rainbow] more, though nobody controls it'
+rules: [play.opened-here, cost.change]
+sources:
+  - { kind: card-text, ref: "Any player may pay [Rainbow][Rainbow] as an additional cost to play a Dragon. If they do, they play it to this battlefield." }
+tags: [battlefield, costs, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { battlefield: test:roost, hand: [test:drake], runes: 2 }
+script:
+  - P1: { play: { card: test:drake, to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 1

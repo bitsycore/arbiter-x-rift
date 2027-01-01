@@ -1,0 +1,32 @@
+id: extra-turn/extra-turn
+title: '"Take a turn after this one. Banish this.": the caster takes the next turn too, then play goes on to the opponent'
+rules: [turn.extra]
+sources:
+  - { kind: card-text, ref: "Take a turn after this one. Banish this." }
+  - { kind: core-rules, version: 2026-10-09, ref: "436" }
+tags: [turn]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:warp], runes: 0 }
+script:
+  - P1: { play: test:warp }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.banishment.cards.0.card: test:warp
+  - P1: end_turn
+  # P1 again.
+  - expect:
+      decision: { player: P1, kind: main_action }
+      state:
+        turn: 2
+  - P1: end_turn
+expect:
+  decision: { player: P2, kind: main_action }
+  state:
+    turn: 3

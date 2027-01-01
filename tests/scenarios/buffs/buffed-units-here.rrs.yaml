@@ -1,0 +1,25 @@
+id: buffs/buffed-units-here
+title: '"Other buffed friendly units at my battlefield have +2 Might": only the buffed ones'
+rules: [buff]
+sources:
+  - { kind: card-text, ref: "Other buffed friendly units at my battlefield have +2 Might." }
+tags: [buff, aura]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:centered, test:unit-1, test:unit-3] } }
+  players:
+    P1: { hand: [test:boon] }
+script:
+  - P1: { play: { card: test:boon, target: "test:unit-1@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.0.might: 4    # Centered itself: not "other"
+    battlefields.0.units.cards.1.might: 4    # Scout: 1, buff 1, +2
+    battlefields.0.units.cards.2.might: 3    # Soldier: no buff

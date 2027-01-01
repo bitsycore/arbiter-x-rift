@@ -1,0 +1,28 @@
+id: would-die/saved-from-lethal-damage-is-healed
+title: '"If a friendly unit would die, kill this instead. Heal that unit, exhaust it, and recall it.": lethal damage from a spell; the unit is healed, so it does not die again at base'
+rules: [replacement.die]
+sources:
+  - { kind: card-text, ref: "If a friendly unit would die, kill this instead. Heal that unit, exhaust it, and recall it." }
+tags: [replacement, gear, errata]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:strike], runes: 1 }
+    P2: { base: [test:ward] }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-1@P2" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.cards.@len: 0
+    players.P2.trash.cards.0.card: test:ward
+    players.P2.base.cards.0.card: test:unit-1
+    players.P2.base.cards.0.exhausted: true
+    players.P2.base.cards.0.damage: 0

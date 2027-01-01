@@ -1,0 +1,8 @@
+# Builds go to the same ignored folder as the shell's (`table/.cargo/config.toml`): what both
+# compile (Skia, SDL, the toolkit) is compiled once.
+[build]
+target-dir = "../../../target/gui"
+# Debug builds of the engine have large frames: a whole game needs more than a test
+# thread's default 2 MB.
+[env]
+RUST_MIN_STACK = "8388608"

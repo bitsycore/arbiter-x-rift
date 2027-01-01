@@ -1,0 +1,29 @@
+id: triggers/single-target-is-automatic
+title: With exactly one legal target the trigger targets it without asking; with none it is skipped
+rules: [trigger.target]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Triggered abilities: choosing targets" }
+tags: [trigger, targeting]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:sparkmage, test:sparkmage], runes: 2 }
+    P2: { base: [test:unit-1] }
+script:
+  - P1: { play: test:sparkmage }
+  - expect:
+      decision: { player: P1, kind: priority }
+      state:
+        chain.@len: 1
+  - P1: pass
+  - P2: pass
+  # No enemy unit left: the second Sparkmage's ability has no target and is skipped.
+  - P1: { play: test:sparkmage }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    chain: null
+    players.P2.trash.count: 1

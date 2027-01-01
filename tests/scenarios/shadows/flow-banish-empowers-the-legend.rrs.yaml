@@ -1,0 +1,24 @@
+id: shadows/flow-banish-empowers-the-legend
+title: '"When you banish a card you own, empower me.": a Flow spell banished after it resolves'
+rules: [trigger.you-banish, keyword.flow]
+sources:
+  - { kind: card-text, ref: "When you banish a card you own, empower me. (I become Empowered if I'm not already.)" }
+tags: [legends, banish, flow]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:shade-legend, hand: [], runes: 3, trash: [test:mark] }
+script:
+  - P1: { play: { card: test:mark } }
+  - P1: { pay: [calm, calm] }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.banishment.cards.0.card: test:mark
+    players.P1.legend.cards.0.empowered: true

@@ -1,0 +1,22 @@
+id: play-places-and-gains/chosen-by-a-spell-draws
+title: '"When you choose me with a spell, draw 1."'
+rules: [trigger.chosen-by-spell]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:scuffle], base: [test:medarda] }
+script:
+  - P1: { play: { card: test:scuffle, target: "test:medarda@P1" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2

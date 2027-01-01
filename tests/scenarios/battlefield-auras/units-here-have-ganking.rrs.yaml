@@ -1,0 +1,26 @@
+id: battlefield-auras/units-here-have-ganking
+title: '"Units here have [Ganking]": a unit there may move to another battlefield; one elsewhere may not move there'
+rules: [aura, aura.battlefield, keyword.ganking]
+sources:
+  - { kind: card-text, ref: "Units here have [Ganking]. (They can move from battlefield to battlefield.)" }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [battlefield, auras, movement]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P2: { battlefield: test:battlefield-12 }
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 0: { P1: [test:unit-1] }, 1: { P1: [test:unit-3] } }
+script:
+  # The unit at the other battlefield has no Ganking: it can't move here.
+  - P1: { move: { units: [test:unit-1], to: "battlefield:1" } }
+  - expect_error: { kind: illegal }
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 2
+    battlefields.1.units.count: 0

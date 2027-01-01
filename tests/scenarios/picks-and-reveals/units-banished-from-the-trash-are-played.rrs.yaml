@@ -1,0 +1,26 @@
+id: picks-and-reveals/units-banished-from-the-trash-are-played
+title: '"When you play this, banish all units from your trash. Exhaust: Play a unit banished with this."'
+rules: [effect.group]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:sarcophagus], trash: [test:unit-1, test:strike, test:unit-3], runes: 2 }
+script:
+  - P1: { play: { card: test:sarcophagus } }
+  - P1: pass
+  - P2: pass
+  - expect: { state: { players.P1.banishment.count: 2, players.P1.trash.count: 1 } }
+  - P1: { activate: { card: test:sarcophagus, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - P1: { target: "test:unit-3@P1" }
+expect:
+  state:
+    players.P1.banishment.count: 1

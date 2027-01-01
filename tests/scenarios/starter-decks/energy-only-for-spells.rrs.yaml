@@ -1,0 +1,29 @@
+id: starter-decks/energy-only-for-spells
+title: '"[Add] {2}. Use only to play spells.": it pays a spell, not a unit'
+rules: [add.spells-only]
+sources:
+  - { kind: card-text, ref: "Exhaust: [Reaction] — [Add] {2}. Use only to play spells." }
+tags: [costs, runes]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:lantern], hand: [test:unit-3, test:echo, test:echo], runes: 0 }
+script:
+  - P1: { activate: test:lantern }
+  # Soldier costs {3}: the 2 ready runes are not enough, the added Energy is for spells.
+  - P1: { play: { card: test:unit-3, to: base } }
+  - expect_error: { kind: illegal }
+  # Echo ({2}) is paid with the added Energy, the second with the runes.
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:echo } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.hand.count: 4          # Soldier, the turn's draw and 2 drawn

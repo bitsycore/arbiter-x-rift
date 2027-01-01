@@ -1,0 +1,27 @@
+id: hidden-paths/wage-from-facedown-three-ready
+title: 'Play a Gold gear token exhausted. If it''s your turn and you played this from face down, play three ready Gold gear tokens instead.: from face down on your turn, three ready Gold'
+rules: [hidden.played, keyword.hidden, token]
+sources:
+  - { kind: card-text, ref: 'Play a Gold gear token exhausted. If it''s your turn and you played this from face down, play three ready Gold gear tokens instead.' }
+tags: [hidden, tokens]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:wage] }
+script:
+  - P1: { hide: { card: test:wage, battlefield: 0 } }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: { play: { card: test:wage } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.count: 6
+    players.P1.base.cards.3.exhausted: false
+    players.P1.base.cards.5.exhausted: false

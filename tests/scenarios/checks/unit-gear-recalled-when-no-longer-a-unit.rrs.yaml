@@ -1,0 +1,28 @@
+id: checks/unit-gear-recalled-when-no-longer-a-unit
+title: 'A gear Cogsa made a unit moves to a battlefield; when she chooses another gear, the first is no longer a unit and is recalled to base in the next cleanup'
+rules: [effect.unit-gear, cleanup.recall-gear]
+sources:
+  - { kind: card-text, ref: "At the start of your Main Phase, you may pay {1} to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me." }
+  - { kind: core-rules, version: 2026-10-09, ref: "149.3, 323.5" }
+tags: [legend, gear, cleanup]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:cogsa, base: [test:cog, test:relic], runes: 4 }
+script:
+  - P1: use
+  - P1: { target: "test:cog@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { move: { units: [test:cog], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: end_turn
+  - P2: end_turn
+  - P1: use
+  - P1: { target: "test:relic@P1" }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 0

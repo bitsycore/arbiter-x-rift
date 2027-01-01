@@ -1,0 +1,25 @@
+id: you-play/a-legend-watches
+title: 'A legend''s "When you play a unit, draw 1": spells don''t count'
+rules: [trigger.you-play]
+sources:
+  - { kind: card-text, ref: "When you play a spell that costs {5} or more, draw 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "383" }
+tags: [trigger, legend]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { legend: test:patron, hand: [test:strike, test:unit-1], base: [test:unit-3], runes: 2 }
+script:
+  - P1: { play: { card: test:strike, target: "test:unit-3@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.hand.count: 2      # the turn's draw and Scout
+  - P1: { play: { card: test:unit-1, to: base } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2          # Scout played, one card drawn

@@ -1,0 +1,26 @@
+id: seen-on-the-table/a-repeat-has-its-own-destination
+title: 'A repeated move chooses its own unit and its own place'
+rules: [keyword.repeat]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "820.2" }
+tags: [moves, spells]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2, 1: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1, test:unit-3] }, 1: { P2: [test:unit-5] } }
+  players:
+    P1: { hand: [test:tempter], runes: 2 }
+    P2: { base: [test:unit-3] }
+script:
+  - P1: { play: { card: test:tempter, target: "test:unit-1@P2", to: "battlefield:1", repeat: true, repeat_target: "test:unit-5@P2", repeat_to: ["base:P2"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.units.count: 1
+    battlefields.1.units.cards.0.card: test:unit-1
+    battlefields.1.units.count: 1

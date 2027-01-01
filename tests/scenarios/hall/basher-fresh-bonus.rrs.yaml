@@ -1,0 +1,24 @@
+id: hall/basher-fresh-bonus
+title: '"If this was attached to me this turn, I have an additional +2 Might.": +3 the turn it is attached, +1 after'
+rules: [attachment, keyword.equip]
+sources:
+  - { kind: card-text, ref: 'If this was attached to me this turn, I have an additional +2 Might.' }
+tags: [equipment]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:unit-3, test:basher] }
+script:
+  - P1: { activate: { card: test:basher, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.base.cards.0.might: 6
+  - until: { turn: 3 }
+expect:
+  state:
+    players.P1.base.cards.0.might: 4

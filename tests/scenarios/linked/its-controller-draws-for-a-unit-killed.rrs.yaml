@@ -1,0 +1,24 @@
+id: linked/its-controller-draws-for-a-unit-killed
+title: '"Kill a unit at a battlefield. Its controller draws 2.": the unit dies and its controller draws'
+rules: [effect.linked]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "359.3.e.14" }
+tags: [spell, target]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:quiet-blade], runes: 1 }
+    P2: { hand: [] }
+script:
+  - P1: { play: { card: test:quiet-blade, target: "test:unit-3@P2" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.hand.count: 2
+    players.P2.trash.count: 1

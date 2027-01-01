@@ -1,0 +1,22 @@
+id: last-cards/hand-and-trash-banished-then-burn
+title: '"When you play this, banish your hand and trash, then [Burn 2]."'
+rules: [effect.burn, replacement.trash-to-banish]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:riches, test:strike, test:zap], trash: [test:unit-1] }
+script:
+  - P1: { play: { card: test:riches } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 0
+    players.P1.banishment.count: 4
+    players.P1.trash.count: 2

@@ -1,0 +1,31 @@
+id: triggers/vision-predict-recycle
+title: Vision predicts when played; recycling puts the top card on the bottom of the Main Deck
+rules: [keyword.vision, trigger.queue]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "817, 437" }
+tags: [trigger, keyword, hidden]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:seer], runes: 2, deck_top: [test:zap, test:strike, test:frost] }  # Zap is the turn draw
+script:
+  - P1: { play: test:seer }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: predict }
+      state:
+        players.P1.main_deck.cards.0.card: test:strike
+      views:
+        P2:
+          players.P1.main_deck.cards.@len: 0  # P2 never sees the predicted card
+  - P1: recycle
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.main_deck.cards.0.card: test:frost
+    players.P1.main_deck.cards.40.card: test:strike  # the bottom
+    players.P1.main_deck.count: 41  # the hand was replaced, not drawn

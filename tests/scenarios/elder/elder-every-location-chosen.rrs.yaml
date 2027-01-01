@@ -1,0 +1,26 @@
+id: elder/elder-every-location-chosen
+title: 'A person who chose a unit at each location is not asked for more'
+rules: [target.each-location, damage.any-kills]
+sources:
+  - { kind: card-text, ref: "Any amount of your damage is enough to kill enemy units. When you play me, choose up to one enemy unit at each location. Deal 1 to them." }
+tags: [triggers, damage]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  ask_single: [P1]
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:titan] } }
+  players:
+    P1: { hand: [test:elder], runes: 1 }
+    P2: { base: [test:unit-3, test:unit-1] }
+script:
+  - P1: { play: { card: test:elder, to: base } }
+  - P1: { target: "test:unit-1@P2" }
+  - P1: { target: "test:titan@P2" }
+expect:
+  decision: { player: P1, kind: priority }
+  state:
+    players.P2.base.count: 2
+    battlefields.0.units.count: 1

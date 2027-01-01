@@ -1,0 +1,29 @@
+id: last-cards/the-legend-leaves-with-it
+title: '"When you play me, choose one of those legends and add it to your Legend Zone while I''m on the board.": it dies'
+rules: [effect.add-legend]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:blender, test:strike, test:strike], extra_legends: [test:legend-scholar, test:legend-sands], runes: 2 }
+script:
+  - P1: { play: { card: test:blender } }
+  - until: { decision: { player: P1, kind: choose_mode } }
+  - P1: { mode: 0 }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:strike, target: "test:blender@P1" } }
+  - P1: pass
+  - P2: pass
+  - P1: { play: { card: test:strike, target: "test:blender@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.legend.count: 1

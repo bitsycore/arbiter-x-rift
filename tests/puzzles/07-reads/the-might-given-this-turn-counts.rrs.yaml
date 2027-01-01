@@ -1,0 +1,22 @@
+id: puzzles/07-reads/the-might-given-this-turn-counts
+title: 'Your 3 Might unit has +1 Might this turn: it beats the 3 Might defender and lives'
+tags: [puzzle]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2, 1: P1 }
+  battlefield_units: { 0: { P2: [test:unit-3] }, 1: { P1: [test:unit-1] } }
+  players:
+    P1: { hand: [test:experience], base: [test:unit-3], runes: 1 }
+script:
+  - P1: { play: { card: test:experience, target: "test:unit-3@P1" } }
+  - P1: pass
+  - P2: pass
+  - bot: P1
+expect:
+  state:
+    battlefields.0.controller: P1
+    players.P2.trash.count: 1
+    players.P1.trash.count: 1

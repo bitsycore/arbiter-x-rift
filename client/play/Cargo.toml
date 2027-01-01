@@ -1,0 +1,37 @@
+[package]
+name = "arbiter-x-play-rift"
+description = "Riftbound below its screen, for any client: sessions with undo and replay, bots beside the program, games with another player, decks and packs, the history, statistics and the review of a finished game. No window and no toolkit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+doctest = false
+
+[features]
+default = []
+# The engine's synthetic cards: what the tests play with.
+test-cards = ["arbiter-x-kernel-rift/test-cards"]
+# What a client's own tests ask: a relay on this machine (`lan::test_server`), a link cut as
+# a network would.
+testing = ["arbiter-x-relay-client/testing"]
+
+[dependencies]
+arbiter-x-kernel.workspace = true
+arbiter-x-kernel-rift.workspace = true
+arbiter-x-kernel-rift-bots.workspace = true
+arbiter-x-pack.workspace = true
+arbiter-x-play = { workspace = true, features = ["fetch", "online"] }
+arbiter-x-relay-client.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+arbiter-x-play-rift = { path = ".", features = ["test-cards", "testing"] }
+# A card as a pack writes it.
+serde_norway.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,22 @@
+id: play-places-and-gains/not-to-a-battlefield-held-before
+title: '"Play me only to a battlefield you conquered this turn.": one held since before is no place'
+rules: [play.only-conquered]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:grimwyrm] }
+script:
+  - P1: { play: { card: test:grimwyrm, to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+expect:
+  state:
+    battlefields.0.units.count: 1

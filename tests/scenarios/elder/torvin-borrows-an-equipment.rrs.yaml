@@ -1,0 +1,33 @@
+id: elder/torvin-borrows-an-equipment
+title: '"move an enemy gear to your base. You control it until I leave the board. If it''s an Equipment, attach it to me."'
+rules: [control.until-leaves, cost.additional.optional]
+sources:
+  - { kind: card-text, ref: "When you play me, if you paid the additional cost, move an enemy gear to your base. You control it until I leave the board. If it's an Equipment, attach it to me." }
+tags: [triggers, equipment, control]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:torvin, test:inferno], runes: 2 }
+    P2: { base: [test:blade] }
+script:
+  - P1: { play: { card: test:torvin, to: base, additional: true } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P2.base.count: 0
+        players.P1.base.cards.4.card: test:torvin
+        players.P1.base.cards.4.might: 4     # Blade, attached: +2
+        players.P1.base.cards.5.card: test:blade
+  # Torvin dies: the Blade goes back to P2's base.
+  - P1: { play: { card: test:inferno, target: "test:torvin@P1" } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.base.cards.0.card: test:blade
+    players.P1.base.count: 3     # three runes left (Inferno recycled one)

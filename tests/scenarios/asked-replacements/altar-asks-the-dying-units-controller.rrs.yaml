@@ -1,0 +1,29 @@
+id: asked-replacements/altar-asks-the-dying-units-controller
+title: '"If a unit here would die during combat, its controller may pay [Rainbow][Rainbow][Rainbow] to heal it, exhaust it, and recall it instead.": the dying unit''s controller is asked and pays'
+rules: [replacement.optional, replacement.paid]
+sources:
+  - { kind: card-text, ref: "If a unit here would die during combat, its controller may pay [Rainbow][Rainbow][Rainbow] to heal it, exhaust it, and recall it instead." }
+tags: [battlefields, replacements, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 1: { P1: [test:unit-3] } }
+  players:
+    P1: { battlefield: test:altar, runes: 3 }
+    P2: { battlefield: test:altar, base: [test:unit-5] }
+script:
+  - until: { decision: { player: P2, kind: main_action } }
+  - P2: { move: { units: [test:unit-5], to: "battlefield:1" } }
+  - until: { decision: { kind: use_replacement } }
+  - expect:
+      decision: { player: P1 }
+  - P1: use
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    battlefields.1.units.count: 1
+    battlefields.1.controller: P2
+    players.P1.trash.count: 0

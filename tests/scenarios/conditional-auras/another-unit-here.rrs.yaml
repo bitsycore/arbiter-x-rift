@@ -1,0 +1,23 @@
+id: conditional-auras/another-unit-here
+title: '"While you have another unit here, I have +1 Might": at a battlefield, with a friend'
+rules: [aura, aura.condition]
+sources:
+  - { kind: card-text, ref: "While you have another unit here, I have +1 Might." }
+  - { kind: core-rules, version: 2026-10-09, ref: "363" }
+tags: [auras, battlefield]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:packmate, test:unit-1] }
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 0: { P1: [test:packmate] }, 1: { P1: [test:packmate, test:unit-1] } }
+script: []
+expect:
+  state:
+    players.P1.base.cards.0.might: 1           # base is not a battlefield
+    battlefields.0.units.cards.0.might: 1      # alone there
+    battlefields.1.units.cards.0.might: 2
+    battlefields.1.units.cards.1.might: 1

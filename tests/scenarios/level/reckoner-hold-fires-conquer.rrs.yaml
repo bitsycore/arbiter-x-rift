@@ -1,0 +1,23 @@
+id: level/reckoner-hold-fires-conquer
+title: 'Reckoner''s Arena: "When you hold here, activate the conquer effects of units here."'
+rules: [trigger.conquer-effects, trigger.hold]
+sources:
+  - { kind: card-text, ref: "When you hold here, activate the conquer effects of units here." }
+tags: [battlefield, trigger]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:conqueror] } }
+  players:
+    P1: { battlefield: test:reckoner, hand: [] }
+script:
+  - P2: end_turn
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.points: 1
+    players.P1.hand.count: 2          # the Conqueror's conquer effect, plus the turn's draw

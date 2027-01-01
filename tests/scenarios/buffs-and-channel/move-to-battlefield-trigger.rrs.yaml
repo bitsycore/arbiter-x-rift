@@ -1,0 +1,34 @@
+id: buffs-and-channel/move-to-battlefield-trigger
+title: '"When I move to a battlefield" triggers on a move to a battlefield, not on a move back to base'
+rules: [trigger.move, buff, target.me]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "421, 455" }
+tags: [trigger, move, buff]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:vanguard] }
+script:
+  # Vanguard (2 Might): "When I move to a battlefield, buff me."
+  - P1: { move: { units: [test:vanguard], to: "battlefield:0" } }
+  - expect:
+      state:
+        chain.@len: 1
+        chain.0.card: test:vanguard
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        battlefields.0.units.cards.0.buffed: true
+        battlefields.0.units.cards.0.might: 3
+  - P1: end_turn
+  - P2: end_turn
+  # Back to base: a move, but not to a battlefield (no chain: the Main Phase decision comes back).
+  - P1: { move: { units: [test:vanguard], to: base } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.4.card: test:vanguard
+    players.P1.base.cards.4.buffed: true

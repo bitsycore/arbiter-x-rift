@@ -1,0 +1,20 @@
+id: died-this-turn/avenger-exhausted-without-death
+title: '"If a unit died this turn, I enter ready.": no unit died this turn, so it enters exhausted'
+rules: [condition.died-this-turn, aura.condition, unit.enters-ready]
+sources:
+  - { kind: card-text, ref: "If a unit died this turn, I enter ready." }
+tags: [conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:avenger], runes: 0 }
+script:
+  - P1: { play: test:avenger }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.2.card: test:avenger
+    players.P1.base.cards.2.exhausted: true

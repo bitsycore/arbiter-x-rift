@@ -1,0 +1,27 @@
+id: attach-and-here/deflect-taxes-triggered-abilities
+title: A triggered ability that chooses an opponent's unit with Deflect costs one more Power to finalize
+rules: [keyword.deflect, trigger.target, cost.pay, rune.recycle]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "809.1.c; triggered abilities: the cost must be paid to finalize them" }
+tags: [keyword, trigger, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:sparkmage], runes: 2 }
+    P2: { base: [test:warden] }
+script:
+  # Sparkmage (2 energy): "deal 1 to an enemy unit" on Warden (Deflect) recycles a rune.
+  - P1: { play: { card: test:sparkmage, to: base } }
+  - expect:
+      decision: { player: P1, kind: pay_power }
+  - P1: { pay: [fury] }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.rune_deck.count: 9
+    players.P2.base.cards.0.damage: 1

@@ -1,0 +1,25 @@
+id: hidden-paths/trap-elsewhere-gives-nothing
+title: 'While you or an ally control this battlefield, that player may hide an additional card here.: not at another battlefield'
+rules: [hide.extra, facedown.zone]
+sources:
+  - { kind: card-text, ref: 'While you or an ally control this battlefield, that player may hide an additional card here.' }
+tags: [hidden, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1, 1: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] }, 1: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:trap, test:prowler, test:sneak], runes: 2 }
+script:
+  - P1: { play: { card: test:trap, to: "battlefield:1" } }
+  - P1: { hide: { card: test:prowler, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: { hide: { card: test:sneak, battlefield: 0 } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.facedown.count: 1

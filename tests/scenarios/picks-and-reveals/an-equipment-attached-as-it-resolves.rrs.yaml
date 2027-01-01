@@ -1,0 +1,21 @@
+id: picks-and-reveals/an-equipment-attached-as-it-resolves
+title: '"Choose a unit and an Equipment with the same controller. Attach that Equipment to that unit or detach that Equipment from that unit. Draw 1."'
+rules: [attachment.attach-or-detach]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:side-shot], base: [test:unit-3, test:blade] }
+script:
+  - P1: { play: { card: test:side-shot, targets: ["test:blade@P1", "test:unit-3@P1"] } }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.hand.count: 2

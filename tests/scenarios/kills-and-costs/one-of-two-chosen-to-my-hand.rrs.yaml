@@ -1,0 +1,25 @@
+id: kills-and-costs/one-of-two-chosen-to-my-hand
+title: '"… from your Champion Zone or the board.": one on the board, one in the Champion Zone'
+rules: [effect.pick-up]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [], base: [test:champion], legend: test:swift-scout }
+script:
+  - P1: { activate: { card: test:swift-scout, ability: 0 } }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: choose_target }
+  - P1: { target: "test:champion@P1" }
+expect:
+  state:
+    players.P1.hand.count: 2
+    players.P1.champion_zone.count: 1

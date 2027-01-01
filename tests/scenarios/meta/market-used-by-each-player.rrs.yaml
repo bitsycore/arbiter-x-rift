@@ -1,0 +1,24 @@
+id: meta/market-used-by-each-player
+title: '"Each player may use this ability once on their turn (even if they don''t control this battlefield).": P1 uses P2''s battlefield once'
+rules: [ability.any-player]
+sources:
+  - { kind: card-text, ref: "[Rainbow][Rainbow]: Draw 1. Each player may use this ability once on their turn (even if they don't control this battlefield)." }
+tags: [battlefields, abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P2: { battlefield: test:battlefield-48 }
+script:
+  - P1: { activate: { card: test:battlefield-48 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - expect:
+      state:
+        players.P1.hand.count: 6
+  - P1: { activate: { card: test:battlefield-48 } }
+  - expect_error: { kind: illegal }     # once each turn
+expect:
+  state:
+    players.P1.hand.count: 6

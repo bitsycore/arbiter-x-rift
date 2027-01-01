@@ -1,0 +1,21 @@
+id: disempower/kill-gear-not-empowered
+title: 'The "Otherwise, kill it." half: a gear that is not Empowered is killed'
+rules: [effect.disempower, trigger.condition]
+sources:
+  - { kind: card-text, ref: "When you play me, if you control 7 or more runes, choose an enemy gear. If it's [Empowered], disempower it. Otherwise, kill it." }
+tags: [trigger, gear]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:raider], runes: 5 }
+    P2: { base: [test:relic] }
+script:
+  - P1: { play: test:raider }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.base.count: 0
+    players.P2.trash.count: 1

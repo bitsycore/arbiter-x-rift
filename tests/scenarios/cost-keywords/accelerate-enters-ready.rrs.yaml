@@ -1,0 +1,23 @@
+id: cost-keywords/accelerate-enters-ready
+title: Paying Accelerate ([1] and one Power of the unit's domain) makes the unit enter ready
+rules: [keyword.accelerate, cost.pay, play.unit.enters-exhausted]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "805.1.b, 805.6" }
+tags: [keyword, cost]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:bruiser], runes: 2 }
+script:
+  # Bruiser: 3 energy, Accelerate. 4 runes: 4 energy, and one Fury rune recycled.
+  - P1: { play: { card: test:bruiser, to: base, accelerate: true } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.base.cards.@len: 4
+    players.P1.base.cards.3.card: test:bruiser
+    players.P1.base.cards.3.exhausted: false
+    players.P1.rune_deck.count: 9

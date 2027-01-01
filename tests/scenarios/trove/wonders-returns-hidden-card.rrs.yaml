@@ -1,0 +1,24 @@
+id: trove/wonders-returns-hidden-card
+title: "A friendly facedown card can be returned to its owner's hand"
+rules: [keyword.hidden, effect.bounce]
+sources:
+  - { kind: card-text, ref: "[Exhaust]: Return another friendly gear, unit, or [Hidden] card to its owner's hand." }
+tags: [gear, hidden]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-5] } }
+  players:
+    P1: { hand: [test:lurking-surge], base: [test:wonders], runes: 0 }
+script:
+  - P1: { hide: { card: test:lurking-surge, battlefield: 0 } }
+  - P1: { activate: { card: test:wonders, target: "test:lurking-surge@P1" } }
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    battlefields.0.facedown.count: 0
+    players.P1.hand.count: 2

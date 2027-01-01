@@ -1,0 +1,45 @@
+scenario: last-cards/two-of-each-kept-the-rest-recycled
+ruleset: core-2026-10-09
+state_hash: 671fd79f64518237
+enforcement: Strict
+journal_len: 9
+events:
+  - {"event":"battlefield_selected","player":"P1","battlefield":106,"card":"test:battlefield-3"}
+  - {"event":"battlefield_selected","player":"P2","battlefield":107,"card":"test:battlefield-3"}
+  - {"event":"shuffled","player":"P1","deck":"main"}
+  - {"event":"shuffled","player":"P1","deck":"rune"}
+  - {"event":"shuffled","player":"P2","deck":"main"}
+  - {"event":"shuffled","player":"P2","deck":"rune"}
+  - {"event":"game_started","first_player":"P1"}
+  - {"event":"drew","player":"P1","object":108,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":109,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":110,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P1","object":111,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":112,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":113,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":114,"card":"test:filler-unit"}
+  - {"event":"drew","player":"P2","object":115,"card":"test:filler-unit"}
+  - {"event":"channeled","player":"P1","object":125,"card":"test:rune-fury"}
+  - {"event":"channeled","player":"P1","object":126,"card":"test:rune-fury"}
+  - {"event":"turn_started","player":"P1","number":1}
+  - {"event":"phase_entered","phase":"awaken"}
+  - {"event":"readied_all","player":"P1"}
+  - {"event":"phase_entered","phase":"beginning"}
+  - {"event":"phase_entered","phase":"scoring"}
+  - {"event":"phase_entered","phase":"channel"}
+  - {"event":"channeled","player":"P1","object":127,"card":"test:rune-calm"}
+  - {"event":"channeled","player":"P1","object":128,"card":"test:rune-calm"}
+  - {"event":"phase_entered","phase":"draw"}
+  - {"event":"drew","player":"P1","object":129,"card":"test:filler-unit"}
+  - {"event":"phase_entered","phase":"main"}
+  - {"event":"rune_pools_emptied"}
+  - {"event":"paid","player":"P1","energy":2}
+  - {"event":"played","player":"P1","object":130,"card":"test:judgment","to":null,"target":null}
+  - {"event":"priority_passed","player":"P1"}
+  - {"event":"priority_passed","player":"P2"}
+  - {"event":"resolved","object":130,"card":"test:judgment","ignored":false}
+  - {"event":"put","object":121,"card":"test:unit-1","player":"P1","to":"deck_bottom"}
+  - {"event":"put_from_hand","player":"P1","to":"deck_bottom"}
+  - {"event":"rune_returned","player":"P1","domain":"calm"}
+  - {"event":"rune_returned","player":"P1","domain":"fury"}
+  - {"event":"put_from_hand","player":"P1","to":"deck_bottom"}

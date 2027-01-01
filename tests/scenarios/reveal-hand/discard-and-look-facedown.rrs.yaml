@@ -1,0 +1,41 @@
+id: reveal-hand/discard-and-look-facedown
+title: '"They reveal their hand. Choose a card from it, and they discard that card." and "You can look at their facedown cards": the caster sees the hand, then the facedown card'
+rules: [effect.reveal-hand, effect.look-facedown, effect.chosen-player]
+sources:
+  - { kind: card-text, ref: "When you play me, choose an opponent. They reveal their hand. Choose a card from it, and they discard that card." }
+  - { kind: card-text, ref: "Choose an opponent. They reveal their hand. You can look at their facedown cards this turn." }
+  - { kind: core-rules, version: 2026-10-09, ref: "437" }
+tags: [players, hidden-info, triggers]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P2
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-3] } }
+  players:
+    P1: { hand: [test:snoop], runes: 2 }
+    P2: { hand: [test:sneak, test:unit-1, test:zap], runes: 2 }
+script:
+  - P2: { hide: { card: test:sneak, battlefield: 0 } }
+  - P2: { pay: [fury] }
+  - expect:
+      views:
+        P1:
+          battlefields.0.facedown.cards.@len: 0
+  - P2: end_turn
+  - P1: { play: test:snoop }
+  - P1: pass
+  - P2: pass
+  - expect:
+      decision: { player: P1, kind: dig }
+  - P1: { take: test:zap }
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.trash.cards.0.card: test:zap
+  views:
+    P1:
+      battlefields.0.facedown.cards.0.card: test:sneak
+    P2:
+      battlefields.0.facedown.cards.0.card: test:sneak

@@ -1,0 +1,29 @@
+id: again-here-and-wards/four-to-one-and-one-to-the-others-there
+title: '"Choose a battlefield and an enemy unit there. Deal 4 to that unit and 1 to each other enemy unit there."'
+rules: [damage.marked, effect.group]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-5, test:unit-1, test:unit-1] } }
+  players:
+    P1: { hand: [test:knife-fan] }
+    P2: { hand: [], base: [test:unit-1] }
+script:
+  - P1: { play: { card: test:knife-fan, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.units.cards.0.damage: 4
+    players.P2.trash.count: 2
+    players.P2.base.count: 1

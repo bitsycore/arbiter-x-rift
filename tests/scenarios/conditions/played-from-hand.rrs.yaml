@@ -1,0 +1,39 @@
+id: conditions/played-from-hand
+title: '"If you played this from your hand, draw 1.": checked as it resolves; not when played from facedown'
+rules: [effect.if, condition.played-from-hand, keyword.hidden]
+sources:
+  - { kind: card-text, ref: "If you played this from your hand, draw 1." }
+  - { kind: core-rules, version: 2026-10-09, ref: "135.2.b.5" }
+tags: [conditions]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { hand: [test:windfall, test:windfall], runes: 2 }
+script:
+  # From the hand: it draws.
+  - P1: { play: test:windfall }
+  - P1: pass
+  - P2: pass
+  - expect:
+      state:
+        players.P1.hand.count: 3
+  # Hidden, then played from facedown next turn: no draw.
+  - P1: { hide: { card: test:windfall, battlefield: 0 } }
+  - P1: { pay: [calm] }
+  - P1: end_turn
+  - P2: end_turn
+  - expect:
+      state:
+        players.P1.hand.count: 3
+  - P1: { play: test:windfall }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.hand.count: 3
+    players.P1.trash.count: 2

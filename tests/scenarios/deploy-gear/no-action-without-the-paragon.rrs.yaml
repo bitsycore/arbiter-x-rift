@@ -1,0 +1,20 @@
+id: deploy-gear/no-action-without-the-paragon
+title: 'Without rad-091-167 a gear with [Deploy] has no [Action]: it can''t be played in a showdown'
+rules: [aura.hand, keyword.deploy, play.card]
+sources:
+  - { kind: card-text, ref: "Your gear with [Deploy] have [Action]." }
+tags: [gear, aura, showdown]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P2 }
+  battlefield_units: { 0: { P2: [test:unit-1] } }
+  players:
+    P1: { hand: [test:raised-banner], base: [test:unit-3], runes: 1 }
+script:
+  - P1: { move: { units: [test:unit-3], to: "battlefield:0" } }
+  - until: { decision: { player: P1, kind: focus } }
+  - P1: { play: { card: test:raised-banner, to: "battlefield:0" } }
+  - expect_error: { kind: illegal }

@@ -1,0 +1,25 @@
+id: again-here-and-wards/legion-kills-it-now
+title: '"[Legion] — Kill it now instead."'
+rules: [effect.later, keyword.legion]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  players:
+    P1: { hand: [test:unit-1, test:payback], runes: 1 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:unit-1, to: base } }
+  - P1: { play: { card: test:payback, target: "test:unit-5@P2" } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+
+expect:
+  state:
+    players.P2.trash.count: 1

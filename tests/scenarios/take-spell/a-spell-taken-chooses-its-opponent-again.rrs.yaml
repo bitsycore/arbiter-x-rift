@@ -1,0 +1,25 @@
+id: take-spell/a-spell-taken-chooses-its-opponent-again
+title: '"Gain control of a spell. You may make new choices for it." on a spell that chose an opponent: the opponent is the new controller''s'
+rules: [control.spell]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "752.1" }
+tags: [spells, control]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:tribute], runes: 3 }
+    P2: { hand: [test:reversal], runes: 2 }
+script:
+  - P1: { play: { card: test:tribute } }
+  - P1: pass
+  - P2: { play: { card: test:reversal, target: "test:tribute@P1" } }
+  - P2: pass
+  - P1: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P1.hand.count: 2      # its Draw Phase card, and the opponent's card of Tribute
+    players.P2.hand.count: 1      # the controller's card of Tribute

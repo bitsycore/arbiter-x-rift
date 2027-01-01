@@ -1,0 +1,26 @@
+id: turn/duel-second-player-extra-rune
+title: In a Duel, the second player channels one extra rune on their first turn only
+rules: [turn.channel, mode.duel.first-turn]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "CR §315.3, §487" }
+tags: [turn, channel, duel]
+ruleset: core-2026-10-09
+seed: 3
+setup:
+  first_player: P1
+  skip_mulligan: true
+script:
+  - P1: end_turn
+  - expect:
+      decision: { player: P2, kind: main_action }
+      state:
+        turn: 2
+        players.P1.base.count: 2
+        players.P2.base.count: 3
+  - P2: end_turn
+  - P1: end_turn
+expect:
+  state:
+    turn: 4
+    players.P1.base.count: 4
+    players.P2.base.count: 5

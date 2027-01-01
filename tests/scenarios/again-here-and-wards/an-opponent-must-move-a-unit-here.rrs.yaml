@@ -1,0 +1,26 @@
+id: again-here-and-wards/an-opponent-must-move-a-unit-here
+title: '"Exhaust: Choose an opponent. They must move a unit they control to my battlefield."'
+rules: [effect.chosen-player, effect.move]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:taunter] } }
+  players:
+    P1: { hand: [] }
+    P2: { hand: [], base: [test:unit-1] }
+script:
+  - P1: { activate: { card: test:taunter } }
+  - P1: pass
+  - P2: pass
+  - until: { decision: { player: P1, kind: main_action } }
+expect:
+  state:
+    players.P2.trash.count: 1
+    players.P2.base.count: 0

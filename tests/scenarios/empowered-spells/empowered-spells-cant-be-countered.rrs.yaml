@@ -1,0 +1,28 @@
+id: empowered-spells/empowered-spells-cant-be-countered
+title: 'ven-069-166, Empowered: "Your spells and abilities can''t be countered."'
+rules: [keyword.uncounterable, keyword.empower]
+sources:
+  - { kind: card-text, ref: "[Empowered][>] Your spells and abilities can't be countered." }
+tags: [units, chain, empower]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { base: [test:isolde-awakened], hand: [test:dance], runes: 2 }
+    P2: { base: [test:unit-5], hand: [test:negate], runes: 3 }
+script:
+  # 4 runes: 3 for Empower, 1 for Dance.
+  - P1: { activate: { card: test:isolde-awakened, ability: 0 } }
+  - until: { decision: { player: P1, kind: main_action } }
+  - P1: { play: { card: test:dance, target: "test:isolde-awakened@P1", target2: "test:unit-5@P2" } }
+  - P1: pass
+  # Nothing Negate may choose.
+  - P2: { play: { card: test:negate, target: "test:dance@P1" } }
+  - expect_error: { kind: illegal }
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P2.hand.count: 1           # Negate kept

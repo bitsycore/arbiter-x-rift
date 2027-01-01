@@ -1,0 +1,37 @@
+id: asked-replacements/boss-asked-during-combat
+title: 'A "you may … instead" replacement of a combat death is asked before the combat ends: the defender is recalled, then the attacker wins and conquers'
+rules: [replacement.optional, replacement.paid, cleanup.lethal]
+sources:
+  - { kind: card-text, ref: "When a buffed unit you control would die, you may pay [Rainbow] and exhaust me to spend its buff and recall it exhausted instead." }
+tags: [legends, replacements, combat]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  battlefield_controllers: { 0: P1 }
+  battlefield_units: { 0: { P1: [test:unit-3] } }
+  players:
+    P1: { legend: test:legend-boss, hand: [test:quartermaster], runes: 2 }
+    P2: { base: [test:unit-5] }
+script:
+  - P1: { play: { card: test:quartermaster, to: base } }
+  - P1: pass
+  - P2: pass
+  - P1: end_turn
+  - until: { decision: { player: P2, kind: main_action } }
+  # 5 Might against the buffed 4: the defender would die, the attacker survives.
+  - P2: { move: { units: [test:unit-5], to: "battlefield:0" } }
+  - until: { decision: { kind: use_replacement } }
+  - expect:
+      decision: { player: P1 }
+      state:
+        battlefields.0.units.count: 2
+  - P1: { pay: [fury] }
+  - until: { decision: { player: P2, kind: main_action } }
+expect:
+  state:
+    battlefields.0.units.count: 1
+    battlefields.0.controller: P2
+    players.P1.trash.count: 0
+    players.P1.legend.cards.0.exhausted: true

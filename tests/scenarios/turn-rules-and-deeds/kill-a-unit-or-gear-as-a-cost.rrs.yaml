@@ -1,0 +1,23 @@
+id: turn-rules-and-deeds/kill-a-unit-or-gear-as-a-cost
+title: '"Kill a friendly unit or gear, Exhaust: Draw 1.": a gear can be killed to pay'
+rules: [cost.action, ability.activated]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "card text" }
+tags: [abilities]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [], base: [test:fanatic, test:toll-banner, test:unit-1] }
+script:
+  - P1: { activate: { card: test:fanatic } }
+  - P1: { target: "test:toll-banner@P1" }
+  - P1: pass
+  - P2: pass
+expect:
+  state:
+    players.P1.trash.count: 1
+    players.P1.trash.cards.0.card: test:toll-banner
+    players.P1.hand.count: 2

@@ -1,0 +1,23 @@
+id: combat/units-enter-exhausted
+title: A unit played this turn is exhausted, so it cannot take a Standard Move
+rules: [play.card, move.standard]
+sources:
+  - { kind: core-rules, version: 2026-10-09, ref: "Units enter exhausted" }
+tags: [move, play]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:unit-1] }
+script:
+  - P1: { play: test:unit-1 }
+  - expect:
+      state:
+        players.P1.base.cards.2.card: test:unit-1
+        players.P1.base.cards.2.exhausted: true
+  - P1: { move: { units: [test:unit-1], to: "battlefield:0" } }
+  - expect_error: { kind: illegal }
+expect:
+  decision: { player: P1, kind: main_action }

@@ -1,0 +1,23 @@
+id: each-player/one-unit-not-asked
+title: '"Each player kills one of their units.": a player with one unit is not asked, a player with none does nothing'
+rules: [effect.each-player]
+sources:
+  - { kind: card-text, ref: "Each player kills one of their units." }
+tags: [effects, choices]
+ruleset: core-2026-10-09
+seed: 1
+setup:
+  first_player: P1
+  skip_mulligan: true
+  players:
+    P1: { hand: [test:culling], base: [test:unit-3] }
+    P2: { base: [] }
+script:
+  - P1: { play: { card: test:culling } }
+  - P1: pass
+  - P2: pass
+expect:
+  decision: { player: P1, kind: main_action }
+  state:
+    players.P1.trash.count: 2          # Culling and Soldier
+    players.P2.trash.count: 0
