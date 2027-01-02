@@ -5,6 +5,7 @@
 use std::sync::Arc;
 
 use arbiter_x_kernel::{CardId, PlayerId, Policy};
+use arbiter_x_kernel_rift::pack::PackKind;
 use arbiter_x_kernel_rift::{CardPool, DeckList, GameSetup, Mode, TestOverrides, new_game};
 use arbiter_x_play::host::entropy;
 use arbiter_x_play::meeting::{self, Met, Party, Said, deck_name};
@@ -73,11 +74,13 @@ pub struct Deal {
 }
 
 impl Side<'_> {
-	/// The rules and the card list of this side.
-	fn made(&self) -> String {
-		let cards = &self.catalog.pack.manifest;
+	/// The rules and every card list of this side.
+	pub(crate) fn made(&self) -> String {
+		let parts = self.catalog.pack.parts.iter();
+		let cards = parts.filter(|part| part.kind == PackKind::Cards);
+		let cards = cards.map(|part| (part.id.as_str(), part.version.as_str()));
 		let rules = ("rules", arbiter_x_kernel_rift::VERSION);
-		meeting::made(&[rules, (&cards.id, &cards.version)])
+		meeting::made(&std::iter::once(rules).chain(cards).collect::<Vec<_>>())
 	}
 
 	/// Whether the other player's games are played as here. An older client does not say.

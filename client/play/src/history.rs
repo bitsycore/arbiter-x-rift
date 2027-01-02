@@ -13,7 +13,7 @@ use arbiter_x_kernel_rift::{Choice, GameSetup};
 use serde::{Deserialize, Serialize};
 
 pub use arbiter_x_play::store::{
-	current_path, dir, remove as remove_save, save, save_as, saves_dir,
+	current_path, dir, remove as remove_save, save, save_as, save_imported, saves_dir,
 };
 use arbiter_x_play::{exported, store};
 
@@ -83,9 +83,14 @@ pub use arbiter_x_play::exported::{EXTENSION as EXPORT_EXT, file_name as export_
 /// A game as text, to send or keep: the record without what would bring its player back to
 /// a server (the server's address and the game's code there stay with the player).
 pub fn exported(record: &GameRecord, finished: bool) -> Result<String, String> {
+	let bot = match record.against_person() {
+		true => crate::session::LAN_OPPONENT.into(),
+		false => record.bot.clone(),
+	};
 	let record = GameRecord {
 		online: None,
 		kept: 0,
+		bot,
 		..record.clone()
 	};
 	exported::write(&record, finished)
@@ -152,7 +157,7 @@ pub fn keep_import(
 			kept: arbiter_x_play::host::unix_seconds(),
 			..record.clone()
 		};
-		save(user_dir, &record)
+		save_imported(user_dir, &record)
 	} else {
 		save_as(user_dir, record)
 	}
@@ -368,6 +373,17 @@ mod tests {
 		};
 		let (record, finished) = imported(&exported(&old, true).unwrap()).unwrap();
 		assert_eq!(record.kept, 0, "the file's word is not taken");
+		assert_eq!(record.bot, old.bot, "a bot keeps its name");
+		let met = GameRecord {
+			bot: "Somebody".into(),
+			..old.clone()
+		};
+		let text = exported(&met, true).unwrap();
+		assert!(
+			!text.contains("Somebody"),
+			"another player's name stays here"
+		);
+		assert!(imported(&text).unwrap().0.against_person());
 		let path = keep_import(&user_dir, &record, finished).unwrap();
 		assert!(path.exists(), "the imported game is kept");
 		assert!(path.exists(), "it counts as the newest");
