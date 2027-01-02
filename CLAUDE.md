@@ -368,7 +368,7 @@ The real-deck run alone is `arbiter-x-kernel-rift-cli selfplay
   they are legal (noted in each file). By set and type: `python3 ax.py rift decks coverage
   games/riftbound/data/packs games/riftbound/data/packs/riftbound-meta.decks`; per starter:
   `python3 ax.py rift decks starters`.
-- Latest tags: `rift-v0.22.1`, `riftdata-v0.204.0`.
+- Latest tags: `rift-v0.22.2`, `riftdata-v0.204.0`.
 - Last long runs (Windows, seed 2847681452, `ax.py selfplay` with rule checks): fuzz 15,000
   games, real decks (106) 4,240 finished, random legal decks 5,000 games, none hit the cap, 0
   errors. `FUZZ_ASK_SINGLE=1` fuzzes with people's single-answer questions asked.

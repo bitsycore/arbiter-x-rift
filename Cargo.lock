@@ -14,7 +14,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-pack",
@@ -27,7 +27,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift-bots"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
@@ -35,7 +35,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift-cli"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
@@ -51,7 +51,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift-printings"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "serde",
@@ -60,7 +60,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift-recognizer"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
@@ -72,7 +72,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift-scenario"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",

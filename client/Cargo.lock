@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-pack",
@@ -56,7 +56,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift-bots"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-play-rift"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
@@ -179,7 +179,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-table-rift"
-version = "0.22.1"
+version = "0.22.2"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",

@@ -23,7 +23,7 @@ default-members = [".", "play"]
 # The version is this client's own; the program's (what a player sees) is the shell's
 # (`table/Cargo.toml`, tagged `table-vX.Y.Z`).
 [workspace.package]
-version = "0.22.1"
+version = "0.22.2"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
