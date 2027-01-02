@@ -35,6 +35,9 @@ impl Ctx<'_> {
 		if self.state.object(object).attached_to.is_some() && when != When::ATTACHED {
 			return;
 		}
+		if self.crowded() {
+			return;
+		}
 		let Some(mut card) = effective_card(self.pool, &self.state, object) else {
 			return;
 		};
@@ -346,6 +349,12 @@ impl Ctx<'_> {
 		}
 	}
 
+	/// Whether as many abilities wait, on the chain or to be put there, as the game keeps: no other
+	/// one triggers then.
+	fn crowded(&self) -> bool {
+		self.state.chain.len() + self.state.pending_triggers.len() >= MOST_WAITING
+	}
+
 	/// rules: effect.later. The waiting instructions of `player` for `moment` whose play filter
 	/// `fits` trigger now ("it" set to `it` if given); the others keep waiting.
 	pub(crate) fn fire_later(
@@ -392,7 +401,9 @@ impl Ctx<'_> {
 					if it.is_some() {
 						trigger.it = it;
 					}
-					self.state.pending_triggers.push(trigger);
+					if !self.crowded() {
+						self.state.pending_triggers.push(trigger);
+					}
 				}
 				_ => self.state.delayed.push(trigger),
 			}

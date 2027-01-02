@@ -105,8 +105,8 @@ pub fn parse_deck(text: &str, library: &CardLibrary) -> Result<DeckList, String>
 			unknown.push(line.name.to_string());
 			continue;
 		};
-		// Before the copies are made: every line may ask for many.
-		named += line.count as usize;
+		// Before the copies are made: every line may ask for many, and a line of none is one.
+		named += line.count.max(1) as usize;
 		if named > DeckList::MOST {
 			return Err(format!("more than {} cards", DeckList::MOST));
 		}
@@ -198,6 +198,11 @@ mod tests {
 		let most = parse_deck(&format!("{head}{} Zap", DeckList::MOST - 2), &library);
 		assert_eq!(most.unwrap().main_deck.len(), DeckList::MOST - 2);
 		// Each line is under the limit of a line: together they would be 100 million cards.
+		let none = format!("{head}{}", "0 Zap\n".repeat(DeckList::MOST));
+		assert!(
+			parse_deck(&none, &library).is_err(),
+			"nor are lines of none"
+		);
 		let text = format!("{head}{}", "999 Zap\n".repeat(100_000));
 		assert!(
 			parse_deck(&text, &library)

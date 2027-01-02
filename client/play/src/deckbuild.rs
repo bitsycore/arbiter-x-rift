@@ -130,12 +130,18 @@ impl Catalog {
 	/// The packs at `places` (they come with the program) and the player's installed ones
 	/// (`user_dir/packs`, replacing those of the same name), with `off` turned off.
 	pub fn read(places: &[PathBuf], user_dir: PathBuf, off: &[String]) -> Result<Catalog, String> {
-		let read = crate::packs::read_shelf(places, &user_dir)?;
-		let mut catalog = Catalog::from_shelf(read.shelf, user_dir, off)?;
-		catalog.places = places.to_vec();
-		catalog.replaced = read.replaced;
-		catalog.trouble = read.trouble;
-		Ok(catalog)
+		let of = |read: crate::packs::Read| {
+			let mut catalog = Catalog::from_shelf(read.shelf, user_dir.clone(), off)?;
+			catalog.places = places.to_vec();
+			catalog.replaced = read.replaced;
+			catalog.trouble = read.trouble;
+			Ok(catalog)
+		};
+		of(crate::packs::read_shelf(places, &user_dir)?).or_else(|_: String| {
+			// One installed pack the rules refuse would stop them all: each is tried on its own.
+			let fits = |shelf: &PackShelf| assemble(shelf, off).map(drop);
+			of(crate::packs::read_fitting(places, &user_dir, fits)?)
+		})
 	}
 
 	/// The same shelf put together again with `off` turned off.

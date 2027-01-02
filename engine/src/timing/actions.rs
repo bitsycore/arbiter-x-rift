@@ -186,6 +186,10 @@ impl Ctx<'_> {
 		to: Location,
 		exhausted: bool,
 	) {
+		if self.left == 0 || board_ids(&self.state).len() >= MOST_ON_BOARD {
+			return;
+		}
+		self.left -= 1;
 		let unit = self
 			.pool
 			.get(&card)

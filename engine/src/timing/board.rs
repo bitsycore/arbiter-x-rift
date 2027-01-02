@@ -474,15 +474,7 @@ fn read_effective_card<'a>(
 						shown: false,
 					};
 					let controller = state.object(gear).controller;
-					for aura in def.auras.iter().filter(|aura| aura.to.is_me()) {
-						if aura
-							.conditions
-							.iter()
-							.all(|condition| holds(pool, state, controller, facts, condition))
-						{
-							grants.push(&aura.grant);
-						}
-					}
+					grants.extend(own_auras(pool, state, controller, facts, def));
 				}
 			}
 		}
@@ -776,6 +768,34 @@ pub fn table_marks(pool: &CardPool, state: &GameState, id: ObjectId) -> TableMar
 	marks
 }
 
+/// What an attached Equipment, `facts.source` with the card `def`, gives its unit by its own auras
+/// whose conditions hold.
+fn own_auras<'a>(
+	pool: &'a CardPool,
+	state: &GameState,
+	controller: PlayerId,
+	facts: Facts,
+	def: &'a CardDef,
+) -> Vec<&'a Grant> {
+	super::begin_auras();
+	if !super::may_look_at(def.auras.len()) {
+		return Vec::new();
+	}
+	let holds = |aura: &crate::cards::Aura| {
+		let mut conditions = aura.conditions.iter();
+		conditions.all(|condition| holds(pool, state, controller, facts, condition))
+	};
+	def.auras
+		.iter()
+		.enumerate()
+		.filter(|(_, aura)| aura.to.is_me())
+		.filter(|(index, aura)| {
+			super::checking_aura((facts.source, *index), || holds(aura)).unwrap_or(false)
+		})
+		.map(|(_, aura)| &aura.grant)
+		.collect()
+}
+
 /// What changes a unit's Might besides its printed value and its own counters, source by
 /// source: auras (a battlefield, another unit, a legend), its Equipment, and Empowered. Each
 /// source once, with the Might it gives (less taken off); zero ones left out. For hosts that
@@ -827,14 +847,8 @@ pub fn might_sources(pool: &CardPool, state: &GameState, id: ObjectId) -> Vec<(O
 				shown: false,
 			};
 			let controller = state.object(gear).controller;
-			for aura in def.auras.iter().filter(|aura| aura.to.is_me()) {
-				if aura
-					.conditions
-					.iter()
-					.all(|condition| holds(pool, state, controller, facts, condition))
-				{
-					add(gear, &aura.grant);
-				}
+			for grant in own_auras(pool, state, controller, facts, def) {
+				add(gear, grant);
 			}
 		}
 	}
@@ -946,8 +960,12 @@ pub(super) fn aura_sources_where<'a, 'b>(
 	wanted: impl Fn(&Grant) -> bool,
 ) -> Vec<(ObjectId, &'a Grant)> {
 	arbiter_x_kernel::prof!("aura_sources_where");
+	super::begin_auras();
 	let mut grants = Vec::new();
 	for (source, def) in sources {
+		if !super::may_look_at(def.auras.len()) {
+			break;
+		}
 		// rules: equipment.copies-text. The unit's auras once more per such Equipment on it.
 		// Counted only for an aura that reaches `id`: it reads every object.
 		let copies = || {
@@ -968,10 +986,6 @@ pub(super) fn aura_sources_where<'a, 'b>(
 			if !wanted(&aura.grant) {
 				continue;
 			}
-			let key = (source.id, index);
-			if CHECKING_AURAS.with(|checking| checking.borrow().contains(&key)) {
-				continue;
-			}
 			let scope = &aura.to;
 			// "I have …": nobody else's.
 			if scope.is_me() && source.id != id {
@@ -987,7 +1001,6 @@ pub(super) fn aura_sources_where<'a, 'b>(
 				// "I enter ready if you showed off".
 				shown: source.shown.is_some(),
 			};
-			CHECKING_AURAS.with(|checking| checking.borrow_mut().push(key));
 			// Whom it reaches is read without it too ("Units here with [Tank] have +1 Might":
 			// a filter may read what other auras give), and first: most auras reach few.
 			// An Equipment's "Your units here": where the unit it is attached to is.
@@ -996,23 +1009,23 @@ pub(super) fn aura_sources_where<'a, 'b>(
 					.attached_to
 					.and_then(|unit| battlefield_of(state, unit))
 			});
-			let times = if in_query(pool, state, source.controller, source.id, here, scope, id)
-				&& aura
-					.conditions
-					.iter()
-					.all(|condition| holds(pool, state, source.controller, facts, condition))
-			{
-				aura.per.as_ref().map_or(1, |count| {
-					counted(pool, state, source.controller, source.id, count)
-				})
-			} else {
-				0
+			let read = || {
+				let applies = in_query(pool, state, source.controller, source.id, here, scope, id)
+					&& aura
+						.conditions
+						.iter()
+						.all(|condition| holds(pool, state, source.controller, facts, condition));
+				match &aura.per {
+					_ if !applies => 0,
+					Some(count) => counted(pool, state, source.controller, source.id, count),
+					None => 1,
+				}
 			};
-			CHECKING_AURAS.with(|checking| checking.borrow_mut().pop());
+			let times = super::checking_aura((source.id, index), read).unwrap_or(0);
 			if times > 0 {
 				grants.extend(std::iter::repeat_n(
 					(source.id, &aura.grant),
-					times.min(TIMES_MAX) as usize * (1 + copies()) as usize,
+					times.min(GRANTS_MAX) as usize * (1 + copies()) as usize,
 				));
 			}
 		}

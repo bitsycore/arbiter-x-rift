@@ -5,6 +5,9 @@ use std::sync::Arc;
 
 use super::*;
 
+/// How many of a pack's faults are said at once.
+const ERRORS_SHOWN: usize = 50;
+
 /// How much of a card's printed text its behavior covers.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -127,6 +130,11 @@ impl CardPack {
 			pool.insert(playing);
 		}
 		if !errors.is_empty() {
+			let more = errors.len().saturating_sub(ERRORS_SHOWN);
+			errors.truncate(ERRORS_SHOWN);
+			if more > 0 {
+				errors.push(format!("and {more} more"));
+			}
 			return Err(format!(
 				"pack `{}` is not valid:\n  {}",
 				manifest.id,

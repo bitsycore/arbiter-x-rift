@@ -53,8 +53,53 @@ static EQUIPMENT_ASSAULT: std::sync::LazyLock<Grant> = std::sync::LazyLock::new(
 // The auras whose conditions are being checked: while one is, it grants nothing ("While
 // I'm [Mighty], I have [Shield]": Mighty is read without the Shield it gives).
 thread_local! {
-	static CHECKING_AURAS: std::cell::RefCell<Vec<(ObjectId, usize)>> =
+	static CHECKING_AURAS: std::cell::RefCell<Vec<AuraKey>> =
 		const { std::cell::RefCell::new(Vec::new()) };
+	// How many were looked at to check another, since a card began to be read.
+	static NESTED_AURAS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// An aura: its source, and its place among the auras of the source's card.
+type AuraKey = (ObjectId, usize);
+
+/// How deep auras are checked to check one another, and how many are looked at for that in one
+/// card read: ten that each read Might would be checked in every order, millions of times. Past it
+/// they grant nothing to one another. Games of random cards reach a depth of 4, and 460.
+const DEEPEST_AURA: usize = 8;
+const MOST_NESTED_AURAS: usize = 1000;
+
+/// A card begins to be read: what its auras may ask of others is counted from here.
+fn begin_auras() {
+	if keeps() {
+		NESTED_AURAS.set(0);
+	}
+}
+
+/// Whether `count` auras more may be looked at: any number for the card being read itself, a limited
+/// one to check an aura.
+fn may_look_at(count: usize) -> bool {
+	let deep = CHECKING_AURAS.with_borrow(Vec::len);
+	let nested = NESTED_AURAS.get() + count;
+	if deep == 0 {
+		return true;
+	}
+	if deep >= DEEPEST_AURA || nested > MOST_NESTED_AURAS {
+		return false;
+	}
+	NESTED_AURAS.set(nested);
+	true
+}
+
+/// What `read` says of the aura `key`, which grants nothing meanwhile; none while it is being checked
+/// already.
+fn checking_aura<T>(key: AuraKey, read: impl FnOnce() -> T) -> Option<T> {
+	if CHECKING_AURAS.with_borrow(|checking| checking.contains(&key)) {
+		return None;
+	}
+	CHECKING_AURAS.with_borrow_mut(|checking| checking.push(key));
+	let said = read();
+	CHECKING_AURAS.with_borrow_mut(Vec::pop);
+	Some(said)
 }
 
 // What is costly to read from the board, kept for one content of a state (its `Revision`): the
@@ -378,6 +423,14 @@ pub(crate) use self::targets::*;
 /// cost: far more than a game has, so that no count runs for hours.
 const TIMES_MAX: u32 = 1000;
 
+/// The same for a grant counted on the board, which each card it reaches has in full.
+const GRANTS_MAX: u32 = 99;
+
+/// The most objects on the board for a token to be played, and the most abilities that wait at
+/// once: each one more makes the others slower to read.
+const MOST_ON_BOARD: usize = 200;
+const MOST_WAITING: usize = 500;
+
 #[cfg(test)]
 mod tests {
 	use super::*;
@@ -434,6 +487,7 @@ mod tests {
 			events: &mut events,
 			settling: false,
 			member: None,
+			left: crate::game::MOST_STEPS,
 		};
 		let item = ChainItem::new(source, me, None, None);
 		let count = Count::XpGained;

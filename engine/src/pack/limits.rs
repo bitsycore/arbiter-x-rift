@@ -12,6 +12,11 @@ pub const NUMBER_MAX: u64 = 99;
 /// How many effects that repeat another (`REPEATING`) may hold one another.
 pub const REPEATS_MAX: usize = 2;
 
+/// The most values one card may have: its fields, its effects, what is in them, and its text by
+/// pieces of `TEXT_PIECE` letters. The longest of the real ones has under 200.
+pub const PARTS_MAX: usize = 500;
+const TEXT_PIECE: usize = 32;
+
 /// The effects that run the effect they hold several times.
 const REPEATING: [&str; 5] = ["times", "each", "each_player", "up_to", "burn"];
 
@@ -19,7 +24,22 @@ const REPEATING: [&str; 5] = ["times", "each", "each_player", "up_to", "burn"];
 pub(super) fn out_of_bounds(card: &CardDef) -> Option<String> {
 	// As written in a pack: every number a card has is there, whatever block holds it.
 	let written = serde_json::to_value(card).ok()?;
+	if parts(&written) > PARTS_MAX {
+		return Some(format!(
+			"longer than the {PARTS_MAX} values a card may have"
+		));
+	}
 	in_value("card", &written, 0)
+}
+
+/// How many values there are in `value`.
+fn parts(value: &Value) -> usize {
+	1 + match value {
+		Value::Array(values) => values.iter().map(parts).sum(),
+		Value::Object(fields) => fields.values().map(|value| 1 + parts(value)).sum(),
+		Value::String(text) => text.len() / TEXT_PIECE,
+		_ => 0,
+	}
 }
 
 /// The first thing out of bounds in `value`, the field `name`, inside `repeats` repeating

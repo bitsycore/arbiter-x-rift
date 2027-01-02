@@ -42,5 +42,9 @@ required-features = ["test-cards"]
 name = "token_instead"
 required-features = ["test-cards"]
 
+[[test]]
+name = "hostile_packs"
+required-features = ["test-cards"]
+
 [lints]
 workspace = true

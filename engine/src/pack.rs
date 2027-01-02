@@ -51,7 +51,7 @@ pub use blocks::*;
 pub use cards::*;
 pub use decks::*;
 pub use knowledge::*;
-pub use limits::{NUMBER_MAX, REPEATS_MAX};
+pub use limits::{NUMBER_MAX, PARTS_MAX, REPEATS_MAX};
 pub use shelf::*;
 
 /// The head of a Riftbound pack: the shared head (`arbiter_x_pack::Manifest`) with the blocks

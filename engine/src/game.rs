@@ -160,6 +160,7 @@ impl Ruleset for Riftbound {
 			events,
 			settling: false,
 			member: None,
+			left: MOST_STEPS,
 		}
 		.perform_setup(&setup);
 		Ok(state)
@@ -178,6 +179,7 @@ impl Ruleset for Riftbound {
 			events,
 			settling: false,
 			member: None,
+			left: MOST_STEPS,
 		}
 		.advance()
 	}
@@ -265,6 +267,7 @@ impl Ruleset for Riftbound {
 			events,
 			settling: false,
 			member: None,
+			left: MOST_STEPS,
 		};
 		match choice {
 			Choice::Mulligan { set_aside } => ctx.mulligan(player, &set_aside),
@@ -378,6 +381,7 @@ impl Ruleset for Riftbound {
 			events,
 			settling: false,
 			member: None,
+			left: MOST_STEPS,
 		};
 		if remaining.len() == 1 {
 			ctx.declare_winner(remaining[0]);
@@ -419,6 +423,7 @@ impl Ruleset for Riftbound {
 				events,
 				settling: false,
 				member: None,
+				left: MOST_STEPS,
 			},
 			player,
 			op,
@@ -443,6 +448,7 @@ impl Ruleset for Riftbound {
 			events,
 			settling: false,
 			member: None,
+			left: MOST_STEPS,
 		};
 		ctx.cleanup();
 		ctx.advance()
@@ -465,7 +471,14 @@ pub(crate) struct Ctx<'a> {
 	/// The member of a group ("all enemy units") an instruction is being done to: it was not
 	/// chosen (rule 355.9.b).
 	pub member: Option<arbiter_x_kernel::ObjectId>,
+	/// The instructions that may still be carried out before a player is asked something.
+	pub left: u32,
 }
+
+/// The most instructions carried out between two decisions, each token played being one: far more
+/// than a game has, so that no card, a stranger's maybe, keeps the game busy for hours. The rest
+/// of what was resolving is not done.
+pub(crate) const MOST_STEPS: u32 = 2000;
 
 /// Where a moved object goes in an ordered zone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

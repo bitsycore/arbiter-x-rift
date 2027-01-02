@@ -8,6 +8,10 @@ impl Ctx<'_> {
 	/// target). Its targets are in place: `target` (and `target2` for `trade`) are the objects
 	/// its written target kinds name, in order.
 	pub(super) fn execute(&mut self, item: &ChainItem, effect: Option<&Effect>) -> bool {
+		if self.left == 0 {
+			return true;
+		}
+		self.left -= 1;
 		let mut ignored = false;
 		let effect_whole = effect;
 		// The player whose instruction this is kills what it kills (rules 412.1 and 429.5.b),
@@ -77,6 +81,9 @@ impl Ctx<'_> {
 				let mut all_ignored = true;
 				let per_time = effect.kinds().len();
 				for time in 0..*count as usize {
+					if self.left == 0 {
+						break;
+					}
 					all_ignored &= self.execute(&item.shifted(time * per_time), Some(effect));
 					// A question asked on the way ("each player chooses …", twice): the other
 					// times wait for its answer.
@@ -128,6 +135,9 @@ impl Ctx<'_> {
 			Some(Effect::Times { count, effect }) => {
 				let times = self.amount(item, count).unwrap_or(0).min(TIMES_MAX);
 				for time in 0..times {
+					if self.left == 0 {
+						break;
+					}
 					self.execute(item, Some(effect));
 					// A question asked on the way: the other times wait for its answer.
 					let left = times - time - 1;

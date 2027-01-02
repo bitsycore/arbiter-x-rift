@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use arbiter_x_kernel_rift::pack::{PackKind, PackShelf, ShelfPack};
+use arbiter_x_kernel_rift::pack::{CardPack, PackKind, PackShelf, ShelfPack};
 use arbiter_x_pack::PackSource;
 use arbiter_x_pack::installed::Shelf;
 
@@ -23,25 +23,53 @@ pub struct Read {
 /// The packs that come with the program (`places`, those that are there), then the installed
 /// ones, which replace those of the same name. Another game's are never read.
 pub fn read_shelf(places: &[PathBuf], user_dir: &Path) -> Result<Read, String> {
+	read_fitting(places, user_dir, |_| Ok(()))
+}
+
+/// [`read_shelf`], an installed pack being left out when the shelf with it does not fit (`fits`: why
+/// not).
+pub fn read_fitting(
+	places: &[PathBuf],
+	user_dir: &Path,
+	fits: impl Fn(&PackShelf) -> Result<(), String>,
+) -> Result<Read, String> {
 	let read = Shelf::read(places, Some(user_dir), RULESET)?;
 	let first = places.first().ok_or("no packs")?;
 	let mut shelf = PackShelf::from_sources(&first.display().to_string(), read.shipped)?;
 	shelf.path = Some(first.clone());
 	let (mut replaced, mut troubles) = (Vec::new(), read.troubles);
 	let mut mine = Vec::new();
+	let mut installed = Vec::new();
 	for source in read.installed {
 		let label = source.label.clone();
 		// A broken installed pack must not stop the game from starting.
 		match PackShelf::from_sources(&label, vec![source]) {
-			Ok(one) if let Some(card) = twice(&shelf, &one) => {
-				troubles.push(format!("{label}: {card} is already in another pack"));
-			}
-			Ok(one) => {
-				mine.extend(one.packs.iter().map(ShelfPack::name));
-				replaced.extend(shelf.extend(one).iter().map(ShelfPack::name));
-			}
+			Ok(one) => installed.push((label, one)),
 			Err(error) => troubles.push(error),
 		}
+	}
+	// The cards first: the others are about them.
+	let about = |one: &PackShelf| {
+		one.packs
+			.iter()
+			.all(|pack| pack.manifest.kind != PackKind::Cards)
+	};
+	installed.sort_by_key(|(_, one)| about(one));
+	for (label, one) in installed {
+		if let Some(card) = twice(&shelf, &one) {
+			troubles.push(format!("{label}: {card} is already in another pack"));
+			continue;
+		}
+		let names: Vec<String> = one.packs.iter().map(ShelfPack::name).collect();
+		let mut with = shelf.clone();
+		let out = with.extend(one);
+		if let Err(error) = fits(&with) {
+			troubles.push(error);
+			continue;
+		}
+		shelf = with;
+		mine.extend(names);
+		replaced.extend(out.iter().map(ShelfPack::name));
 	}
 	// An installed extra waits for the cards it is about.
 	let cards: Vec<String> = (shelf.packs.iter())
@@ -72,10 +100,16 @@ pub fn read_bytes(label: &str, bytes: Vec<u8>) -> Result<PackShelf, String> {
 	PackShelf::from_sources(label, arbiter_x_pack::read_bytes(label, bytes, RULESET)?)
 }
 
-/// Whether these packs of the game read, before they are installed. The pictures are read by
-/// the client, one at a time.
+/// Whether these packs of the game read, before they are installed, and their cards are ones it
+/// plays. The pictures are read by the client, one at a time.
 pub fn check(packs: &[PackSource]) -> Result<(), String> {
-	PackShelf::from_sources("the pack", packs.to_vec()).map(|_| ())
+	let shelf = PackShelf::from_sources("the pack", packs.to_vec())?;
+	for pack in shelf.packs {
+		if pack.manifest.kind == PackKind::Cards {
+			CardPack::new(pack.manifest, pack.cards)?;
+		}
+	}
+	Ok(())
 }
 
 /// A card of the packs `added` that another pack of `shelf` has, one they do not replace.
@@ -174,6 +208,19 @@ mod tests {
 		assert_eq!(cards(&alone), 1);
 		let catalog = crate::deckbuild::Catalog::read(&[more], dir.join("nobody"), &[]).unwrap();
 		assert!(catalog.decks.is_empty(), "it opens without a deck");
+		// Two players meet when they have the same lists, the added ones too.
+		let made = |user: &Path| {
+			let catalog = crate::deckbuild::Catalog::read(&places, user.into(), &[]).unwrap();
+			let side = crate::meeting::Side {
+				catalog: &catalog,
+				nickname: "",
+				terms: crate::meeting::Terms::default(),
+				chosen: None,
+			};
+			side.made()
+		};
+		let (without, with) = (made(&dir.join("nobody")), made(&user));
+		assert_eq!(with, format!("{without}, more 1"));
 		pack(
 			&mine,
 			("z-again", "cards", RULESET),
@@ -206,6 +253,51 @@ mod tests {
 		// What does not read is not installed in the first place.
 		let source = pack(&dir, ("broken", "cards", RULESET), &broken);
 		assert!(install(&dir.join("other"), &source, takes).is_err());
+		std::fs::remove_dir_all(&dir).unwrap();
+	}
+
+	/// A pack may read and its cards not be ones the game plays: it is not installed, and one that
+	/// is there all the same (put there by hand, or by an older version) keeps nothing else from the
+	/// game.
+	#[test]
+	fn a_pack_the_rules_refuse_keeps_no_other_from_the_game() {
+		let dir = folder("refused");
+		let user = dir.join("user");
+		let mine = user_packs(&user);
+		let card = |id: &str, might: u32| {
+			format!(
+				"- {{ id: {id}, name: {id}, card_type: unit, energy_cost: 1, might: {might}, status: implemented }}\n"
+			)
+		};
+		let (bad, good) = (card("x:bad", 1000), card("x:good", 1));
+		pack(
+			&mine,
+			("a-bad", "cards", RULESET),
+			&[("cards/x.yaml", &bad)],
+		);
+		pack(
+			&mine,
+			("b-good", "cards", RULESET),
+			&[("cards/x.yaml", &good)],
+		);
+		let catalog = crate::deckbuild::Catalog::read(&[shipped()], user.clone(), &[]).unwrap();
+		let has = |id: &str| {
+			catalog
+				.pool()
+				.get(&arbiter_x_kernel::CardId::new(id))
+				.is_some()
+		};
+		assert!(has("x:good") && !has("x:bad"));
+		let trouble = catalog.trouble.unwrap();
+		assert!(
+			trouble.contains("a-bad") && trouble.contains("might: 1000"),
+			"{trouble}"
+		);
+		assert!(!trouble.contains("b-good"), "{trouble}");
+
+		let source = pack(&dir, ("bad", "cards", RULESET), &[("cards/x.yaml", &bad)]);
+		let error = install(&dir.join("other"), &source, takes).unwrap_err();
+		assert!(error.contains("over the limit"), "{error}");
 		std::fs::remove_dir_all(&dir).unwrap();
 	}
 }

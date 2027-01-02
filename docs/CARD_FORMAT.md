@@ -1472,11 +1472,20 @@ whatever deck packs are on: the table marks those cards and the decks that hold 
 Loading refuses, with the list of what is wrong:
 - a number above 99 in a card, or more than two repeating effects (`times`, `each`, `each_player`,
   `up_to`, `burn`) inside one another;
+- a card of more than 500 values (its fields, what is in them, its text by pieces of 32 letters);
+- a YAML file whose aliases make it far longer than it is written;
 - a format or ruleset the engine does not read;
 - a `requires` block the engine lacks (a pack made for a newer engine);
 - a card that uses a block the manifest does not declare, or a card id found in two packs;
 - a deck or knowledge pack whose `uses` names a card pack that is not loaded;
 - a knowledge pack that names a card no loaded pack has.
+
+An installed pack that is refused is left out, and the game opens without it.
+
+What a card does in a game has limits too, far past what a real one reaches: 2,000 instructions
+(each token played is one) between two decisions, no token on a board of 200 objects, no ability
+triggered while 500 wait, and 1,000 auras looked at to check the other auras in one card read. Past
+one, the rest is not done and the game goes on.
 
 A knowledge pack's usage file, one per legend (names as in a deck list):
 
