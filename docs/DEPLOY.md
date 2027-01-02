@@ -3,7 +3,7 @@
 How to put AxTable's page for a public site online with Riftbound in it (the build and what
 any game's page needs: `table/web/README.md`, "A public site", and `table/web/DEPLOY.md` at the
 root of the Arbiter X checkout). The names below are examples: use your own domain and
-paths. The public page is <https://ax.bitsycore.com/riftbound/>.
+paths. The public page is <https://ax.bitsycore.com/rift/>.
 
 The build, the files it makes, how to serve them and how to update them are in
 `table/web/DEPLOY.md` (sections 1, 2 and 5), with `riftbound` for `GAME`. Here: what

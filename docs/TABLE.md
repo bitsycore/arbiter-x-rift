@@ -484,5 +484,5 @@ provides them, with a key that may not ship in a client. What the builds of this
 - The notice "not endorsed or sponsored by Riot Games" is in this repository's `README.md`,
   and under the browser page's own (`NOTICE` in `ax_game.py`).
 
-The public page is <https://ax.bitsycore.com/riftbound/> (how it is put on a server:
+The public page is <https://ax.bitsycore.com/rift/> (how it is put on a server:
 [DEPLOY.md](DEPLOY.md)).

@@ -7,7 +7,7 @@ Riftbound as a game of [Arbiter X](https://github.com/arbiter-x/arbiter-x): its 
 at every decision, its bots, its tools (scenarios, self-play, the card text recognizer), its
 card data as packs, and its table in AxTable, the graphical client.
 
-Play it in a browser: <https://ax.bitsycore.com/riftbound/>.
+Play it in a browser: <https://ax.bitsycore.com/rift/>.
 
 ## Status and limits
 
