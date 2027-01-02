@@ -8,6 +8,9 @@ use super::*;
 /// How many of a pack's faults are said at once.
 const ERRORS_SHOWN: usize = 50;
 
+/// The most cards a pack has: each one is read at every start.
+const CARDS_MAX: usize = 10_000;
+
 /// How much of a card's printed text its behavior covers.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -80,6 +83,12 @@ impl CardPack {
 			return Err(format!(
 				"pack `{}` has format {}, this engine reads format {PACK_FORMAT}",
 				manifest.id, manifest.format
+			));
+		}
+		if cards.len() > CARDS_MAX {
+			return Err(format!(
+				"pack `{}` has more than {CARDS_MAX} cards",
+				manifest.id
 			));
 		}
 		if manifest.kind != PackKind::Cards {

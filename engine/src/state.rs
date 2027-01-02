@@ -486,6 +486,12 @@ pub struct Shield {
 }
 
 impl GameObject {
+	/// Gives it `more` Might for the turn (below zero: takes it).
+	pub(crate) fn add_might(&mut self, more: i64) {
+		let most = i64::from(crate::timing::MIGHT_MAX);
+		self.might_bonus = (i64::from(self.might_bonus) + more).clamp(-most, most) as i32;
+	}
+
 	/// The object as a state holds it: shared with the state's copies, its hash kept.
 	pub fn shared(self) -> Arc<Hashed<GameObject>> {
 		Arc::new(Hashed::new(self))

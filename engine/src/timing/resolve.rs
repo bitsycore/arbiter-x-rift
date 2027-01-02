@@ -74,7 +74,7 @@ impl Ctx<'_> {
 				here: false,
 				under: None,
 			};
-			self.state.pending_triggers.push(PendingTrigger {
+			self.triggers(PendingTrigger {
 				source: now,
 				controller: player,
 				// "If you do, you may play me": banished and played, or banished only.

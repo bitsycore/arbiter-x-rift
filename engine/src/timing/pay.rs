@@ -218,7 +218,11 @@ impl Ctx<'_> {
 			"a resource ability asked something"
 		);
 		if self.state.prompt.is_none() {
+			let gone = payment_cost_left(self.pool, &self.state, &payment).is_none();
 			self.state.prompt = Some(Prompt::Pay(payment));
+			if gone {
+				self.give_up_payment();
+			}
 		}
 	}
 

@@ -114,6 +114,29 @@ mod tests {
 		assert!(changed(|card| card.keywords = vec!["assault:99".into()]).is_ok());
 	}
 
+	/// What is read at every start has an end.
+	#[test]
+	fn a_pack_with_too_many_cards_or_decks_is_refused() {
+		let card = CardPool::test_pool().iter().next().unwrap().clone();
+		let mut pool = CardPool::new();
+		for at in 0..=10_000 {
+			pool.insert(CardDef {
+				id: arbiter_x_kernel::CardId::new(format!("x:{at}")),
+				..card.clone()
+			});
+		}
+		let error = pack_from_pool(&pool, "many", "Many", "1", None).unwrap_err();
+		assert!(error.contains("10000 cards"), "{error}");
+		let manifest =
+			"format: 3\nkind: decks\nid: many\nname: Many\nversion: 1\nruleset: riftbound\n";
+		let mut files: arbiter_x_pack::Files = [("manifest.yaml".into(), manifest.into())].into();
+		for at in 0..=2_000 {
+			files.insert(format!("decks/legend/{at}.txt"), "# level: 2\n".into());
+		}
+		let error = PackShelf::from_sources("many", split_packs("many", files, |_| Origin::Memory));
+		assert!(error.err().unwrap().contains("2000 decks"));
+	}
+
 	/// Each repeating effect inside another multiplies what one card does.
 	#[test]
 	fn a_pack_with_repeats_inside_repeats_is_refused() {

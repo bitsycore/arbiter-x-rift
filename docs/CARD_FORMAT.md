@@ -1473,6 +1473,8 @@ Loading refuses, with the list of what is wrong:
 - a number above 99 in a card, or more than two repeating effects (`times`, `each`, `each_player`,
   `up_to`, `burn`) inside one another;
 - a card of more than 500 values (its fields, what is in them, its text by pieces of 32 letters);
+- a card that may choose more than 200 targets, or that offers a choice between no modes (`one: []`);
+- a pack of more than 10,000 cards or 2,000 decks, or a text file of more than 8 MB;
 - a YAML file whose aliases make it far longer than it is written;
 - a format or ruleset the engine does not read;
 - a `requires` block the engine lacks (a pack made for a newer engine);
@@ -1484,8 +1486,10 @@ An installed pack that is refused is left out, and the game opens without it.
 
 What a card does in a game has limits too, far past what a real one reaches: 2,000 instructions
 (each token played is one) between two decisions, no token on a board of 200 objects, no ability
-triggered while 500 wait, and 1,000 auras looked at to check the other auras in one card read. Past
-one, the rest is not done and the game goes on.
+triggered while 250 wait, 1,000 auras looked at to check the other auras in one card read, a Might
+or a counted amount of 9,999, a keyword's value of 999, and 200 keywords given to one card. Past
+one, the rest is not done and the game goes on. A card with more than 3,000 ways to begin playing
+it, none of which can be finished, is not offered.
 
 A knowledge pack's usage file, one per legend (names as in a deck list):
 

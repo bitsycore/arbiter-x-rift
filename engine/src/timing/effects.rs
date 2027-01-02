@@ -5,8 +5,12 @@ use crate::state::Picking;
 
 impl Ctx<'_> {
 	/// The number an amount stands for as `item` resolves: written, counted, or the Might of a
-	/// unit (`None` if that unit has left the board).
+	/// unit (`None` if that unit has left the board). `MIGHT_MAX` at most.
 	pub(super) fn amount(&self, item: &ChainItem, amount: &Amount) -> Option<u32> {
+		(self.amount_read(item, amount)).map(|amount| amount.min(MIGHT_MAX))
+	}
+
+	fn amount_read(&self, item: &ChainItem, amount: &Amount) -> Option<u32> {
 		match amount {
 			Amount::Fixed(amount) => Some(*amount),
 			Amount::Plus { plus, count } => self

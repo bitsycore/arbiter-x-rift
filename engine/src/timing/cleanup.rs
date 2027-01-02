@@ -181,7 +181,9 @@ impl Ctx<'_> {
 				.into_iter()
 				.partition(|trigger| trigger.it == Some(unit));
 		self.state.if_kills = waiting;
-		self.state.pending_triggers.extend(killed);
+		for trigger in killed {
+			self.triggers(trigger);
+		}
 	}
 
 	/// State-based checks, repeated until nothing changes (rules: cleanup). Implemented steps:

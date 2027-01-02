@@ -426,7 +426,7 @@ never sent. Not counted: imported games, Bot v Bot, and the bot of the tests.
 **History and replays**: every finished game with a card pack is kept
 (`client/play/src/history.rs`: `GameRecord`, on the shared `arbiter_x_play::store`, with the decks, seed, bot, every journal entry and a summary;
 JSON in `games/` beside the player's decks, local storage on the web; the newest 100 on the
-desktop, 25 in the browser). The hub's History page lists them, newest first, with Statistics,
+desktop, 25 in the browser, and as many imported ones, counted apart). The hub's History page lists them, newest first, with Statistics,
 Watch, Export and Remove, which asks first and removes that game's file alone (a phone's row
 opens the game's page). A replay is a `Session` with `replay` set: nobody decides, and a game in progress
 waits aside (`App.stashed`) until Leave. Its engine keeps an undo point for every step

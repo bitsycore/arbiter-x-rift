@@ -163,7 +163,7 @@ impl Ctx<'_> {
 				.and(here)
 				.or_else(|| here.filter(|_| died_here))
 				.or_else(|| there.filter(|_| effect.kinds().iter().any(|kind| kind.here())));
-			self.state.pending_triggers.push(PendingTrigger {
+			self.triggers(PendingTrigger {
 				source: object,
 				controller,
 				effect,
@@ -355,6 +355,20 @@ impl Ctx<'_> {
 		self.state.chain.len() + self.state.pending_triggers.len() >= MOST_WAITING
 	}
 
+	/// Puts an ability with those that wait for the chain, while there is room (`crowded`).
+	pub(super) fn triggers(&mut self, trigger: PendingTrigger) {
+		if !self.crowded() {
+			self.state.pending_triggers.push(trigger);
+		}
+	}
+
+	/// Puts an instruction with those that wait for their moment, while there is room.
+	pub(super) fn waits_later(&mut self, trigger: PendingTrigger) {
+		if self.state.delayed.len() < MOST_WAITING {
+			self.state.delayed.push(trigger);
+		}
+	}
+
 	/// rules: effect.later. The waiting instructions of `player` for `moment` whose play filter
 	/// `fits` trigger now ("it" set to `it` if given); the others keep waiting.
 	pub(crate) fn fire_later(
@@ -401,9 +415,7 @@ impl Ctx<'_> {
 					if it.is_some() {
 						trigger.it = it;
 					}
-					if !self.crowded() {
-						self.state.pending_triggers.push(trigger);
-					}
+					self.triggers(trigger);
 				}
 				_ => self.state.delayed.push(trigger),
 			}

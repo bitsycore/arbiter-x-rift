@@ -351,7 +351,7 @@ impl Ctx<'_> {
 											card.card_type == CardType::Gear
 												&& card.has_keyword(Keyword::Deploy)
 										}) {
-									self.state.pending_triggers.push(PendingTrigger {
+									self.triggers(PendingTrigger {
 										source: gear,
 										controller,
 										effect: Effect::Kill {
@@ -591,7 +591,9 @@ impl Ctx<'_> {
 			let (later, now): (Vec<_>, Vec<_>) = std::mem::take(&mut self.state.delayed)
 				.into_iter()
 				.partition(|trigger| matches!(trigger.effect, Effect::Later { .. }));
-			self.state.pending_triggers.extend(now);
+			for trigger in now {
+				self.triggers(trigger);
+			}
 			if !later.is_empty() {
 				self.state.delayed = later;
 			}

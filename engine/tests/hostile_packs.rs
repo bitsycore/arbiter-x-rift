@@ -223,3 +223,200 @@ fn a_card_longer_than_any_is_refused() {
 		"{error}"
 	);
 }
+
+/// Twelve things chosen in any order, the last of them impossible: every order would be tried
+/// with the card only in the hand.
+#[test]
+fn a_card_with_too_many_ways_to_be_played_is_given_up() {
+	let mut modes = String::from(
+		"- id: x:modes\n  name: Modes\n  card_type: spell\n  energy_cost: 1\n  status: implemented\n  effect:\n    do: choose\n    count: 12\n    one:\n",
+	);
+	for _ in 0..11 {
+		modes += "    - { do: draw, count: 1 }\n";
+	}
+	modes += "    - { do: stun, target: enemy_unit }\n";
+	let mut units = String::from(
+		"- id: x:stuns\n  name: Stuns\n  card_type: spell\n  energy_cost: 1\n  status: implemented\n  effect:\n    do: then\n    steps:\n",
+	);
+	for _ in 0..13 {
+		units += "    - { do: stun, target: any_unit }\n";
+	}
+	let pool = pool(&format!("{modes}{units}")).unwrap();
+	let game = game(&pool, &["x:modes", "x:stuns"], &["test:unit-3"; 12]);
+	let choices = game.legal_choices(P1);
+	assert!(
+		!choices
+			.iter()
+			.any(|choice| matches!(choice, Choice::Play { card }
+		if game.state().object(*card).card.0.starts_with("x:")))
+	);
+}
+
+/// As many targets as a card may choose, on a stack as small as a program's first thread may
+/// have.
+#[test]
+fn a_card_with_many_targets_fits_the_stack() {
+	let card = "
+- id: x:many
+  name: Many
+  card_type: spell
+  energy_cost: 1
+  status: implemented
+  effect: { do: times, count: 2, effect: { do: times, count: 99, effect: { do: stun, target: any_unit } } }
+";
+	let pool = pool(card).unwrap();
+	let small = std::thread::Builder::new().stack_size(1 << 20);
+	let run = small.spawn(move || {
+		let game = game(&pool, &["x:many"], &["test:unit-3"]);
+		let choices = game.legal_choices(P1);
+		assert!(
+			choices
+				.iter()
+				.any(|choice| matches!(choice, Choice::Play { card }
+			if game.state().object(*card).card.0.as_ref() == "x:many"))
+		);
+	});
+	run.unwrap().join().unwrap();
+}
+
+/// A card that chooses more than a card may is refused, and so is a choice with no answer.
+#[test]
+fn a_card_that_chooses_too_much_or_nothing_is_refused() {
+	let card = |effect: &str| {
+		pool(&format!(
+			"- {{ id: x:one, name: One, card_type: spell, energy_cost: 1, status: implemented, effect: {effect} }}"
+		))
+	};
+	let twice = "{ do: times, count: 99, effect: { do: times, count: 99, effect: { do: stun, target: any_unit } } }";
+	for effect in [
+		twice,
+		"{ do: times, count: 9, effect: { do: split, from: me, amount: 99, target: any_unit } }",
+	] {
+		let error = card(effect).unwrap_err();
+		assert!(error.contains("targets"), "{error}");
+	}
+	let error = card("{ do: choose, one: [] }").unwrap_err();
+	assert!(error.contains("no modes"), "{error}");
+}
+
+/// What doubles each time it repeats: Might, a keyword's value, the keywords a card has.
+#[test]
+fn what_doubles_again_and_again_has_an_end() {
+	let doubles = |name: &str, effect: &str, after: &str| {
+		format!(
+			"
+- id: x:{name}
+  name: {name}
+  card_type: unit
+  energy_cost: 1
+  might: 5
+  keywords: [deflect, assault]
+  status: implemented
+  triggers:
+  - when: played
+    effect:
+      do: then
+      steps:
+      - {{ do: times, count: 40, effect: {effect} }}
+      {after}
+"
+		)
+	};
+	let cards = [
+		doubles(
+			"might",
+			"{ do: double_might, target: me }",
+			"- { do: token, token: { name: Bug, card_type: unit, might: 1 }, count: 1, per: highest_might }",
+		),
+		doubles(
+			"keyword",
+			"{ do: double_keyword, keyword: deflect, target: me }",
+			"",
+		),
+		doubles(
+			"list",
+			"{ do: give_keywords, keywords: [], mine: true, target: me }",
+			"",
+		),
+	];
+	let pool = pool(&cards.concat()).unwrap();
+	for card in ["x:might", "x:keyword", "x:list"] {
+		let mut game = game(&pool, &[card], &[]);
+		play(&mut game, card, 6, |state| {
+			for unit in in_base(state, card) {
+				assert!(might(&pool, state, unit) <= 9_999);
+				assert!(state.object(unit).turn_keywords.len() <= 200);
+			}
+		});
+		assert!(matches!(game.pending(), Pending::Awaiting { .. }));
+	}
+}
+
+/// A keyword that triggers as often as its value says, given many times.
+#[test]
+fn a_keyword_that_triggers_many_times_does_not_pile_up() {
+	let card = "
+- id: x:seer
+  name: Seer
+  card_type: unit
+  energy_cost: 1
+  might: 5
+  keywords: ['vision:99', 'vision:99', 'vision:99', 'vision:99', 'vision:99', 'vision:99']
+  status: implemented
+";
+	let pool = pool(card).unwrap();
+	let mut game = game(&pool, &["x:seer"], &[]);
+	let mut most = 0;
+	play(&mut game, "x:seer", 3, |state| {
+		most = most.max(state.chain.len() + state.pending_triggers.len());
+	});
+	assert!((100..=250).contains(&most), "{most} waiting");
+}
+
+/// An ability a gear gives, paid with that gear: what is paid for is gone, and the game goes on.
+#[test]
+fn a_payment_for_an_ability_that_is_gone_is_given_up() {
+	let card = "
+- id: x:lamp
+  name: Lamp
+  card_type: gear
+  energy_cost: 1
+  status: implemented
+  activated:
+  - { energy: 0, kill_self: true, exhaust: false, reaction: true, effect: { do: add, energy: 1 } }
+  auras:
+  - to: friendly_unit
+    grant:
+      activated:
+      - { energy: 7, exhaust: false, effect: { do: draw, count: 1 } }
+";
+	let pool = pool(card).unwrap();
+	let mut game = game(&pool, &[], &["x:lamp", "test:unit-3"]);
+	let lamp = in_base(game.state(), "x:lamp")[0];
+	let unit = in_base(game.state(), "test:unit-3")[0];
+	let choices = game.legal_choices(P1);
+	let choice = choices
+		.iter()
+		.find(|choice| matches!(choice, Choice::Activate { source, .. } if *source == unit));
+	game.apply(P1, choice.expect("the unit's ability").clone())
+		.unwrap();
+	let choices = game.legal_choices(P1);
+	let source = choices
+		.iter()
+		.find(|choice| matches!(choice, Choice::Activate { source, .. } if *source == lamp));
+	game.apply(
+		P1,
+		source
+			.unwrap_or_else(|| panic!("{choices:?} {:?}", game.pending()))
+			.clone(),
+	)
+	.unwrap();
+	assert!(in_base(game.state(), "x:lamp").is_empty());
+	assert!(!matches!(
+		game.pending(),
+		Pending::Awaiting {
+			decision: arbiter_x_kernel_rift::Decision::PayPower { .. },
+			..
+		}
+	));
+}

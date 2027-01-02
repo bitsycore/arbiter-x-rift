@@ -221,6 +221,31 @@ mod tests {
 		};
 		let (without, with) = (made(&dir.join("nobody")), made(&user));
 		assert_eq!(with, format!("{without}, more 1"));
+		// The same ones in files of other names, read in another order, are the same.
+		let files = [("a", "first", "x:two"), ("b", "second", "x:three")];
+		let player = |name: &str, swapped: bool| {
+			let user = dir.join(name);
+			for (place, id, card) in files {
+				let cards = made_up.replace("x:one", card).replace("Made Up", id);
+				let pack = pack(&user, (id, "cards", RULESET), &[("cards/x.yaml", &cards)]);
+				let place = if swapped {
+					format!("z{id}")
+				} else {
+					place.into()
+				};
+				let place = if swapped && id == "second" {
+					"0".into()
+				} else {
+					place
+				};
+				std::fs::create_dir_all(user_packs(&user)).unwrap();
+				std::fs::rename(pack, user_packs(&user).join(place)).unwrap();
+			}
+			made(&user)
+		};
+		let one = player("one", false);
+		assert!(one.contains("first 1") && one.contains("second 1"), "{one}");
+		assert_eq!(one, player("two", true));
 		pack(
 			&mine,
 			("z-again", "cards", RULESET),

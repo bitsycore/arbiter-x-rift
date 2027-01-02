@@ -79,6 +79,8 @@ impl Side<'_> {
 		let parts = self.catalog.pack.parts.iter();
 		let cards = parts.filter(|part| part.kind == PackKind::Cards);
 		let cards = cards.map(|part| (part.id.as_str(), part.version.as_str()));
+		// Read in the order of their files' names, which each player chooses.
+		let cards: std::collections::BTreeSet<_> = cards.collect();
 		let rules = ("rules", arbiter_x_kernel_rift::VERSION);
 		meeting::made(&std::iter::once(rules).chain(cards).collect::<Vec<_>>())
 	}

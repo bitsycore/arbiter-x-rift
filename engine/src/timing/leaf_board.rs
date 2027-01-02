@@ -447,7 +447,7 @@ impl Ctx<'_> {
 						.used
 						.push((doubler, DOUBLE_TOKEN_USE));
 				}
-				let count = count + u32::from(doubler.is_some());
+				let count = (count + u32::from(doubler.is_some())).min(MOST_ON_BOARD as u32);
 				let enters = vec![exhausted; count as usize];
 				// rules: token.place. No place named: its base or a battlefield it controls,
 				// asked for each token when there is a choice.

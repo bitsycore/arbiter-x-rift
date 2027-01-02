@@ -13,7 +13,7 @@ impl Ctx<'_> {
 				..
 			} if *amount >= 0 => {
 				ignored = self.on_target(item, *kind, |this, target| {
-					this.state.object_mut(target).might_bonus += *amount;
+					this.state.object_mut(target).add_might(i64::from(*amount));
 					this.events.push(Event::Buffed {
 						unit: target,
 						amount: amount.unsigned_abs(),
@@ -35,7 +35,7 @@ impl Ctx<'_> {
 				match (source, self.effect_target(&item.second(), *kind)) {
 					(Some(source), Some(target)) => {
 						let amount = might(self.pool, &self.state, source);
-						self.state.object_mut(target).might_bonus += amount as i32;
+						self.state.object_mut(target).add_might(i64::from(amount));
 						self.events.push(Event::Buffed {
 							unit: target,
 							amount,
@@ -51,7 +51,7 @@ impl Ctx<'_> {
 			} => {
 				ignored = self.on_target(item, *kind, |this, target| {
 					let amount = might(this.pool, &this.state, target);
-					this.state.object_mut(target).might_bonus += amount as i32;
+					this.state.object_mut(target).add_might(i64::from(amount));
 					this.events.push(Event::Buffed {
 						unit: target,
 						amount,
@@ -135,7 +135,7 @@ impl Ctx<'_> {
 					} else {
 						amount
 					};
-					this.state.object_mut(target).might_bonus -= amount as i32;
+					this.state.object_mut(target).add_might(-i64::from(amount));
 					this.events.push(Event::Weakened {
 						unit: target,
 						amount,
@@ -186,7 +186,8 @@ impl Ctx<'_> {
 					} else {
 						(&mut object.turn_keywords, &mut object.turn_grant)
 					};
-					given.extend(keywords.iter().cloned());
+					let room = MOST_KEYWORDS.saturating_sub(given.len());
+					given.extend(keywords.iter().take(room).cloned());
 					// rules: cost.change. Cost changes given with them last as long.
 					granted.cost_changes.extend(cost_changes.iter().cloned());
 					// rules: prohibition. "It can't be chosen … this turn."
@@ -251,7 +252,7 @@ impl Ctx<'_> {
 							first,
 						));
 						if gap > 0 {
-							self.state.object_mut(first).might_bonus += gap as i32;
+							self.state.object_mut(first).add_might(i64::from(gap));
 							self.events.push(Event::Buffed {
 								unit: first,
 								amount: gap,
@@ -275,8 +276,8 @@ impl Ctx<'_> {
 							might(self.pool, &self.state, first) as i32,
 							might(self.pool, &self.state, second) as i32,
 						);
-						self.state.object_mut(first).might_bonus += b - a;
-						self.state.object_mut(second).might_bonus += a - b;
+						self.state.object_mut(first).add_might(i64::from(b - a));
+						self.state.object_mut(second).add_might(i64::from(a - b));
 						self.events.push(Event::MightsSwapped {
 							first,
 							second,
@@ -390,7 +391,7 @@ impl Ctx<'_> {
 					});
 				match (amount, self.effect_target(&item.second(), *kind)) {
 					(Some(amount), Some(target)) => {
-						self.state.object_mut(target).might_bonus += amount as i32;
+						self.state.object_mut(target).add_might(i64::from(amount));
 						self.events.push(Event::Buffed {
 							unit: target,
 							amount,
@@ -406,7 +407,7 @@ impl Ctx<'_> {
 				target: kind,
 			} => match (self.amount(item, amount), self.effect_target(item, *kind)) {
 				(Some(amount), Some(target)) => {
-					self.state.object_mut(target).might_bonus += amount as i32;
+					self.state.object_mut(target).add_might(i64::from(amount));
 					self.events.push(Event::Buffed {
 						unit: target,
 						amount,

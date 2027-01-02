@@ -59,14 +59,10 @@ impl App {
 		match self.take_up(&record) {
 			Ok(()) => true,
 			Err(error) => {
-				let Cards::Pack(catalog) = &self.cards else {
-					return false;
-				};
+				// Its file stays until another game is played: with the packs it was played with, it
+				// goes on.
 				self.front
 					.say(format!("The saved game can't be resumed: {error}"));
-				self.autosave
-					.remove(crate::riftbound::history::current_path(&catalog.user_dir));
-				self.front.resumable = false;
 				false
 			}
 		}

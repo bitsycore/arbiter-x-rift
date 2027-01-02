@@ -381,6 +381,10 @@ pub enum Speed {
 	Reaction,
 }
 
+/// The most a keyword's value adds up to: "double its [Assault]" again and again would pass any
+/// number.
+const KEYWORD_MAX: u32 = 999;
+
 impl CardDef {
 	/// True if the card has this keyword (any value).
 	pub fn has_keyword(&self, keyword: Keyword) -> bool {
@@ -402,7 +406,8 @@ impl CardDef {
 				None if keyword == name => Some(1),
 				_ => None,
 			})
-			.sum()
+			.fold(0, |sum: u32, value: u32| sum.saturating_add(value))
+			.min(KEYWORD_MAX)
 	}
 
 	/// The triggers its keywords add when `on` happens to it (`Keyword::TRIGGERS`, in that

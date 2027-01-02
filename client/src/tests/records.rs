@@ -211,6 +211,31 @@ fn a_running_game_survives_closing_the_app() {
 	let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A running game that cannot be played again with the packs of now stays for when it can.
+#[test]
+fn a_running_game_of_other_cards_is_kept() {
+	if !packs().exists() {
+		return;
+	}
+	let dir = std::env::temp_dir().join(format!("axtable-othercards-{}", std::process::id()));
+	let _ = std::fs::remove_dir_all(&dir);
+	let mut app = App::new(cards_for(dir.clone()), 5);
+	app.react_time = None;
+	app.start(Some((0, 1)), BotKind::Tactical).unwrap();
+	drive_human(&mut app, 4, false);
+	app.flush_saves();
+	let file = history::current_path(&dir);
+	let text = std::fs::read_to_string(&file).unwrap();
+	std::fs::write(&file, text.replace("rb:", "gone:")).unwrap();
+	let mut again = App::new(cards_for(dir.clone()), 6);
+	assert!(!again.resume_saved());
+	again.flush_saves();
+	assert!(file.exists() && again.front.resumable);
+	std::fs::write(&file, text).unwrap();
+	assert!(again.resume_saved(), "its cards are back");
+	let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A running game whose file can't be read is said so, and is not offered again.
 #[test]
 fn a_running_game_that_cant_be_read_is_told() {

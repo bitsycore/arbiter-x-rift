@@ -51,6 +51,9 @@ pub(super) fn parse(source: &PackSource) -> Result<Parsed, String> {
 			_ => {}
 		}
 	}
+	if decks.len() > DECKS_MAX {
+		return Err(format!("{}: more than {DECKS_MAX} decks", source.label));
+	}
 	Ok(Parsed {
 		manifest,
 		cards,
@@ -59,6 +62,9 @@ pub(super) fn parse(source: &PackSource) -> Result<Parsed, String> {
 		banned,
 	})
 }
+
+/// The most deck lists a pack has: each one is read at every start.
+const DECKS_MAX: usize = 2_000;
 
 /// The most copies of a card a usage table may say (as the numbers of a card: `limits.rs`).
 const COPIES_MOST: f32 = 99.0;

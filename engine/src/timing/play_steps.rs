@@ -1403,6 +1403,22 @@ pub(super) fn feasible(
 	how: Playable,
 ) -> bool {
 	arbiter_x_kernel::prof!("feasible");
+	feasible_within(pool, state, draft, how, &mut MOST_DRAFTS.clone())
+}
+
+/// `feasible`, with `left` more drafts to look at. With none left it says no; a draft it said
+/// yes to still has a way then: each next one is searched from the start of the count.
+fn feasible_within(
+	pool: &CardPool,
+	state: &GameState,
+	draft: &PlayDraft,
+	how: Playable,
+	left: &mut u32,
+) -> bool {
+	if *left == 0 {
+		return false;
+	}
+	*left -= 1;
 	// rules: cost.xp. "You may spend 3 XP as an additional cost": only with that much XP.
 	if draft.additional == Some(true)
 		&& pool
@@ -1542,7 +1558,7 @@ pub(super) fn feasible(
 	}
 	answers
 		.into_iter()
-		.any(|answer| feasible(pool, state, &with_answer(draft, step, answer), how))
+		.any(|answer| feasible_within(pool, state, &with_answer(draft, step, answer), how, left))
 }
 
 /// The answers a player may give to the draft's next step: those that leave a way to finish the

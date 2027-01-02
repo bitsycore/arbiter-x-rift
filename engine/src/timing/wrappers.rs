@@ -325,7 +325,7 @@ impl Ctx<'_> {
 							if its_might && bound.target == Some(unit) =>
 						{
 							if let Some(target) = self.effect_target(&bound.second(), *target) {
-								self.state.object_mut(target).might_bonus += amount as i32;
+								self.state.object_mut(target).add_might(i64::from(amount));
 								self.events.push(Event::Buffed {
 									unit: target,
 									amount,

@@ -710,7 +710,7 @@ impl Ctx<'_> {
 			&& effective_card(self.pool, &self.state, unit)
 				.is_some_and(|card| card.has_keyword(Keyword::Unshaken))
 		{
-			self.state.object_mut(unit).might_bonus += 3;
+			self.state.object_mut(unit).add_might(3);
 			self.events.push(Event::Buffed {
 				unit,
 				amount: 3,
@@ -762,7 +762,7 @@ impl Ctx<'_> {
 			return;
 		}
 		let object = self.state.object_mut(unit);
-		object.damage += amount;
+		object.damage = object.damage.saturating_add(amount);
 		object.damaged = true;
 		let total = object.damage;
 		// rule 142.3: whose damage it is (rules: damage.any-kills, read as lethal damage is

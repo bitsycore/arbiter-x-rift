@@ -704,6 +704,16 @@ pub(super) fn affordable_for(
 
 /// What a pending payment costs.
 pub(super) fn payment_cost(pool: &CardPool, state: &GameState, payment: &Payment) -> TotalCost {
+	payment_cost_left(pool, state, payment).expect("validated cost")
+}
+
+/// `payment_cost`; none once what is paid for is gone ("This has "[1]: …"", from a gear that
+/// left to pay for it).
+pub(super) fn payment_cost_left(
+	pool: &CardPool,
+	state: &GameState,
+	payment: &Payment,
+) -> Option<TotalCost> {
 	match payment.action.clone() {
 		PaidAction::Play(draft) => play_cost(pool, state, &draft),
 		PaidAction::Activate {
@@ -761,5 +771,4 @@ pub(super) fn payment_cost(pool: &CardPool, state: &GameState, payment: &Payment
 			..
 		} => Some((energy, power, domains)),
 	}
-	.expect("validated cost")
 }

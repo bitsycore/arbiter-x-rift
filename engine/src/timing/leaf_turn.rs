@@ -72,8 +72,11 @@ impl Ctx<'_> {
 			Effect::ChooseLegend => ignored = true,
 			// rules: effect.add-legend. Only while its source is still on the board.
 			Effect::AddLegend { card } => {
-				if self.state.object(item.card).zone.is_board() && self.pool.get(card).is_some() {
-					let player = item.controller;
+				let player = item.controller;
+				if self.state.object(item.card).zone.is_board()
+					&& self.pool.get(card).is_some()
+					&& self.state.player(player).legend_zone.len() < MOST_ON_BOARD
+				{
 					let id = ObjectId(self.state.objects.len() as u32);
 					let mut legend = crate::state::GameObject::new(
 						id,
@@ -120,7 +123,7 @@ impl Ctx<'_> {
 					});
 				}
 				// Waits whole: `fire_later` takes the instruction out when its moment comes.
-				self.state.delayed.push(PendingTrigger {
+				self.waits_later(PendingTrigger {
 					source: item.card,
 					controller: item.controller,
 					effect: effect.clone(),
@@ -138,7 +141,7 @@ impl Ctx<'_> {
 				if it.is_none() && effect.target() == Some(TargetKind::IT) {
 					return false;
 				}
-				self.state.pending_triggers.push(PendingTrigger {
+				self.triggers(PendingTrigger {
 					source: item.card,
 					controller: item.controller,
 					effect: (**effect).clone(),
@@ -182,7 +185,7 @@ impl Ctx<'_> {
 						}),
 					});
 				}
-				self.state.delayed.push(PendingTrigger {
+				self.waits_later(PendingTrigger {
 					source: item.card,
 					controller: item.controller,
 					effect: later,

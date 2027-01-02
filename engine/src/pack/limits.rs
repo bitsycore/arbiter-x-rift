@@ -17,6 +17,13 @@ pub const REPEATS_MAX: usize = 2;
 pub const PARTS_MAX: usize = 500;
 const TEXT_PIECE: usize = 32;
 
+/// The most targets one card may choose, by what it says: 81 at most in the real
+/// ones, "any number" among them.
+pub const TARGETS_MAX: usize = 200;
+
+/// The fields of an effect that name something it may choose.
+const CHOSEN: [&str; 6] = ["target", "to", "of", "from", "than", "other"];
+
 /// The effects that run the effect they hold several times.
 const REPEATING: [&str; 5] = ["times", "each", "each_player", "up_to", "burn"];
 
@@ -29,7 +36,38 @@ pub(super) fn out_of_bounds(card: &CardDef) -> Option<String> {
 			"longer than the {PARTS_MAX} values a card may have"
 		));
 	}
+	if targets(&written) > TARGETS_MAX {
+		return Some(format!(
+			"more than the {TARGETS_MAX} targets a card may choose"
+		));
+	}
 	in_value("card", &written, 0)
+}
+
+/// How many targets `value` may choose at most: each thing named, as often as it repeats.
+fn targets(value: &Value) -> usize {
+	match value {
+		Value::Array(values) => values.iter().map(targets).fold(0, usize::saturating_add),
+		Value::Object(fields) => {
+			let inside = (fields.values().map(targets)).fold(0, usize::saturating_add);
+			let count = |name: &str| fields.get(name).and_then(Value::as_u64);
+			let named = CHOSEN
+				.iter()
+				.filter(|name| fields.contains_key(**name))
+				.count();
+			match fields.get("do").and_then(Value::as_str) {
+				Some("times" | "up_to") => inside
+					.saturating_add(named)
+					.saturating_mul(count("count").unwrap_or(1) as usize),
+				Some("split") => {
+					count("amount").unwrap_or(u64::from(Effect::SPLIT_UNITS)) as usize + 1
+				}
+				Some(_) => inside.saturating_add(named),
+				None => inside,
+			}
+		}
+		_ => 0,
+	}
 }
 
 /// How many values there are in `value`.
@@ -75,6 +113,14 @@ fn in_value(name: &str, value: &Value, repeats: usize) -> Option<String> {
 					"more than {REPEATS_MAX} repeating effects ({}) inside one another",
 					REPEATING.join(", ")
 				));
+			}
+			// Asked as it resolves, it would have no answer.
+			if fields
+				.get("one")
+				.and_then(Value::as_array)
+				.is_some_and(Vec::is_empty)
+			{
+				return Some("a choice between no modes (`one`)".into());
 			}
 			fields
 				.iter()

@@ -429,7 +429,18 @@ const GRANTS_MAX: u32 = 99;
 /// The most objects on the board for a token to be played, and the most abilities that wait at
 /// once: each one more makes the others slower to read.
 const MOST_ON_BOARD: usize = 200;
-const MOST_WAITING: usize = 500;
+const MOST_WAITING: usize = 250;
+
+/// The most Might a unit has, and the most an amount read from the game is ("as many as its
+/// Might"): doubled again and again, both would pass any number.
+pub(crate) const MIGHT_MAX: u32 = 9_999;
+
+/// The most keywords given to one card that it keeps.
+const MOST_KEYWORDS: usize = 200;
+
+/// The most drafts looked at to know whether a card can be played, and the most answers one
+/// draft is followed for: each way to choose several things, in every order, would be tried.
+const MOST_DRAFTS: u32 = 3000;
 
 #[cfg(test)]
 mod tests {
@@ -495,7 +506,7 @@ mod tests {
 			each: 99,
 			count: count.clone(),
 		};
-		assert_eq!(ctx.amount(&item, &each), Some(u32::MAX));
+		assert_eq!(ctx.amount(&item, &each), Some(MIGHT_MAX));
 		let times = Effect::Times {
 			count: Amount::Count(count),
 			effect: Box::new(Effect::GainXp { amount: 1 }),

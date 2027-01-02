@@ -1075,7 +1075,7 @@ pub fn might(pool: &CardPool, state: &GameState, id: ObjectId) -> u32 {
 			value += i64::from(card.keyword_value(Keyword::Shield));
 		}
 	}
-	value.max(0) as u32
+	value.clamp(0, i64::from(MIGHT_MAX)) as u32
 }
 
 /// The objects on the board that could grant something `wanted` keeps to others, through

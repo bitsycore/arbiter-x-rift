@@ -83,14 +83,20 @@ pub use arbiter_x_play::exported::{EXTENSION as EXPORT_EXT, file_name as export_
 /// A game as text, to send or keep: the record without what would bring its player back to
 /// a server (the server's address and the game's code there stay with the player).
 pub fn exported(record: &GameRecord, finished: bool) -> Result<String, String> {
-	let bot = match record.against_person() {
-		true => crate::session::LAN_OPPONENT.into(),
-		false => record.bot.clone(),
+	// Against a person, neither their name nor the one they gave their deck.
+	let [mine, theirs] = record.deck_names.clone();
+	let (bot, theirs) = match record.against_person() {
+		true => (
+			crate::session::LAN_OPPONENT.into(),
+			"Opponent's deck".into(),
+		),
+		false => (record.bot.clone(), theirs),
 	};
 	let record = GameRecord {
 		online: None,
 		kept: 0,
 		bot,
+		deck_names: [mine, theirs],
 		..record.clone()
 	};
 	exported::write(&record, finished)
@@ -376,6 +382,7 @@ mod tests {
 		assert_eq!(record.bot, old.bot, "a bot keeps its name");
 		let met = GameRecord {
 			bot: "Somebody".into(),
+			deck_names: ["Mine".into(), "Somebody's deck".into()],
 			..old.clone()
 		};
 		let text = exported(&met, true).unwrap();
@@ -387,8 +394,8 @@ mod tests {
 		let path = keep_import(&user_dir, &record, finished).unwrap();
 		assert!(path.exists(), "the imported game is kept");
 		assert!(path.exists(), "it counts as the newest");
-		assert_eq!(std::fs::read_dir(&games).unwrap().count(), store::NEWEST);
-		assert!(!games.join(format!("{}-0.json", now - 1000)).exists());
+		let all = std::fs::read_dir(&games).unwrap().count();
+		assert_eq!(all, store::NEWEST + 1, "it takes no played game's room");
 		let shown = list(&user_dir);
 		assert_eq!(shown.len(), 1);
 		assert_eq!(shown[0].record.finished, 5, "its date is its own");
