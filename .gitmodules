@@ -1,4 +1,4 @@
 [submodule "data"]
 	path = data
-	url = https://github.com/bitsycore/arbiter-x-rift-data.git
+	url = https://github.com/arbiter-x/arbiter-x-rift-data.git
 	branch = main

@@ -33,7 +33,7 @@ pub type Join = arbiter_x_relay_client::Join<Message>;
 
 /// The common server every client meets on unless its player set another (empty: none).
 /// One path per game on the project's host; the server behind it is the same for all.
-pub const DEFAULT_SERVER: &str = "wss://ax.bitsycore.com/endpoints/riftbound/";
+pub const DEFAULT_SERVER: &str = "wss://ax.bitsycore.com/endpoints/rift/";
 
 /// Two clients talk only when they speak the same version.
 pub const VERSION: u32 = 15;

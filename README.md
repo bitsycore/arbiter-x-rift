@@ -3,7 +3,7 @@
 An unofficial fan project: Riftbound is Riot Games' trading card game, and Riot Games does not
 endorse or sponsor this ([notices](#license-and-notices)).
 
-Riftbound as a game of [Arbiter X](https://github.com/bitsycore/arbiter-x): its rules as a strict engine that stops
+Riftbound as a game of [Arbiter X](https://github.com/arbiter-x/arbiter-x): its rules as a strict engine that stops
 at every decision, its bots, its tools (scenarios, self-play, the card text recognizer), its
 card data as packs, and its table in AxTable, the graphical client.
 
@@ -27,12 +27,12 @@ What is left: [docs/TODO.md](docs/TODO.md).
 In `games/riftbound` of an Arbiter X checkout, which ignores that folder:
 
 ```bash
-git clone https://github.com/bitsycore/arbiter-x
-git clone --recurse-submodules https://github.com/bitsycore/arbiter-x-rift arbiter-x/games/riftbound
+git clone https://github.com/arbiter-x/arbiter-x
+git clone --recurse-submodules https://github.com/arbiter-x/arbiter-x-rift arbiter-x/games/riftbound
 ```
 
 The card data, `data/`, is a submodule: a repository of its own,
-[arbiter-x-rift-data](https://github.com/bitsycore/arbiter-x-rift-data). In a checkout where `data/` is
+[arbiter-x-rift-data](https://github.com/arbiter-x/arbiter-x-rift-data). In a checkout where `data/` is
 empty, and after a pull that moved it: `git submodule update --init`, in `games/riftbound`.
 
 It builds only there. The kernel (`kernel/`, `pack/`), the client's
@@ -77,19 +77,19 @@ python3 ax.py rift -h                                               # its script
 
 - [CLAUDE.md](CLAUDE.md): the working notes: how the engine works, how a card feature is
   built, the checks, the status.
-- [data/README.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/README.md): the card data: what is in it, and how it is changed.
+- [data/README.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/README.md): the card data: what is in it, and how it is changed.
 - [docs/CARD_FORMAT.md](docs/CARD_FORMAT.md): the card YAML the engine reads (every block),
   and packs.
 - [docs/SCENARIO_FORMAT.md](docs/SCENARIO_FORMAT.md): rules tests.
-- [data/docs/RULES.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/docs/RULES.md): where to read the official rules, and how rule keys and
+- [data/docs/RULES.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/docs/RULES.md): where to read the official rules, and how rule keys and
   rulesets use them.
-- [data/docs/CARD_STATUS.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/docs/CARD_STATUS.md): every card: is it implemented, how many positions play it.
+- [data/docs/CARD_STATUS.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/docs/CARD_STATUS.md): every card: is it implemented, how many positions play it.
 - [docs/PLAY.md](docs/PLAY.md): the game below its screen, for another client.
-- [data/docs/card-rulings.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/docs/card-rulings.md): rulings on single cards and how the engine
+- [data/docs/card-rulings.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/docs/card-rulings.md): rulings on single cards and how the engine
   follows them.
-- [data/docs/core-rules-summary.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/docs/core-rules-summary.md): the Core Rules digested for the
+- [data/docs/core-rules-summary.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/docs/core-rules-summary.md): the Core Rules digested for the
   engine.
-- [data/docs/tournament-errata-bans.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/docs/tournament-errata-bans.md): tournament rules, errata
+- [data/docs/tournament-errata-bans.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/docs/tournament-errata-bans.md): tournament rules, errata
   and ban lists.
 - [docs/DESIGN.md](docs/DESIGN.md): its table's look, how it behaves and the numbered UX
   decisions. [docs/TABLE.md](docs/TABLE.md): how the table is built: its files, a game in

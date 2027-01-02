@@ -358,7 +358,7 @@ one thread, tungstenite, TLS by rustls with ring and the certificate authorities
 same check on every system), a ping every 10 seconds, frames of 1 MB at most. In the browser it
 is the page's WebSocket (`relay/client/src/web.rs`). A guest turned away leaves the host with a new code (the
 connection became that guest's). **The server's address** is `Settings::server`, else
-`lan::DEFAULT_SERVER` (`wss://ax.bitsycore.com/endpoints/riftbound/`, one path per game; an
+`lan::DEFAULT_SERVER` (`wss://ax.bitsycore.com/endpoints/rift/`, one path per game; an
 address typed as `https://` is kept as `wss://`). Settings, Game, "Online server" shows which is
 used: Default, or "Another…", which opens the shared dialog (`arbiter_x_kit_card::rooms::server`) with a warning first
 (whoever runs the server sees your games, deck lists and chat, and can be anyone), then the

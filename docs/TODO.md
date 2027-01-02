@@ -60,7 +60,7 @@ its section 3.
   - A showdown does not say who attacks; Might totals count units that deal no damage.
   - The menu's rows have no keys (1 to 9): the kit's `Named::of_letter` takes letters only.
 - [ ] **Left by the card walk and the positions of 2026-12-29** (`client/src/tests/cardwalk.rs`,
-  `client/src/tests/positions.rs`); every card's state is in [CARD_STATUS.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/docs/CARD_STATUS.md):
+  `client/src/tests/positions.rs`); every card's state is in [CARD_STATUS.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/docs/CARD_STATUS.md):
   - The log: "X resolves." comes before what a question left to do (`unl-148-219`, `ogn-080-298`).
   - Not tried in a position: `rad-070-167` after a unit played to a battlefield; `sfd-045-221` and
     `rad-163-167` on a gear; `unl-042-219`, `sfd-043-221`, `ogn-220-298` and `sfd-202-221`
@@ -348,7 +348,7 @@ What is left: each needs a question or a play step the engine does not have. The
 ### Scenarios and documents
 
 - [ ] **Few real cards are played in the tests**: the table's positions
-  (`data/positions/`) play most cards of the built pack ([CARD_STATUS.md](https://github.com/bitsycore/arbiter-x-rift-data/blob/main/docs/CARD_STATUS.md)
+  (`data/positions/`) play most cards of the built pack ([CARD_STATUS.md](https://github.com/arbiter-x/arbiter-x-rift-data/blob/main/docs/CARD_STATUS.md)
   says which); next, the errata'd ones.
 - [ ] **Rule keys with no scenario**: `deck.champion-tag`, `deck.signature`,
   `deck.ban-list`, `deck.sideboard`, `hidden.here-exempt`, `condition.showdown-here`,

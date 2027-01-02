@@ -1,8 +1,8 @@
 # Riftbound on Arbiter X: working notes
 
 Riftbound as a game of Arbiter X: its rules, its bots, its tools, its card data and its
-table in AxTable. This repository (`bitsycore/arbiter-x-rift`) is the whole game. It is
-cloned into `games/riftbound` of an Arbiter X checkout (`bitsycore/arbiter-x`, which
+table in AxTable. This repository (`arbiter-x/arbiter-x-rift`) is the whole game. It is
+cloned into `games/riftbound` of an Arbiter X checkout (`arbiter-x/arbiter-x`, which
 ignores that folder) and builds only there: every path below is written from the root of
 that checkout, where the commands run. `git` commands for the game run in
 `games/riftbound`.

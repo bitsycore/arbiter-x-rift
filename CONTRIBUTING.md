@@ -2,7 +2,7 @@
 
 This game builds only inside an Arbiter X checkout, in `games/riftbound`: clone both as the
 [README](README.md) says, then follow "Setup" in Arbiter X's
-[CONTRIBUTING.md](https://github.com/bitsycore/arbiter-x/blob/main/CONTRIBUTING.md). Its conventions
+[CONTRIBUTING.md](https://github.com/arbiter-x/arbiter-x/blob/main/CONTRIBUTING.md). Its conventions
 hold here. The full working notes are [CLAUDE.md](CLAUDE.md).
 
 ## Report a bug
@@ -24,7 +24,7 @@ security problem is not an issue: see [SECURITY.md](SECURITY.md).
 - What is not about Riftbound (the kernel, the client's shell, the relay, the scripts) is a
   change to Arbiter X, made there first.
 - A change in `data/` (a deck list, a ban, a card's wording) is a change to
-  [arbiter-x-rift-data](https://github.com/bitsycore/arbiter-x-rift-data), a submodule here: made there
+  [arbiter-x-rift-data](https://github.com/arbiter-x/arbiter-x-rift-data), a submodule here: made there
   first, then here with the commit it points to.
 - The card list in `data/cards` is generated: report a wrong card, do not edit it.
 - Never add a card image. Never add a win rate measured from bot games.
