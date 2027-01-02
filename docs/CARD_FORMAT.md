@@ -1233,7 +1233,7 @@ triggers:
                                   #   | played_from_facedown ("When you play me from face down")
                                   #   | exhausted ("When I become exhausted") | hide_here (battlefields: "When you hide a card here")
                                   #   | chosen ("When you choose me": by a spell or ability of its controller) | readied ("When you
-                                  #   ready me": by an effect of its controller) | buffed ("When you buff me") | friendly_unit_buffed
+                                  #   ready me": by its controller, the Awaken Phase too) | buffed ("When you buff me") | friendly_unit_buffed
                                   #   ("When you buff a friendly unit"; a unit that already has a buff gets none and triggers nothing)
                                   #   | discarded ("When you discard me": by an effect or a cost; it triggers from the trash, and
                                   #   { do: pay, power: [fury], effect: { do: play, target: me, cost: ignore } } plays it from there)

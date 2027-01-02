@@ -258,9 +258,9 @@ impl Ctx<'_> {
 					}
 					self.events.push(Event::ReadiedAll { player });
 					// "When I become ready" (rules: trigger.ready).
-					for object in readied {
-						self.queue_triggers(object, When::me(On::BecameReady));
-					}
+					self.happened(On::BecameReady, &readied);
+					// "When you ready me" (rules: trigger.chosen): the turn player readies them.
+					self.happened(On::Readied, &readied);
 					self.enter_phase(Phase::Beginning);
 				}
 				Phase::Beginning => {

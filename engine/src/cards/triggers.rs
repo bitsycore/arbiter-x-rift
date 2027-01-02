@@ -48,7 +48,8 @@ pub enum On {
 	/// "When you choose me": a spell or ability of its controller chooses it, as it goes on
 	/// the chain (rules: trigger.chosen).
 	Chosen,
-	/// "When you ready me": an effect of its controller readies it (rules: trigger.chosen).
+	/// "When you ready me": its controller readies it, by an effect or in their Awaken Phase
+	/// (rules: trigger.chosen).
 	Readied,
 	/// "When combat starts here" (battlefields): the attacker controls the trigger (rules:
 	/// trigger.combat-start-here).

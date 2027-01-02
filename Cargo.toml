@@ -22,7 +22,7 @@ exclude = ["client"]
 
 # The version is Riftbound's (tagged `rift-vX.Y.Z`): every crate here carries it.
 [workspace.package]
-version = "0.22.2"
+version = "0.22.3"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"

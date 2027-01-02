@@ -360,7 +360,7 @@ The real-deck run alone is `arbiter-x-kernel-rift-cli selfplay
 
 ## Status (numbers of 2026-12-31)
 
-- 1,198 scenarios pass (182 folders, each named by its topic). Card pack 0.204.0: 1,098
+- 1,200 scenarios pass (182 folders, each named by its topic). Card pack 0.204.0: 1,098
   cards, **all 1,098 implemented**, 0 partial, 0 missing. Deck packs: 15 official starters
   (level 1), all complete; 91 meta lists for 45 legends (40 intermediate, 33 confirmed, 18
   champion; legal under the 2026-11-23 ban list; each list's header says where it placed), all valid
@@ -368,7 +368,7 @@ The real-deck run alone is `arbiter-x-kernel-rift-cli selfplay
   they are legal (noted in each file). By set and type: `python3 ax.py rift decks coverage
   games/riftbound/data/packs games/riftbound/data/packs/riftbound-meta.decks`; per starter:
   `python3 ax.py rift decks starters`.
-- Latest tags: `rift-v0.22.2`, `riftdata-v0.204.0`.
+- Latest tags: `rift-v0.22.3`, `riftdata-v0.204.0`.
 - Last long runs (Windows, seed 2847681452, `ax.py selfplay` with rule checks): fuzz 15,000
   games, real decks (106) 4,240 finished, random legal decks 5,000 games, none hit the cap, 0
   errors. `FUZZ_ASK_SINGLE=1` fuzzes with people's single-answer questions asked.
