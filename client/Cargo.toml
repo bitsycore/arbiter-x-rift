@@ -23,14 +23,14 @@ default-members = [".", "play"]
 # The version is this client's own; the program's (what a player sees) is the shell's
 # (`table/Cargo.toml`, tagged `table-vX.Y.Z`).
 [workspace.package]
-version = "0.22.0"
+version = "0.22.1"
 edition = "2024"
 rust-version = "1.100"
 license = "MIT"
 publish = false
 
 [workspace.dependencies]
-arbiter-x-table = { path = "../../../table", version = "0.24.0" }
+arbiter-x-table = { path = "../../../table", version = "0.25.0" }
 arbiter-x-kernel = { path = "../../../kernel", version = "0.11" }
 arbiter-x-kernel-rift = { path = "../engine", default-features = false }
 arbiter-x-kernel-rift-bots = { path = "../bots" }

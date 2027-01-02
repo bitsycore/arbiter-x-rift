@@ -34,7 +34,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "rand_chacha",
  "rand_core 0.6.4",
@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift"
-version = "0.22.0"
+version = "0.22.1"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-pack",
@@ -56,7 +56,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-kernel-rift-bots"
-version = "0.22.0"
+version = "0.22.1"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
@@ -108,7 +108,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-play-rift"
-version = "0.22.0"
+version = "0.22.1"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
@@ -124,7 +124,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-relay-client"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "arbiter-x-relay-server",
  "getrandom 0.4.4",
@@ -141,7 +141,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-relay-server"
-version = "0.10.1"
+version = "0.10.2"
 dependencies = [
  "futures-util",
  "getrandom 0.4.4",
@@ -154,7 +154,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-table"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kit",
@@ -179,7 +179,7 @@ dependencies = [
 
 [[package]]
 name = "arbiter-x-table-rift"
-version = "0.22.0"
+version = "0.22.1"
 dependencies = [
  "arbiter-x-kernel",
  "arbiter-x-kernel-rift",
